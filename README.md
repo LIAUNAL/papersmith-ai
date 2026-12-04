@@ -1,10 +1,11 @@
-# papersmith-ai
+# Papersmith: Agent Tutors and Workspace Orchestration for Researcher-Led Scientific Paper Production
 
 > **A paper forge**: turns reference PDFs into high-fidelity Markdown that an agent can read (equations in LaTeX, tables as tables, figures as files), and drives the formal deliberation —mathematics and experimental design— through to the code that tests itself and the compiled paper.
 
 [![CI](https://github.com/LIAUNAL/papersmith-ai/actions/workflows/test.yml/badge.svg)](https://github.com/LIAUNAL/papersmith-ai/actions/workflows/test.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D21%20(Caztor%3A%2026)-green.svg)](https://nodejs.org/)
 [![Python](https://img.shields.io/badge/Python-%3E%3D3.11-blue.svg)](https://www.python.org/)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.04686-b31b1b.svg)](https://arxiv.org/abs/2612.04686)
 
 <p align="center">
   <img src="docs/assets/agent-smith-anime.jpg" alt="Agent Smith in anime style, with a holographic paper and AI agents orbiting around him" width="560">
@@ -37,7 +38,8 @@ reference pages live under [docs/](docs/README.md): every skill in
 12. [Development and testing](#development-and-testing)
 13. [Troubleshooting](#troubleshooting)
 14. [Related documentation](#related-documentation)
-15. [License](#license)
+15. [Paper and citation](#paper-and-citation)
+16. [License](#license)
 
 ## If this is your first time
 
@@ -2012,6 +2014,29 @@ environment unless `--no-env` was passed; in that case, run
 - **MCP server and tool catalogue**: [docs/mcp.md](docs/mcp.md).
 - **Flow diagram (commands, skills and agents in Pi)**:
   [docs/diagrams/papersmith-pi-flow.html](docs/diagrams/papersmith-pi-flow.html).
+
+---
+
+## Paper and citation
+
+The framework is described in an arXiv preprint:
+[**Papersmith: Agent Tutors and Workspace Orchestration for Researcher-Led Scientific Paper Production**](https://arxiv.org/abs/2612.04686)
+(arXiv:2612.04686, cs.LG).
+
+If you use papersmith in your research, please cite it:
+
+```bibtex
+@misc{perezrosero2026papersmith,
+  title         = {Papersmith: Agent Tutors and Workspace Orchestration for Researcher-Led Scientific Paper Production},
+  author        = {P{\'e}rez-Rosero, Diego Armando and P{\'e}rez-Aguirre, Carlos Andr{\'e}s and Iturriago-Salas, Lucas Miguel and M{\'e}ndez-Rond{\'o}n, Juan Sebasti{\'a}n and Canamejoy-Alegr{\'i}a, Carlos Andr{\'e}s and Caicedo-Ultengo, Andr{\'e}s Felipe and Montes-Monsalve, Jorge Iv{\'a}n and Castellanos-Dom{\'i}nguez, Germ{\'a}n and {\'A}lvarez-Meza, Andr{\'e}s Marino},
+  year          = {2026},
+  eprint        = {2612.04686},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2612.04686},
+  url           = {https://arxiv.org/abs/2612.04686}
+}
+```
 
 ---
 
