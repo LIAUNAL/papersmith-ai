@@ -43,6 +43,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -155,11 +156,50 @@ def build_empty_home(root: Path) -> Path:
     return home
 
 
-def run_gate(home: Path, stages: list[list[str]], log: Path) -> tuple[int, str]:
+def _provisioned_python() -> Path:
+    candidate = FORGE / ".micromamba" / "envs" / "papersmith" / (
+        "python.exe" if os.name == "nt" else "bin/python"
+    )
+    if candidate.is_file():
+        return candidate
+    return Path(sys.executable)
+
+
+def pytest_cov_available() -> bool:
+    """True when the Python gate interpreter can import ``pytest_cov``."""
+    python_bin = _provisioned_python()
+    try:
+        probe = subprocess.run(
+            [str(python_bin), "-c", "import pytest_cov"],
+            cwd=str(FORGE),
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        return probe.returncode == 0
+    except OSError:
+        return False
+
+
+def _with_pytest_addopts(existing: str | None, extra_flags: list[str]) -> str:
+    tokens = shlex.split(existing) if existing else []
+    tokens.extend(extra_flags)
+    return shlex.join(tokens)
+
+
+def run_gate(
+    home: Path,
+    stages: list[list[str]],
+    log: Path,
+    extra_env: dict[str, str] | None = None,
+) -> tuple[int, str]:
     """Run every stage under `home`, in order, stopping at the first failure --
     the same `&&` semantics the declared gate itself has."""
     environment = dict(os.environ, HOME=str(home))
     environment.pop("XDG_CONFIG_HOME", None)
+    if extra_env:
+        environment.update(extra_env)
     lines = [f"# HOME={home}"]
     code = 0
     with log.open("w", encoding="utf-8") as handle:
@@ -323,14 +363,48 @@ def remove_tree(root: Path) -> None:
         print(f"[clean-context] warning: could not remove {root}", file=sys.stderr)
 
 
+def _emit_coverage(cov_file: Path, coverage_xml: Path | None, fail_under: float | None) -> int:
+    """Export XML coverage and print/enforce the summary report from ``cov_file``."""
+    python_bin = str(_provisioned_python())
+    env = dict(os.environ, COVERAGE_FILE=str(cov_file))
+    if coverage_xml is not None:
+        xml_target = coverage_xml if coverage_xml.is_absolute() else FORGE / coverage_xml
+        xml_target.parent.mkdir(parents=True, exist_ok=True)
+        xml_done = subprocess.run(
+            [python_bin, "-m", "coverage", "xml", "-o", str(xml_target)],
+            cwd=str(FORGE),
+            env=env,
+            check=False,
+        )
+        if xml_done.returncode != 0:
+            return xml_done.returncode
+    report_cmd = [python_bin, "-m", "coverage", "report", "--skip-empty", "--show-missing"]
+    if fail_under is not None:
+        report_cmd.append(f"--fail-under={fail_under:g}")
+    report_done = subprocess.run(report_cmd, cwd=str(FORGE), env=env, check=False)
+    return report_done.returncode
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--half", choices=("all", "node", "python"), default="all")
     parser.add_argument("--keep", action="store_true",
                         help="keep the temporary homes and logs for inspection")
+    parser.add_argument("--coverage-xml", type=Path, default=None,
+                        help="write Cobertura XML coverage when pytest-cov is installed")
+    parser.add_argument("--cov-fail-under", type=float, default=None,
+                        help="fail when coverage falls below this percentage (requires pytest-cov)")
     args = parser.parse_args(argv)
 
     stages = half_stages(args.half)
+    want_coverage = (args.coverage_xml is not None or args.cov_fail_under is not None) and args.half != "node"
+    collect_coverage = False
+    if want_coverage:
+        if pytest_cov_available():
+            collect_coverage = True
+        else:
+            print("[clean-context] note: pytest-cov is not installed; skipping coverage collection")
+
     # A cancelled CI job sends SIGTERM; without a handler the `finally` below
     # never runs and the temporary homes stay on the runner.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -341,8 +415,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[clean-context] gate: {' && '.join(' '.join(s) for s in stages)}")
         print(f"[clean-context] homes: {empty} (empty) vs {decoy} (decoy)")
 
-        empty_code, empty_note = run_gate(empty, stages, root / "empty.log")
-        decoy_code, decoy_note = run_gate(decoy, stages, root / "decoy.log")
+        empty_cov_file = root / "empty.coverage"
+        decoy_cov_file = root / "decoy.coverage"
+        empty_env: dict[str, str] | None = None
+        decoy_env: dict[str, str] | None = None
+        if collect_coverage:
+            cov_addopts = _with_pytest_addopts(
+                os.environ.get("PYTEST_ADDOPTS"),
+                ["--cov=papersmith", "--cov-report="],
+            )
+            empty_env = {"COVERAGE_FILE": str(empty_cov_file), "PYTEST_ADDOPTS": cov_addopts}
+            decoy_env = {"COVERAGE_FILE": str(decoy_cov_file), "PYTEST_ADDOPTS": cov_addopts}
+
+        empty_code, empty_note = run_gate(empty, stages, root / "empty.log", extra_env=empty_env)
+        decoy_code, decoy_note = run_gate(decoy, stages, root / "decoy.log", extra_env=decoy_env)
         logs = {home: (root / f"{home}.log").read_text("utf-8") for home in ("empty", "decoy")}
         empty_result = {"home": "empty", "code": empty_code,
                         "failures": failure_signature(logs["empty"]),
@@ -379,6 +465,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {line}")
             print_failure_details("empty", logs["empty"])
             return 1
+
+        if collect_coverage and empty_cov_file.is_file():
+            cov_code = _emit_coverage(empty_cov_file, args.coverage_xml, args.cov_fail_under)
+            if cov_code != 0:
+                print("\n[clean-context] FAIL: coverage check did not meet the required threshold.")
+                return cov_code
 
         print("\n[clean-context] OK: the gate's result is identical under an "
               "empty home and under one carrying personal agent context. The "
