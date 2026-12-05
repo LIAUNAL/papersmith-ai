@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .. import __version__
+from ..bridges.python import local_micromamba
 from ..errors import PapersmithError, UserError
 from . import fs, manifest, update_check
 from .exit_codes import EXECUTION_ERROR, SUCCESS
@@ -112,11 +113,8 @@ def find_tool(name: str, *, which: Callable[[str], str | None] = shutil.which,
 
 
 def _local_micromamba(root: Path) -> str | None:
-    for name in ("micromamba.exe", "micromamba"):
-        path = root / ".micromamba" / "bin" / name
-        if fs.is_regular_file(path):
-            return str(path)
-    return None
+    path = local_micromamba(root)
+    return str(path) if path is not None else None
 
 
 def tool_rows(root: Path) -> list[dict[str, str]]:
