@@ -27,7 +27,7 @@ def engine_path(workspace: Path) -> Path:
 def ensure_node_engine(workspace: Path) -> tuple[str, Path]:
     node = node_binary()
     if node is None:
-        raise UserError("node is required for deliberate; install Node.js >=20")
+        raise UserError("node is required for deliberate; install Node.js >=21")
     engine = engine_path(workspace)
     if not fs.is_dir(workspace / "node_modules" / "jiti"):
         raise UserError(
