@@ -603,7 +603,10 @@ class DeadlineRehearsalTriggerTests(DeadlineRehearsalCase):
         row warns; `session-fit` quotes that evidence instead of saying the
         rehearsal was skipped."""
         self.timing(120.0)
-        job = self.chain_job(unitSeconds=0, markEmpty=True)
+        # Skip the fake target's wall-clock break check so `markEmpty` always exercises the
+        # completed-before-deadline path even if worker startup exceeds DEADLINE_WINDOW_SECONDS (1 s)
+        # under parallel `-n auto` CPU contention.
+        job = self.chain_job(ignore=True, unitSeconds=0, markEmpty=True)
         _, payload, _ = self.preflight(job, *UNIT_ARGS)
         row = self.row(payload, "deadline-rehearsal")
         self.assertEqual(row["status"], "warn", row)
