@@ -11,6 +11,7 @@ interpreter.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import sys
@@ -30,12 +31,10 @@ def load_probe(root: Path | None = None):
     candidates: list[Path] = []
     if root is not None:
         candidates.append(root / PROBE)
-    try:
+    with contextlib.suppress(Exception):
         from ..kit import resolve_kit_root
 
         candidates.append(resolve_kit_root() / PROBE)
-    except Exception:
-        pass
     candidates.append(Path(__file__).resolve().parents[3] / PROBE)
     for script in candidates:
         if script.is_file():

@@ -11,6 +11,7 @@ else from the kit smith runs from, like ``smith novelty`` loads its gate.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ def _root_guess(argv: list[str]) -> Path:
     """The workspace the arguments name (``--root DIR`` or a ROOT holding
     ``.papersmith/``), else the current directory; only to pick the engine."""
     for index, token in enumerate(argv):
-        if token == "--root" and index + 1 < len(argv):
+        if token == "--root" and index + 1 < len(argv):  # noqa: S105 - CLI flag name, not a secret
             return Path(argv[index + 1]).expanduser()
         if token.startswith("--root="):
             return Path(token.split("=", 1)[1]).expanduser()
@@ -40,11 +41,9 @@ def _root_guess(argv: list[str]) -> Path:
 
 def _candidates(root: Path) -> list[Path]:
     found = [root / ENGINE]
-    try:
+    with contextlib.suppress(Exception):
         from ..kit import resolve_kit_root
         found.append(resolve_kit_root() / ENGINE)
-    except Exception:  # noqa: BLE001 - a broken kit falls back to the checkout
-        pass
     found.append(Path(__file__).resolve().parents[3] / ENGINE)
     return found
 

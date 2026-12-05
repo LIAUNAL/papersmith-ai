@@ -75,8 +75,8 @@ class GitState:
 
 
 def _git(root: Path, *args: str) -> tuple[int, str, str]:
-    completed = subprocess.run(
-        ["git", "-C", str(root), *args],
+    completed = subprocess.run(  # noqa: S603 - explicit list argv, no shell
+        ["git", "-C", str(root), *args],  # noqa: S607 - fixed executable name resolved via PATH
         capture_output=True, text=True, timeout=_GIT_TIMEOUT, check=False,
     )
     return completed.returncode, completed.stdout, completed.stderr

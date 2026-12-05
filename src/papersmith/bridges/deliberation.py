@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import argparse
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 from ..core.exit_codes import EXECUTION_ERROR, SUCCESS, USER_ERROR
-from ..errors import ExecutionError, PapersmithError, UserError
+from ..errors import UserError
 from .node import call_engine, call_engine_with_acceptance, run_engine_passthrough
 
 ACTION_OPERATIONS = {
@@ -47,7 +45,7 @@ def _json_file(path: str) -> Any:
     return value
 
 
-def build_request(args) -> dict[str, Any]:
+def build_request(args) -> dict[str, Any]:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     if args.request is not None:
         try:
             request = json.loads(args.request)

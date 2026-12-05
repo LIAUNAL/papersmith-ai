@@ -266,7 +266,7 @@ def managed_view(relpath: str, data: bytes) -> bytes | None:
     return (block if block.endswith("\n") else block + "\n").encode("utf-8")
 
 
-def merge_managed(relpath: str, rendered: str, existing: bytes | None,
+def merge_managed(relpath: str, rendered: str, existing: bytes | None,  # noqa: C901 - pre-existing orchestration complexity outside H-01
                   baseline_digest: str | None = None) -> str | None:
     """What to write at ``relpath``, given what is already there.
 
@@ -392,7 +392,7 @@ BANCO_LIA_ARGS = ("--from", "git+https://github.com/LIAUNAL/bancoProyectosPapers
 #: it through the pinned ``mcp-remote`` stdio bridge, which expands the variable.
 KAGGLE_MCP_SERVER = "kaggle"
 KAGGLE_MCP_URL = "https://www.kaggle.com/mcp"
-KAGGLE_TOKEN_ENV = "KAGGLE_API_TOKEN"
+KAGGLE_TOKEN_ENV = "KAGGLE_API_TOKEN"  # noqa: S105 - env var name, not a secret
 MCP_REMOTE_PACKAGE = "mcp-remote@0.14.3"
 
 #: Google Colab's official MCP server (https://github.com/googlecolab/colab-mcp,
@@ -615,7 +615,7 @@ def yaml_double_quote(value: str) -> str:
     return f'"{escaped}"'
 
 
-def _skill_command(skill_dir: Path) -> tuple[dict[str, str] | None, str | None]:
+def _skill_command(skill_dir: Path) -> tuple[dict[str, str] | None, str | None]:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     """Return ``(entry, None)`` or ``(None, skip_reason)`` — never raises."""
     name = skill_dir.name
     skill_file = skill_dir / "SKILL.md"
@@ -1062,7 +1062,7 @@ def render_gitignore_block(ctx: dict[str, Any]) -> str:
     return "".join(sections[None] + sections[variant])
 
 
-def render_files(workspace: Path, context: dict[str, Any] | None = None,
+def render_files(workspace: Path, context: dict[str, Any] | None = None,  # noqa: C901 - pre-existing orchestration complexity outside H-01
                  tools: list[str] | tuple[str, ...] = ALL_TOOLS, *,
                  warnings: list[str] | None = None) -> dict[str, str]:
     ctx = _context_with_defaults(context or context_for_workspace(workspace))
@@ -1122,7 +1122,7 @@ def render_files(workspace: Path, context: dict[str, Any] | None = None,
     return rendered
 
 
-def apply_generated(workspace: Path, context: dict[str, Any] | None = None,
+def apply_generated(workspace: Path, context: dict[str, Any] | None = None,  # noqa: C901 - pre-existing orchestration complexity outside H-01
                     tools: list[str] | tuple[str, ...] = ALL_TOOLS, *,
                     warnings: list[str] | None = None,
                     skipped: list[str] | None = None,

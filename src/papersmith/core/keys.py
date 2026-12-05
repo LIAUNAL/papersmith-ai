@@ -21,7 +21,6 @@ import importlib.util
 import json
 import os
 import sys
-from pathlib import Path
 from typing import Any
 
 from ..errors import SourceError, UserError
@@ -167,7 +166,7 @@ def _describe(state: dict[str, Any]) -> str:
             f"Doctor → API keys; request one at {state['request_url']}")
 
 
-def run_status(args) -> int:
+def run_status(args) -> int:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     keys = load_api_keys()
     names = [args.provider] if args.provider else list(keys.PROVIDERS)
     shell = _shell()

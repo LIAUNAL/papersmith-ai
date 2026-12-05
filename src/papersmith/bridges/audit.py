@@ -5,11 +5,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from ..core import manifest
-from ..core import paper_qa
+from ..core import fs, manifest, paper_qa
 from ..core.exit_codes import DRIFT_ERROR, SUCCESS
 from ..errors import UserError
-from ..core import fs
 from ..generators import (
     ALL_TOOLS,
     RETIRED_STATIC,
@@ -60,7 +58,7 @@ def _surplus_static_files(root: Path, active: tuple[str, ...]) -> list[str]:
     return sorted(set(found))
 
 
-def execute(workspace: str | Path, *, check_drift: bool = False, verbose: bool = False) -> int:
+def execute(workspace: str | Path, *, check_drift: bool = False, verbose: bool = False) -> int:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     root = Path(workspace).expanduser().resolve()
     spec = root / "skills/skill-audit/references/probes/skill-audit.subcommands.json"
     if not fs.is_regular_file(spec):

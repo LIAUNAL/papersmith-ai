@@ -169,10 +169,12 @@ def _write_cache(path: Path, version: str | None, checked_at: float) -> None:
 
 def fetch_latest(timeout: float = TIMEOUT_SECONDS) -> str | None:
     """PyPI's ``info.version`` for papersmith-ai, or None on any failure."""
-    request = urllib.request.Request(PYPI_URL, headers={"Accept": "application/json",
+    if not PYPI_URL.startswith("https://"):
+        return None
+    request = urllib.request.Request(PYPI_URL, headers={"Accept": "application/json",  # noqa: S310 - HTTPS URL validated above
                                                         "User-Agent": f"papersmith/{__version__}"})
     try:
-        with urllib.request.urlopen(request, timeout=min(timeout, TIMEOUT_SECONDS)) as answer:
+        with urllib.request.urlopen(request, timeout=min(timeout, TIMEOUT_SECONDS)) as answer:  # noqa: S310 - HTTPS URL validated above
             payload = json.loads(answer.read(1 << 20).decode("utf-8"))
     except Exception:  # noqa: BLE001 - network, HTTP, decoding: all mean "no answer"
         return None
@@ -246,7 +248,7 @@ def detect_channel(*, prefix: str | Path | None = None,
     reinstall; a ``git+`` URL install reinstalls from the URL; otherwise
     pipx (a ``pipx/venvs`` prefix), uv tool (a ``uv/tools`` prefix) or pip.
     """
-    try:
+    with contextlib.suppress(Exception):
         env = os.environ if env is None else env
         installer = _installer(Path(prefix if prefix is not None else sys.prefix), env)
         if package_dir is None:
@@ -276,8 +278,6 @@ def detect_channel(*, prefix: str | Path | None = None,
             return Channel("pipx", f"pipx upgrade {DISTRIBUTION}")
         if installer == "uv":
             return Channel("uv", f"uv tool upgrade {DISTRIBUTION}")
-    except Exception:  # noqa: BLE001 - a guess that fails falls back to pip
-        pass
     return Channel("pip", f"python -m pip install -U {DISTRIBUTION}")
 
 

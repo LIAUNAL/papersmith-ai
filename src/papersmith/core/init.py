@@ -15,20 +15,18 @@ from .. import __version__
 from ..errors import SourceError, UserError
 from ..generators import (
     ALL_TOOLS,
+    MCP_CONFIG_FILES,
     UNSYNCHRONIZED,
     apply_generated,
     context_for_workspace,
-    merge_managed,
-    MCP_CONFIG_FILES,
     ensure_mcp_servers,
+    merge_managed,
     seed_pi_settings,
 )
 from ..kit import resolve_and_validate_origin
 from ..render import render_package_template
 from ..schema import REMOTE_CHOICES, REMOTE_TARGETS, validate_tools
-from . import kaggle_mcp
-from . import config, fs
-from . import manifest, progress, provenance, wiring
+from . import config, fs, kaggle_mcp, manifest, progress, provenance, wiring
 
 DEFAULT_AGENT_MODELS = {
     "paper-ingestion": "sonnet",
@@ -257,7 +255,7 @@ IMPORT_MERGED = frozenset({".gitignore"})
 IMPORT_MCP_KEPT = frozenset(MCP_CONFIG_FILES.values())
 
 
-def _import_staged(root: Path, staged: Path) -> None:
+def _import_staged(root: Path, staged: Path) -> None:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     """Merge a complete scaffold without replacing any existing path.
 
     Check the complete tree before writing; exclusive creates still guard against
@@ -407,7 +405,7 @@ def _merge_root_file(root_fd: int, source: Path) -> None:
         raise
 
 
-def initialize(destination: str | Path, *, title: str = "Untitled Paper",
+def initialize(destination: str | Path, *, title: str = "Untitled Paper",  # noqa: C901 - pre-existing orchestration complexity outside H-01
                tools: Sequence[str] = ALL_TOOLS, topic: str = "unspecified",
                remote: str = "kaggle", run_npm: bool = True,
                run_env: bool = False,
