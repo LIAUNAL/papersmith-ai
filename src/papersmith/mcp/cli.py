@@ -10,8 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..core import fs
-from ..core import kaggle_mcp
+from ..core import fs, kaggle_mcp
 from ..errors import UserError
 from .server import Server, catalog
 

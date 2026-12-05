@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .bridge import ChildPlan, INGEST_TIMEOUT
+from .bridge import INGEST_TIMEOUT, ChildPlan
 
 #: `full_text` downloads a multi-MB PDF with a 10 s per-op socket timeout and
 #: one retry; the default child cap (``bridge.DEFAULT_TIMEOUT``, 120 s) is

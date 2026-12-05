@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from ..core.exit_codes import map_child_rc
 from ..core import fs
-from ..errors import ExecutionError, SourceError, UserError
+from ..core.exit_codes import map_child_rc
+from ..errors import ExecutionError, SourceError
 
 
 def interpreter_for(workspace: Path, *, prefer_micromamba: bool = False) -> list[str]:

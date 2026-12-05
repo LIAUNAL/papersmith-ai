@@ -259,7 +259,7 @@ def managed_view(relpath: str, data: bytes) -> bytes | None:
     span = _block_span(lines)
     if span is None:
         return data
-    if span is False:
+    if not isinstance(span, tuple):
         return None
     begin, end = span
     block = "".join(lines[begin:end + 1])
@@ -292,7 +292,7 @@ def merge_managed(relpath: str, rendered: str, existing: bytes | None,
     span = _block_span(lines)
     if span is False:
         return None
-    if span is not None:
+    if isinstance(span, tuple):
         begin, end = span
         return "".join(lines[:begin]) + rendered + "".join(lines[end + 1:])
     if baseline_digest is not None and hashlib.sha256(existing).hexdigest() == baseline_digest:

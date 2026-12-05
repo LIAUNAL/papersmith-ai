@@ -21,7 +21,9 @@ from pathlib import Path
 
 from ..errors import PapersmithError, UserError
 from ..kit import resolve_and_validate_origin
-from . import fs, init as init_module, manifest, upgrade as upgrade_module
+from . import fs, manifest
+from . import init as init_module
+from . import upgrade as upgrade_module
 from .exit_codes import SUCCESS
 
 #: The workspace's copy of the paper-type catalogue and the module that
@@ -173,6 +175,8 @@ def set_kind(workspace: str | Path, type_id: str, *, by: str, force: bool = Fals
                             "moving it would leave its proposals and sections behind. "
                             "Re-run with --force to move it anyway")
     config_path = root / CONFIG
+    original: bytes | None = None
+    loaded_config: dict[str, object] = {}
     if line != previous:
         # Everything that can refuse without writing runs before the
         # agreement is recorded: the kit, its layouts and the config.
@@ -181,22 +185,23 @@ def set_kind(workspace: str | Path, type_id: str, *, by: str, force: bool = Fals
                          - set(manifest.kit_layout(kit_root, line)))
         original = _read_bytes(config_path)
         try:
-            config = json.loads(original.decode("utf-8")) if original else {}
+            parsed = json.loads(original.decode("utf-8")) if original else {}
         except (UnicodeDecodeError, ValueError):
-            config = None
-        if not isinstance(config, dict):
+            parsed = None
+        if not isinstance(parsed, dict):
             raise UserError(f"{config_path} is not a readable JSON object; repair it before moving the workspace")
+        loaded_config = parsed
     agreed_before = _read_bytes(root / PAPER_TYPE)
     agreement = _agree(root, type_id, by)
-    result = {"workspace": str(root), "type": type_id, "agreed_by": by, "from": previous, "to": line,
-              "moved": False, "removed": [], "stranded": [], "upgrade": None,
-              "agreed_variant": agreement.get("agreed_variant")}
+    result: dict[str, object] = {"workspace": str(root), "type": type_id, "agreed_by": by, "from": previous, "to": line,
+                                 "moved": False, "removed": [], "stranded": [], "upgrade": None,
+                                 "agreed_variant": agreement.get("agreed_variant")}
     if line == previous:
         return result
 
-    config["paper_kind"] = line
+    loaded_config["paper_kind"] = line
     try:
-        if not fs.write_text(config_path, json.dumps(config, indent=2, sort_keys=False) + "\n"):
+        if not fs.write_text(config_path, json.dumps(loaded_config, indent=2, sort_keys=False) + "\n"):
             raise UserError(f"could not write {config_path}")
         report = upgrade_module.upgrade(root, allow_dirty_kit=allow_dirty_kit)
     except PapersmithError:

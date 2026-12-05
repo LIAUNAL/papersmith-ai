@@ -15,7 +15,6 @@ from pathlib import Path
 from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
 from ..errors import UserError
 
-
 PROVISIONING_SCRIPT = Path("scripts") / "setup_env.py"
 
 

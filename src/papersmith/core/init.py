@@ -15,20 +15,18 @@ from .. import __version__
 from ..errors import SourceError, UserError
 from ..generators import (
     ALL_TOOLS,
+    MCP_CONFIG_FILES,
     UNSYNCHRONIZED,
     apply_generated,
     context_for_workspace,
-    merge_managed,
-    MCP_CONFIG_FILES,
     ensure_mcp_servers,
+    merge_managed,
     seed_pi_settings,
 )
 from ..kit import resolve_and_validate_origin
 from ..render import render_package_template
 from ..schema import REMOTE_CHOICES, REMOTE_TARGETS, validate_tools
-from . import kaggle_mcp
-from . import config, fs
-from . import manifest, progress, provenance, wiring
+from . import config, fs, kaggle_mcp, manifest, progress, provenance, wiring
 
 DEFAULT_AGENT_MODELS = {
     "paper-ingestion": "sonnet",
