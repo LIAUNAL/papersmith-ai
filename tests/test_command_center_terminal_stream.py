@@ -124,6 +124,21 @@ class StreamWakeupTests(unittest.TestCase):
         self.assertLess(time.monotonic() - self.closed_at, 0.5)
         self.assertEqual(session.waiters, set())
 
+    def test_begin_shutdown_ends_open_terminal_streams_at_once(self) -> None:
+        request = _CountingRequest()
+        session = self.manager.get(self.sid)
+
+        async def begin_shutdown() -> None:
+            await asyncio.sleep(0.2)
+            self.shutdown_at = time.monotonic()
+            self.manager.begin_shutdown()
+
+        frames = asyncio.run(_collect(self.manager, self.sid, request, before=begin_shutdown,
+                                      until=lambda f: f and f[-1].startswith("event: exit")))
+        self.assertTrue(frames[-1].startswith("event: exit"))
+        self.assertLess(time.monotonic() - self.shutdown_at, 0.5)
+        self.assertEqual(session.waiters, set())
+
 
 if __name__ == "__main__":
     unittest.main()

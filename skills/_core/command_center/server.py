@@ -27,6 +27,7 @@ import json
 import platform
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -1668,11 +1669,43 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         # Here, not in main: uvicorn has configured its loggers by now.
         redact_login_tokens()
-        bus.bind_loop(asyncio.get_running_loop())
+        loop = asyncio.get_running_loop()
+        bus.reopen()
+        terminals.reopen()
+        bus.bind_loop(loop)
         watcher.start()
+        previous_handlers: list[tuple[int, Any, Any]] = []
+        if threading.current_thread() is threading.main_thread():
+            def _notify_shutdown() -> None:
+                bus.close()
+                terminals.begin_shutdown()
+
+            for sig_name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+                sig = getattr(signal, sig_name, None)
+                if sig is None:
+                    continue
+                prev = signal.getsignal(sig)
+                if not callable(prev) or prev is signal.default_int_handler:
+                    continue
+
+                def _make_handler(previous: Any):
+                    def _on_signal(signum: int, frame: Any) -> None:
+                        with contextlib.suppress(RuntimeError):
+                            loop.call_soon_threadsafe(_notify_shutdown)
+                        previous(signum, frame)
+                    return _on_signal
+
+                handler = _make_handler(prev)
+                signal.signal(sig, handler)
+                previous_handlers.append((sig, prev, handler))
         try:
             yield
         finally:
+            for sig, prev, handler in previous_handlers:
+                if signal.getsignal(sig) is handler:
+                    signal.signal(sig, prev)
+            bus.close()
+            terminals.begin_shutdown()
             watcher.stop()
             terminals.close_all()
             caztor_sidecar.stop()
@@ -4914,6 +4947,9 @@ async def _terminal_stream(request: Request, terminals: "terminal.TerminalManage
     idle = 0.0
     try:
         while True:
+            if terminals.shutting_down:
+                yield format_sse("exit", {"reason": "closed"})
+                break
             if await request.is_disconnected():
                 break
             # Cleared before reading: a chunk appended after this point sets
@@ -4936,6 +4972,9 @@ async def _terminal_stream(request: Request, terminals: "terminal.TerminalManage
                 await asyncio.wait_for(wake.wait(), TERMINAL_WAIT_SECONDS)
             except asyncio.TimeoutError:
                 pass
+            if terminals.shutting_down:
+                yield format_sse("exit", {"reason": "closed"})
+                break
             idle += loop.time() - started
             if idle >= TERMINAL_PING_SECONDS:
                 idle = 0.0
@@ -4947,8 +4986,10 @@ async def _terminal_stream(request: Request, terminals: "terminal.TerminalManage
 async def _event_stream(request: Request, bus: EventBus, root: Path) -> AsyncIterator[str]:
     queue = bus.subscribe()
     try:
+        if bus.closed:
+            return
         yield format_sse("ready", {"workspace": str(root)})
-        while True:
+        while not bus.closed:
             if await request.is_disconnected():
                 break
             try:
@@ -4956,6 +4997,8 @@ async def _event_stream(request: Request, bus: EventBus, root: Path) -> AsyncIte
             except asyncio.TimeoutError:
                 yield ": ping\n\n"
                 continue
+            if message is None:
+                break
             yield format_sse(message["event"], message["data"])
     finally:
         bus.unsubscribe(queue)
