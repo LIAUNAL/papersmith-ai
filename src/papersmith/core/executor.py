@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from ..bridges.python import interpreter_for, mapped_returncode, script_environment
-from ..core.exit_codes import EXECUTION_ERROR, SUCCESS, USER_ERROR
-from ..errors import ExecutionError, UserError
+from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
+from ..errors import UserError
 from . import config, ledger
 from .target import ssh_destination
 

@@ -9,7 +9,6 @@ dashboard runs standalone without Node/npm in the workspace.
 from __future__ import annotations
 
 import argparse
-import ast
 import contextlib
 import importlib.util
 import ipaddress
@@ -25,6 +24,7 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
+from typing import Any
 
 from .. import __version__
 from ..errors import SourceError, UserError
@@ -404,7 +404,7 @@ def _run_child(argv: list[str], workspace: Path) -> int:
         with contextlib.suppress(OSError):
             process.send_signal(signum)
 
-    previous: dict[int, object] = {}
+    previous: dict[signal.Signals, Any] = {}
     for sig in (signal.SIGINT, signal.SIGTERM):
         with contextlib.suppress(ValueError, OSError):
             previous[sig] = signal.signal(sig, _forward)
@@ -498,10 +498,15 @@ def machine_addresses() -> list[str]:
     Read from the routing table, the host name, and ``ip addr`` / ``ifconfig``
     when present (VPN interfaces such as Tailscale included). Never raises."""
     found: list[str] = []
-    candidates = [_route_address(socket.AF_INET, "192.0.2.1"),
-                  _route_address(socket.AF_INET6, "2001:db8::1")]
+    candidates = [addr for addr in (
+        _route_address(socket.AF_INET, "192.0.2.1"),
+        _route_address(socket.AF_INET6, "2001:db8::1"),
+    ) if addr is not None]
     with contextlib.suppress(OSError, UnicodeError):
-        candidates += [info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None)]
+        candidates += [
+            info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None)
+            if isinstance(info[4][0], str)
+        ]
     for command in (["ip", "-o", "addr", "show"], ["ifconfig"]):
         try:
             listing = subprocess.run(command, capture_output=True, text=True, timeout=5).stdout
