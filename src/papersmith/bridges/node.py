@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import selectors
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -90,11 +92,52 @@ def call_engine(workspace: Path, requests: Iterable[dict[str, Any]], *, timeout:
     return _parse_responses(completed.stdout, command=command)
 
 
+def _readline_until(
+    stdout,
+    buffer: bytearray,
+    deadline: float,
+    *,
+    command: list[str],
+    timeout: float,
+) -> str:
+    """Read one UTF-8 line from ``stdout`` without blocking past ``deadline``."""
+    fd = stdout.fileno()
+    while True:
+        newline_idx = buffer.find(b"\n")
+        if newline_idx != -1:
+            line = bytes(buffer[:newline_idx + 1])
+            del buffer[:newline_idx + 1]
+            return line.decode("utf-8", errors="replace")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(cmd=command, timeout=timeout)
+        with selectors.DefaultSelector() as selector:
+            selector.register(fd, selectors.EVENT_READ)
+            if not selector.select(timeout=remaining):
+                raise subprocess.TimeoutExpired(cmd=command, timeout=timeout)
+        chunk = os.read(fd, 4096)
+        if not chunk:
+            if buffer:
+                tail = bytes(buffer)
+                buffer.clear()
+                return tail.decode("utf-8", errors="replace")
+            return ""
+        buffer.extend(chunk)
+
+
+def _read_stderr(process: subprocess.Popen[bytes]) -> str:
+    if process.stderr is None:
+        return ""
+    return process.stderr.read().decode("utf-8", errors="replace").strip()
+
+
 def call_engine_with_acceptance(workspace: Path, preview: dict[str, Any], *, timeout: float = 120) -> list[dict[str, Any]]:
     """Preview and accept a successor without losing its in-memory token."""
     node, engine = ensure_node_engine(workspace)
     command = [node, str(engine), "--serve"]
-    process: subprocess.Popen[str] | None = None
+    deadline = time.monotonic() + timeout
+    process: subprocess.Popen[bytes] | None = None
+    stdout_buffer = bytearray()
     try:
         process = subprocess.Popen(
             command,
@@ -103,52 +146,66 @@ def call_engine_with_acceptance(workspace: Path, preview: dict[str, Any], *, tim
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True,
-            bufsize=1,
         )
         assert process.stdin is not None
         assert process.stdout is not None
         preview_turn = dict(preview)
         preview_turn.pop("acceptSuccessor", None)
         preview_turn.pop("successorAcceptanceToken", None)
-        process.stdin.write(json.dumps(preview_turn, separators=(",", ":")) + "\n")
+        process.stdin.write((json.dumps(preview_turn, separators=(",", ":")) + "\n").encode("utf-8"))
         process.stdin.flush()
-        first_line = process.stdout.readline()
+        first_line = _readline_until(
+            process.stdout, stdout_buffer, deadline, command=command, timeout=timeout
+        )
         if not first_line:
-            stderr = process.stderr.read() if process.stderr else ""
+            stderr = _read_stderr(process)
             process.kill()
-            raise ExecutionError(f"deliberation preview returned no response: {stderr.strip()}")
+            process.wait()
+            raise ExecutionError(f"deliberation preview returned no response: {stderr}")
         first = _parse_responses(first_line, command=command)[0]
         token = first.get("acceptanceToken") or first.get("successorAcceptanceToken")
         if not isinstance(token, str) or not token:
             process.stdin.close()
-            process.wait(timeout=timeout)
-            stderr = process.stderr.read() if process.stderr else ""
+            process.wait(timeout=max(0.01, deadline - time.monotonic()))
             if process.returncode:
-                raise ExecutionError(f"deliberation engine failed ({process.returncode}): {stderr.strip()}")
+                raise ExecutionError(f"deliberation engine failed ({process.returncode}): {_read_stderr(process)}")
             return [first]
         accepted = dict(preview)
         accepted["acceptSuccessor"] = True
         accepted["successorAcceptanceToken"] = token
-        process.stdin.write(json.dumps(accepted, separators=(",", ":")) + "\n")
+        process.stdin.write((json.dumps(accepted, separators=(",", ":")) + "\n").encode("utf-8"))
         process.stdin.flush()
-        second_line = process.stdout.readline()
+        second_line = _readline_until(
+            process.stdout, stdout_buffer, deadline, command=command, timeout=timeout
+        )
         if not second_line:
             process.kill()
+            process.wait()
             raise ExecutionError("deliberation acceptance returned no response")
         second = _parse_responses(second_line, command=command)[0]
         process.stdin.close()
-        process.wait(timeout=timeout)
+        process.wait(timeout=max(0.01, deadline - time.monotonic()))
         if process.returncode:
-            stderr = process.stderr.read() if process.stderr else ""
-            raise ExecutionError(f"deliberation engine failed ({process.returncode}): {stderr.strip()}")
+            raise ExecutionError(f"deliberation engine failed ({process.returncode}): {_read_stderr(process)}")
         return [first, second]
     except subprocess.TimeoutExpired as exc:
         if process is not None:
             process.kill()
+            process.wait()
         raise ExecutionError("deliberation acceptance timed out") from exc
     except OSError as exc:
+        if process is not None and process.poll() is None:
+            process.kill()
+            process.wait()
         raise ExecutionError(f"could not execute deliberation engine: {exc}") from exc
+    finally:
+        if process is not None:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            for stream in (process.stdin, process.stdout, process.stderr):
+                if stream is not None and not stream.closed:
+                    stream.close()
 
 
 def run_engine_passthrough(workspace: Path) -> int:

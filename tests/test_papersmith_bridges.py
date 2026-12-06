@@ -5,12 +5,16 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+import inspect
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -290,3 +294,63 @@ class BridgesTests(unittest.TestCase):
         assert len(responses) == 1
         assert responses[0]["status"] == "ok"
         assert responses[0]["operation"] == "STATUS"
+
+    def test_run_script_has_default_timeout_and_kills_timed_out_child(self) -> None:
+        sig = inspect.signature(python_bridge.run_script)
+        assert sig.parameters["timeout"].default == python_bridge.DEFAULT_SCRIPT_TIMEOUT
+        assert python_bridge.DEFAULT_SCRIPT_TIMEOUT > 0
+
+        tmp_path = self.new_tmp()
+        pid_file = tmp_path / "child.pid"
+        hang = tmp_path / "hang.py"
+        hang.write_text(
+            "import os, pathlib, time\n"
+            f"pathlib.Path({str(pid_file)!r}).write_text(str(os.getpid()), encoding='utf-8')\n"
+            "time.sleep(30)\n",
+            encoding="utf-8",
+        )
+        start = time.monotonic()
+        with self.assertRaisesRegex(ExecutionError, "timed out"):
+            python_bridge.run_script(tmp_path, hang, timeout=0.25)
+        elapsed = time.monotonic() - start
+        assert elapsed < 5.0
+        pid = int(pid_file.read_text(encoding="utf-8"))
+        with self.assertRaises(OSError):
+            os.kill(pid, 0)
+
+    def _run_hanging_node_acceptance(self, script_body: str) -> None:
+        tmp_path = self.new_tmp()
+        engine = tmp_path / "skills" / "proposal-deliberation" / "cli.mjs"
+        engine.parent.mkdir(parents=True)
+        engine.write_text(script_body, encoding="utf-8")
+        (tmp_path / "node_modules" / "jiti").mkdir(parents=True)
+        pid_file = tmp_path / "node_child.pid"
+
+        self.patch(node, "node_binary", lambda: sys.executable)
+        start = time.monotonic()
+        with self.assertRaisesRegex(ExecutionError, "deliberation acceptance timed out"):
+            node.call_engine_with_acceptance(tmp_path, {"operation": "STATUS"}, timeout=0.25)
+        elapsed = time.monotonic() - start
+        assert elapsed < 5.0
+        pid = int(pid_file.read_text(encoding="utf-8"))
+        with self.assertRaises(OSError):
+            os.kill(pid, 0)
+
+    def test_call_engine_with_acceptance_times_out_on_silent_preview_without_orphan(self) -> None:
+        self._run_hanging_node_acceptance(
+            "import os, pathlib, sys, time\n"
+            "pathlib.Path('node_child.pid').write_text(str(os.getpid()), encoding='utf-8')\n"
+            "sys.stdin.readline()\n"
+            "time.sleep(30)\n"
+        )
+
+    def test_call_engine_with_acceptance_times_out_on_second_line_without_orphan(self) -> None:
+        self._run_hanging_node_acceptance(
+            "import json, os, pathlib, sys, time\n"
+            "pathlib.Path('node_child.pid').write_text(str(os.getpid()), encoding='utf-8')\n"
+            "sys.stdin.readline()\n"
+            "sys.stdout.write(json.dumps({'status': 'preview', 'acceptanceToken': 'tok'}) + '\\n')\n"
+            "sys.stdout.flush()\n"
+            "sys.stdin.readline()\n"
+            "time.sleep(30)\n"
+        )
