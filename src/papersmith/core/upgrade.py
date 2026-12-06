@@ -483,7 +483,7 @@ def register(subparsers) -> None:
     parser.add_argument(
         "--tools",
         default=None,
-        help="replace active runtime generators (claude, opencode, pi, antigravity/agy)",
+        help="replace active runtime generators (claude, opencode, pi, antigravity/agy, codex)",
     )
     parser.add_argument("--force", action="store_true",
                         help="force framework-file writes, replacing edited section contracts "

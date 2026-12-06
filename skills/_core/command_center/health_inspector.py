@@ -50,6 +50,7 @@ HARNESSES = {
     "opencode": ".opencode",
     "pi": ".pi",
     "antigravity": ".agents",
+    "codex": ".agents",
 }
 
 #: Directory under a harness prefix that holds its projected slash commands.
@@ -69,6 +70,7 @@ _FALLBACK_SKILL_LINKS: tuple[tuple[str, str], ...] = (
     ("pi", ".pi/skills"),
     ("opencode", ".opencode/skills"),
     ("antigravity", ".agents/skills"),
+    ("codex", ".agents/skills"),
 )
 
 
