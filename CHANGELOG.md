@@ -11,6 +11,14 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.90.0
+
+- **Opt-in Codex skill discovery.** Use `smith init --tools codex` in a new
+  workspace or add `codex` to the runtime list passed to `smith upgrade --tools`.
+  Codex discovers the canonical Smith skills through the same `.agents/skills`
+  link as Antigravity, with no copies and no change to the default runtime list.
+  Prompt gating is manual in Codex, and Smith custom agents are not projected.
+
 ## 0.89.2
 
 - **The pipeline view reads in the light theme.** The Overall Pipeline Flow card kept its dark
