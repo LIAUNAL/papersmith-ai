@@ -8,21 +8,20 @@ from typing import Sequence
 
 from ..errors import SourceError, UserError
 from ..generators import (
+    FOREIGN_AGENT_FILES,
+    PI_SETTINGS_FILE,
     RETIRED_STATIC,
     UNSYNCHRONIZED,
     apply_generated,
     context_for_workspace,
+    ensure_mcp_servers,
     read_workspace_version,
     render_files,
-    PI_SETTINGS_FILE,
-    ensure_mcp_servers,
     seed_pi_settings,
-    FOREIGN_AGENT_FILES,
 )
 from ..kit import resolve_and_validate_origin
 from ..schema import validate_tools
-from . import kaggle_mcp
-from . import config, fs, manifest, migrations, provenance, wiring
+from . import config, fs, kaggle_mcp, manifest, migrations, provenance, wiring
 from .exit_codes import EXECUTION_ERROR
 
 #: Dynamic rendered outputs — one file per discovered skill, so their membership
@@ -235,7 +234,7 @@ def _empty_migration_report() -> dict:
             "pending": [], "failures": []}
 
 
-def upgrade(workspace: str | Path = ".", *, tools: Sequence[str] | None = None,
+def upgrade(workspace: str | Path = ".", *, tools: Sequence[str] | None = None,  # noqa: C901 - pre-existing orchestration complexity outside H-01
             force: bool = False, allow_downgrade: bool = False,
             migrate: bool = True, plan_migrations: bool = False,
             allow_dirty_kit: bool = False) -> dict:
@@ -525,7 +524,7 @@ def _migration_lines(report: dict) -> list[str]:
     return lines
 
 
-def run_cli(args) -> int:
+def run_cli(args) -> int:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     tools = None
     if args.tools is not None:
         tools = [item.strip() for item in args.tools.split(",") if item.strip()]

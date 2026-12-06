@@ -21,7 +21,9 @@ from pathlib import Path
 
 from ..errors import PapersmithError, UserError
 from ..kit import resolve_and_validate_origin
-from . import fs, init as init_module, manifest, upgrade as upgrade_module
+from . import fs, manifest
+from . import init as init_module
+from . import upgrade as upgrade_module
 from .exit_codes import SUCCESS
 
 #: The workspace's copy of the paper-type catalogue and the module that
@@ -81,7 +83,7 @@ def _agree(root: Path, type_id: str, by: str) -> dict:
     """Record the agreement through the workspace's own paper-type CLI."""
     argv = [sys.executable, "-B", "-m", DECISION_MODULE, "agree", "--root", str(root),
             "--type", type_id, "--by", by, "--rationale", "smith kind set"]
-    completed = subprocess.run(argv, cwd=str(root), capture_output=True, text=True, check=False)
+    completed = subprocess.run(argv, cwd=str(root), capture_output=True, text=True, check=False)  # noqa: S603 - explicit list argv, no shell
     try:
         reply = json.loads(completed.stdout or "{}")
     except ValueError:
@@ -155,7 +157,7 @@ def _read_bytes(path: Path) -> bytes | None:
         return None
 
 
-def set_kind(workspace: str | Path, type_id: str, *, by: str, force: bool = False,
+def set_kind(workspace: str | Path, type_id: str, *, by: str, force: bool = False,  # noqa: C901 - pre-existing orchestration complexity outside H-01
              allow_dirty_kit: bool = False) -> dict:
     root = Path(workspace).expanduser().resolve()
     stored = manifest.load_manifest(root)

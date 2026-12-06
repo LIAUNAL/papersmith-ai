@@ -43,7 +43,7 @@ TOKEN_ENV = KAGGLE_TOKEN_ENV
 OFFICIAL_DIR = ".kaggle"
 OFFICIAL_FILES = ("access_token", "access_token.txt")
 LEGACY_FILENAME = "kaggle-mcp-token"
-TOKEN_PAGE = "https://www.kaggle.com/settings"
+TOKEN_PAGE = "https://www.kaggle.com/settings"  # noqa: S105 - settings URL, not a credential
 #: An account tool that answers only with a valid token and changes nothing.
 VERIFY_TOOL = "get_accelerator_quota"
 VERIFY_TIMEOUT_SECONDS = 20
@@ -196,7 +196,7 @@ def verify_token(token: str) -> tuple[bool, str]:
     """Call :data:`VERIFY_TOOL` with the token; ``(ok, detail)``, never the token."""
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                        "params": {"name": VERIFY_TOOL, "arguments": {"request": {}}}}).encode()
-    request = urllib.request.Request(KAGGLE_MCP_URL, data=body, method="POST", headers={
+    request = urllib.request.Request(KAGGLE_MCP_URL, data=body, method="POST", headers={  # noqa: S310 - KAGGLE_MCP_URL is a fixed https:// endpoint
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
         "Authorization": f"Bearer {token}",

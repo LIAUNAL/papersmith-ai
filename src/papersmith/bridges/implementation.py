@@ -11,7 +11,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from ..core.exit_codes import map_child_rc
 from ..errors import UserError
 from .python import emit_result, run_script
 
@@ -32,7 +31,7 @@ DEPRECATED_ALIASES = {
 }
 
 
-def command_args(args) -> tuple[str, list[str]]:
+def command_args(args) -> tuple[str, list[str]]:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     command = ALIASES.get(args.action, args.action)
     if command not in REAL_COMMANDS:
         raise UserError(

@@ -43,7 +43,7 @@ def run_qa(args) -> int:
     argv = [workspace_interpreter(workspace), "-B", str(entry), "--root", str(workspace)]
     if args.json:
         argv.append("--json")
-    completed = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True,
+    completed = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True,  # noqa: S603 - explicit list argv, no shell
                                check=False, env=script_environment())
     print(completed.stdout, end="")
     if completed.stderr:

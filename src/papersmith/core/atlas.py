@@ -55,7 +55,7 @@ def _run_module(args, module: str, entry: Path) -> int:
         argv.append("--json")
     if getattr(args, "sync", False):
         argv.append("--sync")
-    completed = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True,
+    completed = subprocess.run(argv, cwd=str(workspace), capture_output=True, text=True,  # noqa: S603 - explicit list argv, no shell
                                check=False)
     sys.stdout.write(completed.stdout)
     sys.stderr.write(completed.stderr)

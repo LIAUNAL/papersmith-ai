@@ -84,9 +84,15 @@ norecursedirs = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["src/papersmith/_kit"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
+select = ["E", "F", "W", "I", "B", "S", "C90"]
 ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B", "S", "C90"]
+"skills/**" = ["B", "S", "C90"]
+"scripts/**" = ["B", "S", "C90"]
 
 

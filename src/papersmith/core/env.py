@@ -15,7 +15,6 @@ from pathlib import Path
 from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
 from ..errors import UserError
 
-
 PROVISIONING_SCRIPT = Path("scripts") / "setup_env.py"
 
 
@@ -35,7 +34,7 @@ def run_env_tool(workspace: str | Path, command: str, extra_args: list[str] | No
     interpreter = sys.executable or shutil.which("python3") or shutil.which("python") or "python"
     args = [interpreter, str(script), command, *(extra_args or [])]
     try:
-        proc = subprocess.run(args, cwd=root, check=False)
+        proc = subprocess.run(args, cwd=root, check=False)  # noqa: S603 - explicit list argv, no shell
         return proc.returncode
     except OSError as exc:
         raise UserError(f"could not execute environment provisioning: {exc}") from exc

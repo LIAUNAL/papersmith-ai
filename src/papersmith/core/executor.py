@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from ..bridges.python import interpreter_for, mapped_returncode, script_environment
-from ..core.exit_codes import EXECUTION_ERROR, SUCCESS, USER_ERROR
-from ..errors import ExecutionError, UserError
+from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
+from ..errors import UserError
 from . import config, ledger
 from .target import ssh_destination
 
@@ -171,7 +171,7 @@ def _local_job(root: Path, profile_name: str, job_id: str, job: dict[str, Any], 
         environment["PAPERSMITH_SHARD"] = str(job["shard_value"])
     timeout = profile.get("timeout_seconds")
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603 - explicit list argv, no shell
             job["command"], cwd=root, env=environment,
             capture_output=False, timeout=timeout, check=False,
         )
@@ -217,7 +217,7 @@ def _prompt_env_if_interactive(root: Path, profile_name: str) -> None:
         if reply in {"y", "yes"}:
             sys.stderr.write("\n[setup] Provisioning micromamba environment via scripts/setup_env.py install ...\n")
             py = sys.executable or shutil.which("python3") or shutil.which("python") or "python"
-            proc = subprocess.run([py, str(script), "install"], cwd=root, check=False)
+            proc = subprocess.run([py, str(script), "install"], cwd=root, check=False)  # noqa: S603 - explicit list argv, no shell
             if proc.returncode == 0:
                 sys.stderr.write("[setup] Environment provisioning complete.\n\n")
             else:
@@ -267,7 +267,7 @@ def _slurm_command(job: dict[str, Any], target: dict) -> list[str]:
     return ["ssh", "--", host, shlex.join(command)]
 
 
-def run_profile(workspace: str | Path, profile_name: str, *, target_override: str | None = None,
+def run_profile(workspace: str | Path, profile_name: str, *, target_override: str | None = None,  # noqa: C901 - pre-existing orchestration complexity outside H-01
                 dry_run: bool = False, shard: int | None = None,
                 consent: str | None = None,
                 implementation: str | None = None) -> dict[str, Any]:
@@ -326,7 +326,7 @@ def run_profile(workspace: str | Path, profile_name: str, *, target_override: st
                     # remote_cli.py is a kit script under the workspace's skills/.
                     # The ssh branch below needs no such environment: ssh does
                     # not forward it, and nothing runs locally but ssh itself.
-                    child = subprocess.run(command, cwd=root, env=script_environment(),
+                    child = subprocess.run(command, cwd=root, env=script_environment(),  # noqa: S603 - explicit list argv, no shell
                                            check=False)
                     code = mapped_returncode(child)
                 except OSError:
@@ -337,7 +337,7 @@ def run_profile(workspace: str | Path, profile_name: str, *, target_override: st
                 code = SUCCESS
             else:
                 try:
-                    child = subprocess.run(command, cwd=root, check=False)
+                    child = subprocess.run(command, cwd=root, check=False)  # noqa: S603 - explicit list argv, no shell
                     code = mapped_returncode(child)
                 except OSError:
                     code = EXECUTION_ERROR

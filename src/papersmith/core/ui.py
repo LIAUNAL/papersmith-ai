@@ -9,7 +9,6 @@ dashboard runs standalone without Node/npm in the workspace.
 from __future__ import annotations
 
 import argparse
-import ast
 import contextlib
 import importlib.util
 import ipaddress
@@ -124,9 +123,9 @@ def provision_ui_env(report=print) -> Path | None:
            f"into {env_dir}, once")
     try:
         env_dir.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([sys.executable, "-m", "venv", str(env_dir)], check=True,
+        subprocess.run([sys.executable, "-m", "venv", str(env_dir)], check=True,  # noqa: S603 - explicit list argv, no shell
                        capture_output=True, text=True, timeout=600)
-        subprocess.run([str(ui_env_interpreter()), "-m", "pip", "install", "--quiet",
+        subprocess.run([str(ui_env_interpreter()), "-m", "pip", "install", "--quiet",  # noqa: S603 - explicit list argv, no shell
                         *UI_ENV_PACKAGES], check=True, capture_output=True, text=True,
                        timeout=1800)
     except subprocess.CalledProcessError as exc:
@@ -216,7 +215,7 @@ def backend_is_importable(interpreter: str) -> bool:
     than a version number somebody chose.
     """
     try:
-        done = subprocess.run([interpreter, "-c", BACKEND_PROBE],
+        done = subprocess.run([interpreter, "-c", BACKEND_PROBE],  # noqa: S603 - explicit list argv, no shell
                               capture_output=True, text=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired):
         return False
@@ -292,7 +291,7 @@ def find_available_port(host: str, preferred: int,
     )
 
 
-def build_server_argv(workspace: Path, host: str, port: int, *, no_browser: bool,
+def build_server_argv(workspace: Path, host: str, port: int, *, no_browser: bool,  # noqa: C901 - pre-existing orchestration complexity outside H-01
                       export_static: str | None = None,
                       export_snapshot: str | None = None,
                       snapshot_lang: str | None = None,
@@ -393,7 +392,7 @@ def _run_child(argv: list[str], workspace: Path) -> int:
     otherwise the child's own exit code mapped onto the papersmith contract.
     """
     try:
-        process = subprocess.Popen(argv, cwd=str(workspace), env=_child_env(workspace))
+        process = subprocess.Popen(argv, cwd=str(workspace), env=_child_env(workspace))  # noqa: S603 - explicit list argv, no shell
     except OSError as exc:
         raise UserError(f"could not start the command center: {exc}") from None
 
@@ -438,7 +437,7 @@ def _refuse_conflicting_publish(args) -> None:
 #: ``PAPERSMITH_UI_LAN=1`` makes ``--lan`` the default of every ``smith ui``
 #: this shell starts; ``--no-lan`` still turns it off for one run.
 LAN_ENV = "PAPERSMITH_UI_LAN"
-LAN_HOST = "0.0.0.0"
+LAN_HOST = "0.0.0.0"  # noqa: S104 - explicit opt-in LAN bind behind token auth
 
 
 def lan_requested(args) -> bool:
@@ -504,7 +503,7 @@ def machine_addresses() -> list[str]:
         candidates += [info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None)]
     for command in (["ip", "-o", "addr", "show"], ["ifconfig"]):
         try:
-            listing = subprocess.run(command, capture_output=True, text=True, timeout=5).stdout
+            listing = subprocess.run(command, capture_output=True, text=True, timeout=5).stdout  # noqa: S603 - explicit list argv, no shell
         except (OSError, subprocess.SubprocessError):
             continue
         candidates += _ADDRESS.findall(listing)
@@ -526,7 +525,7 @@ def tailscale_names() -> list[str]:
     ``tailscaled`` runs here, else nothing. Its 100.x address comes from
     ``machine_addresses``. Never raises."""
     try:
-        done = subprocess.run(["tailscale", "status", "--json"], capture_output=True,
+        done = subprocess.run(["tailscale", "status", "--json"], capture_output=True,  # noqa: S607 - fixed executable name resolved via PATH
                               text=True, timeout=5)
         data = json.loads(done.stdout) if done.returncode == 0 else {}
     except (OSError, subprocess.SubprocessError, ValueError):
@@ -583,7 +582,7 @@ def lan_hosts(port: int, addresses: list[str] | None = None,
     return hosts
 
 
-def run_cli(args) -> int:
+def run_cli(args) -> int:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     workspace = Path(args.directory).expanduser().resolve()
     if not fs.is_dir(workspace):
         raise UserError(f"not a directory: {workspace}")

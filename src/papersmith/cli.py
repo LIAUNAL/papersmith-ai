@@ -10,9 +10,9 @@ import argparse
 import sys
 
 from . import __version__
+from .bridges import audit as audit_command
 from .bridges import deliberation as deliberation_command
 from .bridges import implementation as implementation_command
-from .bridges import audit as audit_command
 from .bridges import remote as remote_command
 from .core import atlas as atlas_command
 from .core import colab as colab_command
@@ -21,10 +21,10 @@ from .core import env as env_command
 from .core import executor as executor_command
 from .core import gpu as gpu_command
 from .core import idea as idea_command
-from .core import init as init_command
 from .core import ingest as ingest_command
-from .core import kind as kind_command
+from .core import init as init_command
 from .core import keys as keys_command
+from .core import kind as kind_command
 from .core import novelty as novelty_command
 from .core import paper_qa as paper_qa_command
 from .core import status as status_command
@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     prog = "smith"
     parser = build_parser(prog=prog)
     args = parse_argv(parser, argv)
-    setattr(args, "_prog", prog)
+    args._prog = prog
     handler = getattr(args, "handler", None)
     if handler is None:
         parser.print_help()
