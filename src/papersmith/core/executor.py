@@ -12,9 +12,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..bridges.python import interpreter_for, mapped_returncode, script_environment
-from ..core.exit_codes import EXECUTION_ERROR, SUCCESS, USER_ERROR
-from ..errors import ExecutionError, UserError
+from ..bridges.python import (
+    interpreter_for,
+    mapped_returncode,
+    micromamba_env_ready,
+    script_environment,
+)
+from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
+from ..errors import UserError
 from . import config, ledger
 from .target import ssh_destination
 
@@ -183,15 +188,7 @@ def _local_job(root: Path, profile_name: str, job_id: str, job: dict[str, Any], 
 
 
 def _env_is_provisioned(root: Path) -> bool:
-    env_dir = root / ".micromamba" / "envs" / "papersmith"
-    mamba_name = "micromamba.exe" if os.name == "nt" else "micromamba"
-    mamba_local = root / ".micromamba" / "bin" / mamba_name
-    fallback_local = root / ".micromamba" / "bin" / "micromamba"
-    return env_dir.is_dir() and (
-        mamba_local.is_file()
-        or fallback_local.is_file()
-        or shutil.which("micromamba") is not None
-    )
+    return micromamba_env_ready(root, allow_global=True)
 
 
 def _prompt_env_if_interactive(root: Path, profile_name: str) -> None:
@@ -267,11 +264,9 @@ def _slurm_command(job: dict[str, Any], target: dict) -> list[str]:
     return ["ssh", "--", host, shlex.join(command)]
 
 
-def run_profile(workspace: str | Path, profile_name: str, *, target_override: str | None = None,
-                dry_run: bool = False, shard: int | None = None,
-                consent: str | None = None,
-                implementation: str | None = None) -> dict[str, Any]:
-    root = Path(workspace).expanduser().resolve()
+def _resolve_profile_and_target(
+    root: Path, profile_name: str, target_override: str | None
+) -> tuple[dict[str, Any], str, dict[str, Any]]:
     yaml = config.load_papersmith_yaml(root)
     profiles = yaml["execution_profiles"]
     if profile_name not in profiles:
@@ -281,69 +276,115 @@ def run_profile(workspace: str | Path, profile_name: str, *, target_override: st
     target_name = target_override or profile.get("target") or yaml["compute_targets"]["default"]
     if target_name not in targets:
         raise UserError(f"unknown compute target: {target_name}")
-    target = targets[target_name]
-    job_id = _job_id()
-    resolution: dict[str, Any] | None = None
-    resolved: dict[str, str] | None = None
+    return profile, target_name, targets[target_name]
+
+
+def _resolve_profile_implementation(
+    root: Path,
+    profile: dict[str, Any],
+    implementation: str | None,
+    *,
+    dry_run: bool,
+) -> tuple[dict[str, str] | None, dict[str, Any] | None]:
     markers = _target_markers(profile)
     legacy = _legacy_target_problem(root, profile)
     if legacy is not None:
         if not dry_run:
             raise UserError(legacy)
-        resolution = {"status": "unresolved", "reason": legacy}
-    elif markers:
-        try:
-            resolved = resolve_target(root, implementation,
-                                      need_python="{target_python}" in markers)
-            resolution = {"status": "resolved", **resolved}
-        except UserError as error:
-            # A dry run plans and dispatches nothing, so it states what would
-            # refuse instead of refusing; a real run refuses before any job
-            # starts or any ledger row is written.
-            if not dry_run:
-                raise
-            resolution = {"status": "unresolved", "reason": str(error)}
-    jobs = _profile_jobs(root, profile_name, target_name, profile, shard=shard, job_id=job_id,
-                         implementation=resolved)
+        return None, {"status": "unresolved", "reason": legacy}
+    if not markers:
+        return None, None
+    try:
+        resolved = resolve_target(root, implementation, need_python="{target_python}" in markers)
+        return resolved, {"status": "resolved", **resolved}
+    except UserError as error:
+        # A dry run plans and dispatches nothing, so it states what would
+        # refuse instead of refusing; a real run refuses before any job
+        # starts or any ledger row is written.
+        if not dry_run:
+            raise
+        return None, {"status": "unresolved", "reason": str(error)}
+
+
+def _run_subprocess(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> int:
+    try:
+        child = subprocess.run(command, cwd=cwd, env=env, check=False)
+        return mapped_returncode(child)
+    except OSError:
+        return EXECUTION_ERROR
+
+
+def _dispatch_job(
+    root: Path,
+    profile_name: str,
+    job_id: str,
+    job: dict[str, Any],
+    profile: dict[str, Any],
+    target: dict[str, Any],
+    *,
+    consent: str | None,
+    dry_run: bool,
+) -> tuple[int, list[str]]:
+    provider = target["provider"]
+    if provider == "local":
+        command = job["command"]
+        code = SUCCESS if dry_run else _local_job(root, profile_name, job_id, job, profile)
+        return code, command
+    if provider == "kaggle":
+        command = _remote_command(root, job, target, consent=consent)
+        if dry_run:
+            return SUCCESS, command
+        _prompt_env_if_interactive(root, profile_name)
+        command = _remote_command(root, job, target, consent=consent)
+        # remote_cli.py is a kit script under the workspace's skills/.
+        return _run_subprocess(command, cwd=root, env=script_environment()), command
+    if provider == "remote-ssh":
+        command = _slurm_command(job, target)
+        # ssh joins remote args without forwarding local env.
+        code = SUCCESS if dry_run else _run_subprocess(command, cwd=root)
+        return code, command
+    raise UserError(f"unsupported target provider: {provider}")
+
+
+def run_profile(
+    workspace: str | Path,
+    profile_name: str,
+    *,
+    target_override: str | None = None,
+    dry_run: bool = False,
+    shard: int | None = None,
+    consent: str | None = None,
+    implementation: str | None = None,
+) -> dict[str, Any]:
+    root = Path(workspace).expanduser().resolve()
+    profile, target_name, target = _resolve_profile_and_target(root, profile_name, target_override)
+    job_id = _job_id()
+    resolved, resolution = _resolve_profile_implementation(
+        root, profile, implementation, dry_run=dry_run
+    )
+    jobs = _profile_jobs(
+        root,
+        profile_name,
+        target_name,
+        profile,
+        shard=shard,
+        job_id=job_id,
+        implementation=resolved,
+    )
     provider = target["provider"]
     results: list[dict[str, Any]] = []
     for job in jobs:
-        command: list[str] | None = None
-        if provider == "local":
-            if dry_run:
-                code = SUCCESS
-                command = job["command"]
-            else:
-                code = _local_job(root, profile_name, job_id, job, profile)
-        elif provider == "kaggle":
-            command = _remote_command(root, job, target, consent=consent)
-            if dry_run:
-                code = SUCCESS
-            else:
-                _prompt_env_if_interactive(root, profile_name)
-                command = _remote_command(root, job, target, consent=consent)
-                try:
-                    # remote_cli.py is a kit script under the workspace's skills/.
-                    # The ssh branch below needs no such environment: ssh does
-                    # not forward it, and nothing runs locally but ssh itself.
-                    child = subprocess.run(command, cwd=root, env=script_environment(),
-                                           check=False)
-                    code = mapped_returncode(child)
-                except OSError:
-                    code = EXECUTION_ERROR
-        elif provider == "remote-ssh":
-            command = _slurm_command(job, target)
-            if dry_run:
-                code = SUCCESS
-            else:
-                try:
-                    child = subprocess.run(command, cwd=root, check=False)
-                    code = mapped_returncode(child)
-                except OSError:
-                    code = EXECUTION_ERROR
-        else:
-            raise UserError(f"unsupported target provider: {provider}")
-        event = {
+        code, command = _dispatch_job(
+            root,
+            profile_name,
+            job_id,
+            job,
+            profile,
+            target,
+            consent=consent,
+            dry_run=dry_run,
+        )
+        event: dict[str, Any] = {
             "profile": profile_name,
             "target": target_name,
             "provider": provider,
@@ -358,8 +399,13 @@ def run_profile(workspace: str | Path, profile_name: str, *, target_override: st
         ledger.append(root, event)
         results.append(event)
     status = "ok" if all(item["exit"] == 0 for item in results) else "failed"
-    return {"status": status, "job_id": job_id, "profile": profile_name,
-            "target": target_name, "jobs": results}
+    return {
+        "status": status,
+        "job_id": job_id,
+        "profile": profile_name,
+        "target": target_name,
+        "jobs": results,
+    }
 
 
 def print_result(result: dict[str, Any], *, dry_run: bool) -> None:
