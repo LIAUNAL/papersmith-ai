@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from papersmith import __version__
+
 REPO = Path(__file__).resolve().parents[1]
 STATIC = REPO / "skills/_core/command_center/static"
 PAGE = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -24,7 +26,7 @@ def test_the_revisions_pane_hosts_the_panel_container():
 
 
 def test_the_page_loads_the_panel_script():
-    assert './revisions-panel.js?v=0.89.2' in PAGE
+    assert f'./revisions-panel.js?v={__version__}' in PAGE
     assert (STATIC / "revisions-panel.js").is_file()
 
 
