@@ -62,7 +62,10 @@ def shell_pairs() -> set[tuple[str, str]]:
         raise AssertionError(
             f"setup-harnesses.sh labels {unknown} have no row in LABEL_TO_TOOL; "
             "state which tool owns each new link")
-    return {(LABEL_TO_TOOL[label], rel) for rel, label in declared_harnesses()}
+    pairs = {(LABEL_TO_TOOL[label], rel) for rel, label in declared_harnesses()}
+    # Codex reuses Antigravity's physical projection, not another shell row.
+    pairs.update({("codex", rel) for tool, rel in pairs if tool == "antigravity"})
+    return pairs
 
 
 def inspector_pairs() -> set[tuple[str, str]]:
@@ -147,7 +150,8 @@ class HarnessParityTests(unittest.TestCase):
         """One roster, stated three times by design (shell stays pure shell and
         the inspector stays stdlib-only), so agreement is enforced here."""
         shell = shell_pairs()
-        self.assertEqual(len(shell), len(declared_harnesses()), "duplicate shell entry")
+        self.assertEqual(len({rel for _, rel in shell}), len(declared_harnesses()),
+                         "duplicate shell entry")
         canonical = set(manifest.HARNESS_SKILL_LINKS)
         self.assertEqual(
             roster_drift(canonical, shell), {"missing": [], "extra": []},
@@ -208,6 +212,7 @@ class ReadmeCapabilityTableTests(unittest.TestCase):
         "OpenCode": "opencode",
         "Pi": "pi",
         "Google Antigravity": "antigravity",
+        "Codex": "codex",
     }
     COLUMNS = ("skills", "commands", "agents", "plugins")
 

@@ -11,6 +11,7 @@ from pathlib import Path
 from papersmith import generators
 from papersmith.core import manifest, wiring
 from papersmith.generators import ALL_TOOLS, HARNESS_CAPABILITIES, render_files
+from papersmith.schema import KNOWN_TOOLS
 
 from workspace_series import capture, make_workspace, new_tmp
 
@@ -21,6 +22,7 @@ SUPPORTED = {
     "opencode": {"skills", "commands", "agents", "plugins"},
     "pi": {"skills", "commands", "agents", "plugins"},
     "antigravity": {"skills", "agents"},
+    "codex": {"skills"},
 }
 
 
@@ -30,8 +32,8 @@ def supported(tool: str) -> set[str]:
 
 class MatrixTests(unittest.TestCase):
     def test_every_tool_has_every_capability_marked(self) -> None:
-        self.assertEqual(set(HARNESS_CAPABILITIES), set(ALL_TOOLS))
-        for tool in ALL_TOOLS:
+        self.assertEqual(set(HARNESS_CAPABILITIES), set(KNOWN_TOOLS))
+        for tool in KNOWN_TOOLS:
             self.assertEqual(set(HARNESS_CAPABILITIES[tool]), set(CAPS), tool)
 
     def test_matrix_values(self) -> None:
@@ -40,13 +42,13 @@ class MatrixTests(unittest.TestCase):
 
     def test_skills_capability_agrees_with_the_link_roster(self) -> None:
         linked = {tool for tool, _ in manifest.HARNESS_SKILL_LINKS}
-        self.assertEqual({t for t in ALL_TOOLS if "skills" in supported(t)}, linked)
+        self.assertEqual({t for t in KNOWN_TOOLS if "skills" in supported(t)}, linked)
 
     def test_matrix_matches_what_render_files_emits(self) -> None:
         """A generator output with no matrix entry, or an entry with no output."""
         workspace = make_workspace(new_tmp(self))
-        rendered = set(render_files(workspace, tools=ALL_TOOLS))
-        for tool in ALL_TOOLS:
+        rendered = set(render_files(workspace, tools=KNOWN_TOOLS))
+        for tool in KNOWN_TOOLS:
             only = set(render_files(workspace, tools=(tool,)))
             observed = set()
             for cap in ("commands", "agents", "plugins"):
@@ -113,6 +115,57 @@ class WiringSummaryTests(unittest.TestCase):
 
 
 class InitUpgradeOutputTests(unittest.TestCase):
+    def test_codex_init_projects_only_the_canonical_skill_link(self) -> None:
+        workspace = new_tmp(self) / "codex-paper"
+        rc, out, err = capture(["init", str(workspace), "--tools", "codex", "--no-npm", "--no-env"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("codex: skills=wired commands=unsupported agents=unsupported plugins=unsupported", out)
+        self.assertEqual((workspace / ".agents/skills").readlink(), Path("../skills"))
+        self.assertTrue((workspace / ".agents/skills/prompt-gate/SKILL.md").is_file())
+        self.assertFalse((workspace / ".agents/AGENTS.md").exists())
+        self.assertFalse((workspace / ".codex").exists())
+
+    def test_codex_upgrade_reuses_antigravity_link_and_preserves_existing_harnesses(self) -> None:
+        workspace = make_workspace(new_tmp(self))
+        tools = ",".join((*ALL_TOOLS, "codex"))
+        link = workspace / ".agents/skills"
+        before = link.lstat().st_ino
+        rc, out, err = capture(["upgrade", str(workspace), "--tools", tools])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("codex: skills=wired", out)
+        self.assertIn("antigravity: skills=wired", out)
+        self.assertEqual(link.lstat().st_ino, before)
+        config = json.loads((workspace / ".papersmith/config.json").read_text())
+        self.assertEqual(config["active_tools"], tools.split(","))
+        rc, out, err = capture(["upgrade", str(workspace)])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("codex: skills=wired", out)
+        self.assertIn("changed files: 0", out)
+
+    def test_mixed_upgrade_reports_shared_user_owned_link_path_without_replacing_it(self) -> None:
+        workspace = new_tmp(self) / "paper"
+        rc, _, err = capture(["init", str(workspace), "--tools", "claude", "--no-npm", "--no-env"])
+        self.assertEqual(rc, 0, err)
+        owned = workspace / ".agents/skills/local/SKILL.md"
+        owned.parent.mkdir(parents=True)
+        owned.write_text("User-owned", encoding="utf-8")
+        rc, out, err = capture(["upgrade", str(workspace), "--tools", "claude,agy,codex"])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("antigravity: skills=blocked", out)
+        self.assertIn("codex: skills=blocked", out)
+        self.assertEqual(owned.read_text(encoding="utf-8"), "User-owned")
+
+    def test_invalid_upgrade_tool_does_not_change_enabled_codex_workspace(self) -> None:
+        workspace = new_tmp(self) / "paper"
+        rc, _, err = capture(["init", str(workspace), "--tools", "codex", "--no-npm", "--no-env"])
+        self.assertEqual(rc, 0, err)
+        path = workspace / ".papersmith/config.json"
+        link = workspace / ".agents/skills"
+        before = (path.read_bytes(), link.readlink(), link.lstat().st_ino)
+        rc, out, err = capture(["upgrade", str(workspace), "--tools", "codex,unknown"])
+        self.assertEqual((rc, out, err), (1, "", "smith: error: tools: unsupported runtime(s): unknown\n"))
+        self.assertEqual((path.read_bytes(), link.readlink(), link.lstat().st_ino), before)
+
     def test_init_prints_summary_and_exits_zero(self) -> None:
         workspace = new_tmp(self) / "ws"
         rc, out, _ = capture(["init", str(workspace), "--no-npm", "--no-env"])

@@ -19,8 +19,10 @@ from .core import fs
 from .core.config import load_papersmith_yaml, load_workspace_config
 from .errors import UserError
 from .render import render_package_template
+from .schema import KNOWN_TOOLS
 
-ALL_TOOLS = ("claude", "opencode", "pi", "antigravity")
+# Existing default set: Codex is opt-in.
+ALL_TOOLS = tuple(tool for tool in KNOWN_TOOLS if tool != "codex")
 
 #: Each runtime's *static* entrypoints. Used to answer "is this a known runtime?"
 #: and, for a runtime a workspace does not declare, to name that runtime's
@@ -35,6 +37,7 @@ TOOL_OUTPUTS = {
     "opencode": ("OPENCODE.md",),
     "pi": (".pi/APPEND_SYSTEM.md", ".pi/gentle-ai/persona.json"),
     "antigravity": (".agents/AGENTS.md",),
+    "codex": (),  # Skill discovery only; no user configuration is generated.
 }
 
 #: Static entrypoints an earlier release generated and a later one retired.
@@ -327,17 +330,18 @@ class Capability:
 #: generated; skills already work as `/<skill-name>`.
 CAPABILITY_NOTES = {
     ("antigravity", "commands"): "via skills (workflows deprecated)",
+    ("codex", "commands"): "via `$skill`",
 }
 
 
 def _build_capabilities() -> dict[str, dict[str, Capability]]:
     """Derived from the same constants :func:`render_files` writes through, so
     a generated output with no entry (or an entry with no output) is a test
-    failure rather than silent drift. Every tool in :data:`ALL_TOOLS` is served
+    failure rather than silent drift. Every known tool is served
     by the ``skills`` symlink roster (``manifest.HARNESS_SKILL_LINKS``); a test
     pins that agreement because ``manifest`` imports this module."""
     matrix: dict[str, dict[str, Capability]] = {}
-    for tool in ALL_TOOLS:
+    for tool in KNOWN_TOOLS:
         matrix[tool] = {
             "skills": Capability(True),
             "commands": Capability(
@@ -1089,8 +1093,9 @@ def render_files(workspace: Path, context: dict[str, Any] | None = None,
     for tool in tools:
         if tool not in TOOL_OUTPUTS:
             raise UserError(f"unsupported runtime generator: {tool}")
-        output, template = templates[tool]
-        rendered[output] = render_package_template(template, ctx)
+        if tool in templates:
+            output, template = templates[tool]
+            rendered[output] = render_package_template(template, ctx)
         if tool == "pi":
             rendered[".pi/gentle-ai/persona.json"] = render_package_template("persona.json.tpl", ctx)
             rendered[PLUGIN_FILES["pi"]] = render_package_template(

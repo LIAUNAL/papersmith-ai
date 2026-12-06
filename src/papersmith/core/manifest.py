@@ -405,14 +405,13 @@ def walk_kit_files(kit_root: Path) -> dict[str, str]:
 #: reproduce by hand with a separate setup step.
 #:
 #: Each entry is an explicit ``(tool, relpath)`` pair: the owning tool is never
-#: derived from the path, because a harness may read its skills from a
-#: directory that does not carry its name (Antigravity documents
-#: ``.agents/skills``).
+#: derived from the path. Antigravity and Codex share ``.agents/skills``.
 HARNESS_SKILL_LINKS: tuple[tuple[str, str], ...] = (
     ("claude", ".claude/skills"),
     ("pi", ".pi/skills"),
     ("opencode", ".opencode/skills"),
     ("antigravity", ".agents/skills"),
+    ("codex", ".agents/skills"),
 )
 
 
@@ -448,9 +447,9 @@ def link_harness_skills_report(root: Path, tools: Sequence[str] | None = None) -
     canonical = root / "skills"
     if not fs.is_dir(canonical):
         return report
-    for tool, relpath in HARNESS_SKILL_LINKS:
-        if tools is not None and tool not in tools:
-            continue
+    paths = dict.fromkeys(relpath for tool, relpath in HARNESS_SKILL_LINKS
+                          if tools is None or tool in tools)
+    for relpath in paths:
         target = root / relpath
         want = os.path.relpath(canonical, target.parent)
         try:

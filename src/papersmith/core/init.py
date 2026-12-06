@@ -593,7 +593,7 @@ def register(subparsers) -> None:
     parser.add_argument(
         "--tools",
         default=",".join(ALL_TOOLS),
-        help="comma-separated runtimes (claude, opencode, pi, antigravity/agy)",
+        help="comma-separated runtimes (claude, opencode, pi, antigravity/agy, codex)",
     )
     parser.add_argument("--topic", default="unspecified")
     parser.add_argument("--remote", choices=REMOTE_CHOICES, default="kaggle")

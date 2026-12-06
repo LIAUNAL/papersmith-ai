@@ -1517,6 +1517,34 @@ npm run setup:harnesses      # = bash scripts/setup-harnesses.sh
 | OpenCode | `.opencode/skills/` | `OPENCODE.md` |
 | Google Antigravity | `.agents/skills/` | `.agents/AGENTS.md` |
 
+### Use Codex in the framework checkout
+
+From this checkout, run `npm run setup:harnesses` if `.agents/skills` is
+missing, then start `codex` here. From the enclosing directory, use
+`codex -C papersmith-ai` instead: Codex doesn't scan child repositories for
+skills. Run `/skills` in Codex to confirm discovery or type `$` to select a
+Smith skill. Codex reads the existing `.agents/skills` link; no second copy
+of `skills/` is needed. See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+
+### Use Codex in a paper workspace (opt-in)
+
+```bash
+smith init ./my-paper --tools codex
+codex -C ./my-paper
+```
+
+For an existing workspace, `smith upgrade ./my-paper --tools claude,opencode,pi,antigravity,codex`
+enables Codex alongside the four default harnesses. `upgrade --tools` replaces
+the list: retain only the existing harnesses you intend to keep. Codex and
+Antigravity discover skills through the same `.agents/skills` link. Omitting
+Codex does not hide skills from it while that link is still present.
+
+Select `$prompt-gate` before running a Smith phase skill and pass it the phase
+name and original prompt. Codex skill discovery does not install automatic
+prompt gating, custom Smith agents, or a project configuration. Use an existing
+fully wired harness for phases that require named Smith agents; do not replace
+them with generic agents.
+
 ### What each harness wires
 
 `smith init` and `smith upgrade` generate, for each harness the
@@ -1533,6 +1561,7 @@ only documented, and it is enabled manually.
 | OpenCode | wired | wired (`.opencode/commands`) | wired (`.opencode/agents`) | wired (`.opencode/plugins/refuse-offpath-push.js`) |
 | Pi | wired | wired (`.pi/prompts`) | wired (`.pi/agents`) | wired (`.pi/extensions/refuse-offpath-push.js`) |
 | Google Antigravity | wired | unsupported — via skills (workflows deprecated) | wired (`.agents/agents`) | unsupported |
+| Codex | wired | unsupported — via `$skill` | unsupported | unsupported |
 <!-- harness-capabilities:end -->
 
 When it finishes, `init` and `upgrade` print one line per active harness with
