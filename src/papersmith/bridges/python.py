@@ -31,6 +31,54 @@ def interpreter_for(workspace: Path, *, prefer_micromamba: bool = False) -> list
     return [sys.executable]
 
 
+#: Base environment variable names safe to forward from parent process to child scripts.
+ENV_ALLOWLIST: frozenset[str] = frozenset({
+    "PATH", "HOME", "USER", "LOGNAME", "SHELL", "TERM", "COLORTERM",
+    "LANG", "LC_ALL", "LC_CTYPE", "TZ", "PWD",
+    "TMPDIR", "TEMP", "TMP",
+    "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT",
+    "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA",
+    "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY",
+    "http_proxy", "https_proxy", "no_proxy", "all_proxy",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "NODE_EXTRA_CA_CERTS",
+    "PYTHONPATH", "PYTHONHOME", "PYTHONUTF8", "PYTHONIOENCODING", "PYTHONUNBUFFERED",
+    "VIRTUAL_ENV", "NODE_PATH", "NODE_OPTIONS", "CI",
+    "DELIBERATION_DOMAIN_PROFILE", "PROPOSAL_DELIBERATION_SESSION_ID",
+    "PROPOSAL_DELIBERATION_PROJECT_ROOT", "IMPLEMENTATION_DOMAIN_PROFILE",
+})
+ENV_ALLOWLIST_PREFIXES: tuple[str, ...] = (
+    "LC_",
+    "XDG_",
+    "VIRTUAL_ENV_",
+    "CONDA_",
+    "MAMBA_",
+    "PYTEST_",
+    "PAPERSMITH_",
+)
+ENV_DENY_PREFIXES: tuple[str, ...] = ("AWS_", "KAGGLE_")
+ENV_DENY_SUFFIXES: tuple[str, ...] = (
+    "_TOKEN",
+    "_KEY",
+    "_SECRET",
+    "_PASSWORD",
+    "_CREDENTIAL",
+    "_CREDENTIALS",
+)
+
+
+def _env_var_allowed(name: str) -> bool:
+    upper = name.upper()
+    if upper.startswith(ENV_DENY_PREFIXES) or upper.endswith(ENV_DENY_SUFFIXES):
+        return False
+    return name in ENV_ALLOWLIST or upper in ENV_ALLOWLIST or upper.startswith(ENV_ALLOWLIST_PREFIXES)
+
+
+def filtered_environment(source: dict[str, str] | None = None) -> dict[str, str]:
+    """Build a minimal child environment using the explicit bridge allowlist."""
+    parent = os.environ if source is None else source
+    return {key: value for key, value in parent.items() if _env_var_allowed(key)}
+
+
 def script_environment(extra: dict[str, str] | None = None) -> dict[str, str]:
     """The environment of a Python child the CLI launches for a workspace.
 
@@ -38,9 +86,10 @@ def script_environment(extra: dict[str, str] | None = None) -> dict[str, str]:
     (``skills/``) that imports a sibling module would otherwise leave
     ``__pycache__`` inside files ``upgrade`` synchronizes and ``status`` hashes.
     The MCP bridge and the dashboard child already follow the same rule.
-    ``extra`` is applied last, so an explicit caller value still wins.
+    Only explicitly allowlisted parent variables are inherited; ``extra`` is
+    applied last, so an explicit caller value still wins.
     """
-    environment = os.environ.copy()
+    environment = filtered_environment()
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     if extra:
         environment.update(extra)

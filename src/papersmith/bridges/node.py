@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,6 +10,7 @@ from typing import Any, Iterable
 
 from ..core import fs
 from ..errors import ExecutionError, SourceError, UserError
+from .python import filtered_environment
 
 
 def node_binary() -> str | None:
@@ -37,7 +37,7 @@ def ensure_node_engine(workspace: Path) -> tuple[str, Path]:
 
 
 def _environment(workspace: Path) -> dict[str, str]:
-    env = os.environ.copy()
+    env = filtered_environment()
     env["PROPOSAL_DELIBERATION_PROJECT_ROOT"] = str(workspace)
     env.setdefault("PROPOSAL_DELIBERATION_SESSION_ID", "papersmith-cli-session")
     env.setdefault(
