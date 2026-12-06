@@ -124,6 +124,28 @@ class EventBus:
         self._lock = threading.Lock()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._max_queue = max_queue
+        self._closed = False
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def reopen(self) -> None:
+        self._closed = False
+
+    def close(self) -> None:
+        """Mark the bus closed and wake every open subscriber stream."""
+        self._closed = True
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return
+        with self._lock:
+            subscribers = list(self._subscribers)
+        for queue in subscribers:
+            try:
+                loop.call_soon_threadsafe(self._offer, queue, None)
+            except RuntimeError:
+                return
 
     def bind_loop(self, loop: asyncio.AbstractEventLoop) -> None:
         self._loop = loop
@@ -144,6 +166,8 @@ class EventBus:
 
     def publish(self, event_type: str, payload: Any) -> None:
         """Publish from any thread. A closed or absent loop drops the event."""
+        if self._closed:
+            return
         loop = self._loop
         if loop is None or loop.is_closed():
             return
@@ -158,7 +182,7 @@ class EventBus:
                 return
 
     @staticmethod
-    def _offer(queue: asyncio.Queue, message: dict[str, Any]) -> None:
+    def _offer(queue: asyncio.Queue, message: dict[str, Any] | None) -> None:
         if queue.full():
             try:
                 queue.get_nowait()
