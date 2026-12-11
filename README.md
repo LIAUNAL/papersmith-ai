@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="https://lia.unal.edu.co"><img src="docs/assets/logo-labia-white.png" alt="LabIA logo" width="160"></a>
+  <a href="https://lia.manizales.unal.edu.co/"><img src="docs/assets/logo-labia-white.png" alt="LabIA logo" width="160"></a>
   <br>
-  <a href="https://lia.unal.edu.co">lia.unal.edu.co</a>
+  <a href="https://lia.manizales.unal.edu.co/">lia.manizales.unal.edu.co</a>
 </p>
 
 This README is the **way in**: what papersmith is, how to install it, the order of
