@@ -457,7 +457,7 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "FIGURE_MARGIN_WASTE": WORK_STATE,
     "FIGURE_IN_FIGURE_TITLE": WORK_STATE,
     "FIGURE_TEXT_BELOW_PRINT_FLOOR": WORK_STATE,
-    # manuscript-polish-0-54 S2: the printed size is a range, 0.70-0.90 x body
+    # manuscript-polish-0-54 S2: the printed size is a range, 0.70-1.00 x body
     "FIGURE_TEXT_ABOVE_PRINT_CAP": WORK_STATE,
     "FIGURE_MEASUREMENT_UNAVAILABLE": WORK_STATE,
     "FIGURE_PROVENANCE_INVALID": INVOCATION_DEFECT,

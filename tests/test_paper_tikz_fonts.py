@@ -37,8 +37,8 @@ def _source(body: str) -> str:
 #: Each picture is drawn at the printed size: a 12.5 cm frame plus the 2 pt
 #: border is the 11 pt article text width (~360 pt), so `render`'s default
 #: full-width inclusion prints it at scale ~1 and the 9 pt label lands
-#: inside [0.70, 0.90] x 11 pt. A tiny picture stretched to the text width
-#: would print above the 0.90 x body cap.
+#: inside [0.70, 1.00] x 11 pt. A tiny picture stretched to the text width
+#: would print above the 1.00 x body cap.
 WIDE = "draw, minimum width=12.5cm"
 CLEAN = _source(r"\node[" + WIDE + r", font=\fontsize{9}{10.8}\selectfont] (box) {Train every arm};")
 RELATIVE = _source(r"\node[" + WIDE + r", font=\small] (box) {Train every arm};")

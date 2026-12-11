@@ -20,7 +20,7 @@ detail lists every failing one):
     FIGURE_MARGIN_WASTE            a margin wider than MAX_MARGIN_PT
     FIGURE_IN_FIGURE_TITLE         a title row above the plotting area
     FIGURE_TEXT_BELOW_PRINT_FLOOR  a text span prints below 0.70 x body
-    FIGURE_TEXT_ABOVE_PRINT_CAP a text span prints above 0.90 x body
+    FIGURE_TEXT_ABOVE_PRINT_CAP a text span prints above 1.00 x body
 
 `FIGURE_PROVENANCE_INVALID` refuses an out-of-domain provenance field, and
 `FIGURE_MEASUREMENT_UNAVAILABLE` an interpreter without `pypdfium2`.
@@ -258,9 +258,9 @@ def check_figure(paper_dir: Path, pdf: Path, provenance: dict) -> dict:
         worst = sorted(above, key=lambda item: -item["printed_pt"])[:5]
         listed = ", ".join(f"{item['text']!r} {item['printed_pt']:.2f} pt" for item in worst)
         failures["FIGURE_TEXT_ABOVE_PRINT_CAP"] = (
-            f"text prints above 0.90 x the {body_pt:g} pt body ({font_range['maxPrintedPt']:g} pt) at "
+            f"text prints above 1.00 x the {body_pt:g} pt body ({font_range['maxPrintedPt']:g} pt) at "
             f"{placed}: {listed}; reduce the fonts (ps_figures.apply_style sizes every role inside "
-            "[0.70, 0.90] x body) or include the figure narrower"
+            "[0.70, 1.00] x body) or include the figure narrower"
         )
     if failures:
         _refuse_first(pdf, failures)

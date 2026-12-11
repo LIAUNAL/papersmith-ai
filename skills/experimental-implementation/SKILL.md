@@ -126,11 +126,11 @@ The illustrative results have their own helpers (see
   `savefig(pdf, bbox_inches="tight", pad_inches=0.02, transparent=True)`;
   `place` refuses a full-page background (`FIGURE_FULL_PAGE_BACKGROUND`) and a
   margin wider than 4 pt (`FIGURE_MARGIN_WASTE`).
-- **Text between 70 % and 90 % of the body, at printed size.** `apply_style`
+- **Text between 70 % and 100 % of the body, at printed size.** `apply_style`
   makes the figure its printed size (scale ~1) and sets axis labels to 0.80 x
   the body and ticks, legend and annotations to 0.75 x the body, leaving
   room for the ~10 % enlargement a tight crop causes; `place` refuses a span
-  below 0.70 x body (`FIGURE_TEXT_BELOW_PRINT_FLOOR`) or above 0.90 x body
+  below 0.70 x body (`FIGURE_TEXT_BELOW_PRINT_FLOOR`) or above 1.00 x body
   (`FIGURE_TEXT_ABOVE_PRINT_CAP`) at the width the figure's provenance
   declares as `"printedWidthFraction"` (default 1.0, the full text width).
 - **No title in the figure.** The caption carries it. `save_figure` refuses

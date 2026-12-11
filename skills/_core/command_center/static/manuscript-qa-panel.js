@@ -36,7 +36,7 @@
     if (finding.kind === 'overflow') {
       return t('qa.detail.overflow', { object: finding.object, excess: finding.excess_pt });
     }
-    // A text span outside [0.70, 0.90] x body names the bound it violated:
+    // A text span outside [0.70, 1.00] x body names the bound it violated:
     // a span above the cap is shown against the cap, never the floor.
     if (finding.bound === 'cap') {
       return t('qa.detail.fontCap', { printed: finding.printed_pt, cap: finding.max_printed_pt });

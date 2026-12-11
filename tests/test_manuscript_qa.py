@@ -5,8 +5,8 @@ The fixture manuscript is compiled with pdflatex at test time: page 1 is
 clean, page 2 carries a tabular wider than the text block, page 3 a table in
 `\\tiny` under an 11 pt body, page 4 a figure whose 5 pt labels are placed at
 `0.5\\linewidth`. Spec S2 of `odd/tasks/manuscript-polish-0-54.md` adds a
-table left at the body size on page 3 and the same figure at the full
-`\\linewidth` on page 4, both above the 0.90 x body cap.
+table set in `\\large` on page 3 and the same figure at the full
+`\\linewidth` on page 4, both above the 1.00 x body cap.
 """
 from __future__ import annotations
 
@@ -96,12 +96,12 @@ class ManuscriptQaTests(unittest.TestCase):
         self.assertEqual(self.on_page(4, "overflow"), [])
 
     def test_the_report_states_both_bounds_of_the_printed_range(self) -> None:
-        self.assertEqual((self.report["min_printed_pt"], self.report["max_printed_pt"]), (7.7, 9.9))
-        self.assertAlmostEqual(self.report["max_printed_pdf_pt"], 9.9 * 72 / 72.27, places=3)
+        self.assertEqual((self.report["min_printed_pt"], self.report["max_printed_pt"]), (7.7, 11.0))
+        self.assertAlmostEqual(self.report["max_printed_pdf_pt"], 11.0 * 72 / 72.27, places=3)
         clean = [t for t in self.report["tables"] if t["page"] == 1]
-        self.assertLessEqual(clean[0]["largest_printed_pt"], 9.9 * 72 / 72.27)
+        self.assertLessEqual(clean[0]["largest_printed_pt"], 11.0 * 72 / 72.27)
 
-    def test_a_table_at_the_body_size_prints_above_the_cap(self) -> None:
+    def test_a_large_table_prints_above_the_cap(self) -> None:
         fonts = [f for f in self.on_page(3, "table-font") if f["bound"] == "cap"]
         self.assertIn("Precision", {f["snippet"] for f in fonts})
         self.assertNotIn("Accuracy", {f["snippet"] for f in fonts})
@@ -112,7 +112,7 @@ class ManuscriptQaTests(unittest.TestCase):
     def test_a_figure_stretched_past_the_cap_fails(self) -> None:
         fonts = [f for f in self.on_page(4, "figure-font") if f["bound"] == "cap"]
         self.assertIn("Axis", {f["snippet"] for f in fonts})
-        self.assertTrue(all(f["printed_pt"] > 9.9 for f in fonts))
+        self.assertTrue(all(f["printed_pt"] > 11.0 for f in fonts))
         self.assertEqual(len({tuple(f["bbox"]) for f in fonts}), len(fonts))
 
     def test_the_report_is_written_with_the_pdf_digest_and_page_images(self) -> None:

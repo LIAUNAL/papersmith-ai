@@ -392,7 +392,7 @@ def print_width(paper_dir: Path, manifest: dict) -> dict:
 def audit_compiled(paper_dir: Path, manifest: dict, tex_text: str, pdf: Path, log_path: Path) -> dict:
     """`diagram_audit.audit_diagram` on one compiled diagram at its declared
     print width: no overfull box, no relative size switch, no text overlap,
-    every span within [0.70, 0.90] x body when printed, no background or
+    every span within [0.70, 1.00] x body when printed, no background or
     wasted margin.
     A stub or unreadable PDF reads `unmeasured`, never `pass`."""
     settings = print_width(paper_dir, manifest)
@@ -426,7 +426,7 @@ def render(paper_dir: Path, figure_id: str, *, path: str | None = None) -> dict:
 
     A compile that succeeds is then audited (`audit_compiled`, the shared
     `_core/figure/diagram_audit`): an overfull box, a relative size switch,
-    overlapping text, a span printing outside [0.70, 0.90] x the body size at the
+    overlapping text, a span printing outside [0.70, 1.00] x the body size at the
     manifest's `widthFraction`, or a background/wasted margin turns it into
     a repairable `failure` carrying those diagnostics and the `audit`, and
     the PDF stays in scratch (`preview`) instead of `Figures/<id>.pdf`. An

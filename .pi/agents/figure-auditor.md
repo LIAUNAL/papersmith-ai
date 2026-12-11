@@ -106,7 +106,7 @@ cleanly is not the rendered figure, and claiming otherwise is a conclusion
 where a measurement belongs.
 
 Text size is no longer a judgement: the range is a declared rule (every
-text span, labels, ticks and legends included, prints between 0.70 and 0.90
+text span, labels, ticks and legends included, prints between 0.70 and 1.00
 x the manuscript body), so `measure` reads it from the figure PDF's own text
 layer as the `printed-font-range` verdict (named `min-printed-font` before
 0.54). A `fail` names `TEXT_BELOW_PRINT_FLOOR` or `TEXT_ABOVE_PRINT_CAP`

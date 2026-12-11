@@ -2562,7 +2562,7 @@ live in `skills/_core/figure/figure_dimensions.py`, the same ones `place`
 refuses with):
 
 - `printed-font-range` — every text span (labels, ticks, legends,
-  annotations), at its printed size, is between 0.70 and 0.90 x the
+  annotations), at its printed size, is between 0.70 and 1.00 x the
   manuscript body font (`skills/_core/figure/print_scale.py`); a `fail`
   names `TEXT_BELOW_PRINT_FLOOR` or `TEXT_ABOVE_PRINT_CAP`. It replaces
   the former `legibility` silence and, since 0.54, the floor-only

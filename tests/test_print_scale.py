@@ -36,7 +36,7 @@ SIZES_TEX = r"""\documentclass[border=4pt]{standalone}
 \end{document}
 """
 
-#: Two spans inside the 10 pt range [7, 9]: a 7.5 pt tick and an 8.5 pt label
+#: Two spans inside the 10 pt range [7, 10]: a 7.5 pt tick and an 8.5 pt label
 #: (Latin Modern scales freely; Computer Modern would round to 7 and 8 pt).
 IN_RANGE_TEX = r"""\documentclass[border=4pt]{standalone}
 \usepackage[T1]{fontenc}
@@ -46,6 +46,19 @@ IN_RANGE_TEX = r"""\documentclass[border=4pt]{standalone}
 \begin{tikzpicture}
 \node at (0,0) {\fontsize{7.5}{9}\selectfont Tick};
 \node at (0,1) {\fontsize{8.5}{10}\selectfont Label eight};
+\end{tikzpicture}
+\end{document}
+"""
+
+#: A span at exactly the 10 pt body size and one half a point above it.
+AT_CAP_TEX = r"""\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}
+\node at (0,0) {\fontsize{10}{12}\selectfont AtBody};
+\node at (0,1) {\fontsize{10.5}{12}\selectfont AboveBody};
 \end{tikzpicture}
 \end{document}
 """
@@ -150,9 +163,9 @@ class ThresholdTests(unittest.TestCase):
         self.assertAlmostEqual(print_scale.min_printed_pt(10.0), 7.0)
 
     def test_max_ratio_and_cap(self) -> None:
-        self.assertEqual(print_scale.MAX_RATIO, 0.90)
-        self.assertAlmostEqual(print_scale.max_printed_pt(11.0), 9.9)
-        self.assertAlmostEqual(print_scale.max_printed_pt(10.0), 9.0)
+        self.assertEqual(print_scale.MAX_RATIO, 1.00)
+        self.assertAlmostEqual(print_scale.max_printed_pt(11.0), 11.0)
+        self.assertAlmostEqual(print_scale.max_printed_pt(10.0), 10.0)
 
     def test_declared_width_converts_tex_points_to_pdf_points(self) -> None:
         width = print_scale.declared_width_pt(print_scale.TEXTWIDTH_PT["article-a4-10pt"], 0.5)
@@ -168,6 +181,7 @@ class PdfMeasurementTests(unittest.TestCase):
         directory = Path(cls._dir.name)
         cls.sizes = _compile(directory, "sizes", SIZES_TEX)
         cls.in_range = _compile(directory, "in_range", IN_RANGE_TEX)
+        cls.at_cap = _compile(directory, "at_cap", AT_CAP_TEX)
         cls.background = _compile(directory, "background", BACKGROUND_TEX)
         cls.tight = _compile(directory, "tight", _border_tex(0))
         cls.loose = _compile(directory, "loose", _border_tex(10))
@@ -211,8 +225,8 @@ class PdfMeasurementTests(unittest.TestCase):
         width = print_scale.content_bbox(self.sizes)["mediabox"][2] * 1.5
         report = print_scale.printed_font_report(self.sizes, width, 11.0)
         self.assertEqual(report["verdict"], "fail")
-        self.assertAlmostEqual(report["max_printed_pt"], 9.9)
-        self.assertAlmostEqual(report["max_printed_pdf_pt"], 9.9 * print_scale.TEX_PT_TO_PDF_PT, places=3)
+        self.assertAlmostEqual(report["max_printed_pt"], 11.0)
+        self.assertAlmostEqual(report["max_printed_pdf_pt"], 11.0 * print_scale.TEX_PT_TO_PDF_PT, places=3)
         self.assertAlmostEqual(report["largest_printed_pt"], 13.5, delta=0.3)
         self.assertEqual(sorted(item["text"] for item in report["offending"]), ["Nine", "Rotated", "label"])
         self.assertEqual({item["bound"] for item in report["offending"]}, {"cap"})
@@ -224,11 +238,18 @@ class PdfMeasurementTests(unittest.TestCase):
         self.assertGreaterEqual(report["smallest_printed_pt"], report["min_printed_pdf_pt"])
         self.assertLessEqual(report["largest_printed_pt"], report["max_printed_pdf_pt"])
 
-    def test_a_span_above_ninety_percent_of_the_body_fails_the_cap(self) -> None:
-        report = print_scale.printed_font_report(self.in_range, None, 9.0)
+    def test_a_span_above_the_body_size_fails_the_cap(self) -> None:
+        report = print_scale.printed_font_report(self.in_range, None, 8.0)
         self.assertEqual(report["verdict"], "fail")
         self.assertEqual(sorted(item["text"] for item in report["offending"]), ["Label", "eight"])
         self.assertEqual({item["bound"] for item in report["offending"]}, {"cap"})
+
+    def test_a_span_at_exactly_the_body_size_passes_and_one_above_it_fails(self) -> None:
+        report = print_scale.printed_font_report(self.at_cap, None, 10.0)
+        self.assertEqual(report["verdict"], "fail")
+        self.assertEqual([item["text"] for item in report["offending"]], ["AboveBody"])
+        self.assertEqual({item["bound"] for item in report["offending"]}, {"cap"})
+        self.assertAlmostEqual(report["max_printed_pt"], 10.0)
 
     def test_six_point_span_fails_at_natural_size(self) -> None:
         report = print_scale.printed_font_report(self.sizes, None, 11.0)

@@ -90,12 +90,12 @@ spends an attempt, on any of these — so write it this way from the start:
 
 - **Explicit sizes only**: `\fontsize{<pt>}{<1.2 pt>}\selectfont`, never
   `\tiny`, `\scriptsize`, `\footnotesize`, `\small`, `\large` or any other
-  relative switch. Pick each size so it prints between 0.70 and 0.90 x the
+  relative switch. Pick each size so it prints between 0.70 and 1.00 x the
   manuscript body size (`paper/main.tex`'s class option) once the figure is
   scaled to the width it is included at: declare that width in the manifest
   as `widthFraction` (the `width=<f>\textwidth` of its `\includegraphics`).
   Design the picture at about that width so the scale stays near 1; at
-  scale `s` a label needs between `0.70 x body / s` and `0.90 x body / s`
+  scale `s` a label needs between `0.70 x body / s` and `1.00 x body / s`
   points. A small picture stretched to the text width prints its labels
   above the cap; the render fails on that as on a label too small.
 - **Hyphenation off** in the preamble (`\hyphenpenalty=10000

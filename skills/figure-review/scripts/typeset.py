@@ -3,7 +3,7 @@ not from its raster (specs S2, S3, S4 of
 `odd/tasks/figure-and-table-quality.md`).
 
     printed-font-range  every text span, at its printed size, is between
-                        0.70 and 0.90 x the manuscript body (`print_scale`)
+                        0.70 and 1.00 x the manuscript body (`print_scale`)
     background        no filled rectangle covering the page
     whitespace        no margin wider than `figure_dimensions.MAX_MARGIN_PT`
     in-figure-title   no title row above the plotting area

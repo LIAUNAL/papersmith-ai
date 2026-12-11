@@ -457,12 +457,11 @@ def lint_tables(latex: str, body_pt: float) -> list[dict]:
       `print_scale.min_printed_pt(body_pt)`;
     - `table-font-above-cap` (spec S2 of
       `odd/tasks/manuscript-polish-0-54.md`): a size switch inside a table
-      that prints above `print_scale.max_printed_pt(body_pt)` (0.90 x body:
-      `\\normalsize` and larger always, `\\small` at 11/12 pt), or a table
-      that declares no size at all and so prints at the body size (one
-      finding at its opening, command `\\normalsize (default)`). A float
-      resets its font to `\\normalsize`, so only a switch inside the
-      outermost table environment counts.
+      that prints above `print_scale.max_printed_pt(body_pt)` (1.00 x body:
+      `\\large` and larger; `\\normalsize`, and so a table that declares no
+      size and prints at the body size, sits exactly at the cap and is
+      clean). A float resets its font to `\\normalsize`, so only a switch
+      inside the outermost table environment counts.
 
     Each finding: `{"rule", "line" (1-based in `latex`), "command",
     "snippet"}` plus `factor`, `size_pt`/`min_printed_pt` or
@@ -512,14 +511,9 @@ def lint_tables(latex: str, body_pt: float) -> list[dict]:
                 findings.append(_finding(latex, match.start(), "table-scaled-to-width", command))
 
     regions = _table_regions(latex)
-    outermost = [region for region in regions
-                 if not any(other != region and other[0] <= region[0] and region[1] <= other[1]
-                            for other in regions)]
-    declared = set()
     for match in _SIZE_SWITCH_RE.finditer(latex):
         if not any(start <= match.start() < end for start, end in regions):
             continue
-        declared.update(region for region in outermost if region[0] <= match.start() < region[1])
         if match.group("fontsize") is not None:
             size = float(match.group("fontsize"))
             command = "\\fontsize{" + match.group("fontsize") + "}"
@@ -532,12 +526,6 @@ def lint_tables(latex: str, body_pt: float) -> list[dict]:
         elif size > cap + 1e-9:
             findings.append(_finding(latex, match.start(), "table-font-above-cap",
                                      command, size_pt=size, max_printed_pt=cap))
-    for region in outermost:
-        if region not in declared:
-            findings.append(_finding(latex, region[0], "table-font-above-cap",
-                                     "\\normalsize (default)", size_pt=float(body_pt),
-                                     max_printed_pt=cap))
-
     findings.sort(key=lambda finding: finding["line"])
     return findings
 

@@ -1494,7 +1494,7 @@ class EndToEndCompileTests(unittest.TestCase):
         (self.paper_dir / "Figures" / "diagE2E.tex").write_text(source, encoding="utf-8")
         # The fixture is a two-node picture about 114 pt wide with 10 pt
         # labels: placed at the full text width its labels would print near
-        # 30 pt, above the 0.90 x body cap. Declared at the width it is
+        # 30 pt, above the 1.00 x body cap. Declared at the width it is
         # included at (0.26 \textwidth) they print near 7.8 pt, inside range.
         (self.paper_dir / "Figures" / "diagE2E.diagram.json").write_text(
             json.dumps({"components": ["encoder", "decoder"], "widthFraction": 0.26}),

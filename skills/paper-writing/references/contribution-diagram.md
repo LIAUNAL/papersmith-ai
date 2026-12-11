@@ -200,7 +200,7 @@ figure meets most often, so it is written right the first time.
   template), so design it at that width and keep the scale near 1.
 - **Explicit sizes only.** `\fontsize{<pt>}{<1.2 pt>}\selectfont`, never `\small`,
   `\footnotesize` or any relative switch. At the printed width every size lies
-  between 0.70 and 0.90 x the manuscript body size. Three sizes at most: panel
+  between 0.70 and 1.00 x the manuscript body size. Three sizes at most: panel
   titles, labels, and sub- or superscripts inside math (which TeX scales itself).
 - **No overflow.** Hyphenation off (`\hyphenpenalty=10000 \exhyphenpenalty=10000`),
   every box wider than its longest word: an `Overfull \hbox` fails the audit. When a

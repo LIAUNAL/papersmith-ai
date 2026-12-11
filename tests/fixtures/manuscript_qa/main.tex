@@ -1,11 +1,11 @@
 % Manuscript QA fixture (spec S6 of odd/tasks/figure-and-table-quality.md).
 % Page 1 is clean (body text and a booktabs table in \footnotesize, inside
-% the [0.70, 0.90] x body range); page 2 carries a tabular wider than
+% the [0.70, 1.00] x body range); page 2 carries a tabular wider than
 % \textwidth; page 3 a table set in \tiny with an 11 pt body; page 4 a figure
 % whose 5 pt labels print below the floor. Spec S2 of
-% odd/tasks/manuscript-polish-0-54.md adds, on page 3, a table left at the
-% body size and, on page 4, the same figure stretched to the full
-% \linewidth: both print above the 0.90 x body cap.
+% odd/tasks/manuscript-polish-0-54.md adds, on page 3, a table set in
+% \large (12 pt, above the body size) and, on page 4, the same figure
+% stretched to the full \linewidth: both print above the 1.00 x body cap.
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=30mm]{geometry}
 \usepackage{booktabs}
@@ -74,7 +74,8 @@ Proposed & 84.6 & 82.9 \\
 
 \begin{table}[h!]
 \centering
-\caption{A table left at the body size.}
+\large
+\caption{A table set above the body size.}
 \begin{tabular}{lcc}
 \toprule
 Method & Precision & Recall \\

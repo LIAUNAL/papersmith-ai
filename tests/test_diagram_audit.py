@@ -1,6 +1,6 @@
 """The shared diagram audit (`skills/_core/figure/diagram_audit.py`), specs S1
 and S3 of `odd/tasks/figure-and-table-quality.md`: no relative size switch,
-no overfull box, no overlapping text, every label within [0.70, 0.90] x the
+no overfull box, no overlapping text, every label within [0.70, 1.00] x the
 body size at the printed width (the cap is spec S2 of
 `odd/tasks/manuscript-polish-0-54.md`), no background and no wasted margin.
 
@@ -170,16 +170,16 @@ class CompiledDiagramTests(unittest.TestCase):
         check = _audit("enlarged_label", body_pt=11)["checks"]["font_range"]
         self.assertEqual(check["verdict"], "pass")
         self.assertGreaterEqual(check["smallest_printed_pt"], 7.7 * print_scale.TEX_PT_TO_PDF_PT)
-        self.assertLessEqual(check["largest_printed_pt"], 9.9 * print_scale.TEX_PT_TO_PDF_PT)
+        self.assertLessEqual(check["largest_printed_pt"], 11.0 * print_scale.TEX_PT_TO_PDF_PT)
 
-    def test_a_body_size_label_fails_the_cap_of_a_ten_point_manuscript(self) -> None:
+    def test_a_label_above_the_body_size_fails_the_cap_of_a_ten_point_manuscript(self) -> None:
         report = _audit("large_label", body_pt=10)
         check = report["checks"]["font_range"]
         self.assertEqual(check["verdict"], "fail")
         self.assertEqual(report["failures"], ["font_range"])
-        self.assertEqual(check["max_printed_pt"], 9.0)
+        self.assertEqual(check["max_printed_pt"], 10.0)
         self.assertEqual({item["bound"] for item in check["offending"]}, {"cap"})
-        self.assertIn("font_range: 'Pilot' prints at 9.963 pt > 8.9664 pt",
+        self.assertIn("font_range: 'Pilot' prints at 11.955 pt > 9.9626 pt",
                       diagram_audit.failure_messages(report))
 
     def test_the_floor_is_read_at_the_declared_width(self) -> None:

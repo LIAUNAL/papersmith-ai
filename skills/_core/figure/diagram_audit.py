@@ -2,7 +2,7 @@
 
 Specs S1 and S3 of `odd/tasks/figure-and-table-quality.md` (and S2 of
 `odd/tasks/manuscript-polish-0-54.md`): a diagram never overflows, never
-overlaps, prints every text between 70 % and 90 % of the manuscript body
+overlaps, prints every text between 70 % and 100 % of the manuscript body
 size, and exports without a background or wasted margin. Both diagram
 producers call this module, so the rules cannot drift between them:
 
@@ -25,7 +25,7 @@ Checks, each `pass` | `fail` | `unmeasured` (with a reason):
     text_overlap    no two text spans intersect, and no span crosses the
                     boundary of a drawn closed shape (a node frame, an arrow
                     tip) unless it lies wholly inside it
-    font_range      every span prints within [0.70, 0.90] x the body size at
+    font_range      every span prints within [0.70, 1.00] x the body size at
                     the declared inclusion width
                     (`print_scale.printed_font_report`); `font_floor` before
                     0.54
@@ -75,7 +75,7 @@ _SWITCH_RE = re.compile(r"\\(" + "|".join(RELATIVE_SIZE_SWITCHES) + r")(?![A-Za-
 _OVERFULL_RE = re.compile(r"Overfull \\[hv]box \([^)]*\)[^\n]*")
 
 #: Ratio of each diagram role to the body size, inside the print range
-#: [`print_scale.MIN_RATIO`, `print_scale.MAX_RATIO`] = [0.70, 0.90]. The
+#: [`print_scale.MIN_RATIO`, `print_scale.MAX_RATIO`] = [0.70, 1.00]. The
 #: claim line is the largest (it is read first), the spine boxes one step
 #: below, notes and edge labels one more. Each keeps >= 2 % of headroom from
 #: both bounds, so the `standalone` border's ~1 % difference between the

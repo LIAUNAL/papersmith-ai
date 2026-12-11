@@ -1043,7 +1043,7 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: All ten re-captured (manuscript-polish-0-54): the Writing bullets replace the
 #: fixed connective list with relation-driven transitions and keep *because* and
 #: *where* to their jobs (03 also varies its explanation forms); 02, 03 and 05 state
-#: the 0.70-0.90 x body text range for tables and figures; 05 sizes the synthesis
+#: the 0.70-1.00 x body text range for tables and figures; 05 sizes the synthesis
 #: table at 7-12 works; 09 writes the blinded author placeholder in English; 10
 #: places the back matter before the references and the appendices after them.
 #: 01, 02, 03, 04 and 07 re-captured (0.79.0): a disqualifier keeps the paper to
@@ -1064,10 +1064,10 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: disqualifiers carry a leading `[block: <id>]` marker; no rule was reworded.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "01-materials-and-methods.md": "25a94e768adba8d165d5c6b8768e469fe0ab0d132336f9855099943514b68557",
-    "02-experimental-setup.md": "a9736b136ab1a6720a813f8e3e8a4f7f25ba3ad4aa64d7338c991c732a516df8",
-    "03-results-and-discussion.md": "32e633ebf59dddcc48ec1c3944221faad9a6ee7e960c2fe57f324775f8863cf9",
+    "02-experimental-setup.md": "f783853f5c0278604c7c9013506a1b343abd38971d1a54596146051c6aaa614b",
+    "03-results-and-discussion.md": "d90b9c82ca654e9be1e1da97e615180732a9eeb456310102123ddf2a72749a58",
     "04-limitations.md": "42bb9e8fa82c6b5b2734f25b06b8d2f772a25540a060de4097098ed2437ea66a",
-    "05-related-work.md": "7a7f9d4a306dcb6445408cb30e2daa25863356cc0a22023aa836f83d0c2287a5",
+    "05-related-work.md": "fcebf111a0704972aef961bfca403ac801cc2141c4124c3ecff1abe42f80bbb2",
     "06-introduction.md": "b50625f8f0efb726c42c54c3686cead27d4fcaf074e048059429c15486af49af",
     "07-conclusions.md": "71970dd2a6908044a089a248b2a033a2dede2c0996c0fba2026cf7fbbd86ad12",
     "08-abstract.md": "42080b0a390616d6a765b189f069242d38b04d9080f6a4a37507904e31336e32",

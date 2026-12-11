@@ -74,14 +74,14 @@ reached.
 envelope (`written` and `audit-fired`) carries `tableLint`
 (`paper_latex.table_lint_report`): the body size read from `main.tex`
 (`print_scale.body_font_pt`), the printed range (`minPrintedPt` 0.70 × body,
-`maxPrintedPt` 0.90 × body), and one finding per
+`maxPrintedPt` 1.00 × body), and one finding per
 `\resizebox` or `adjustbox` width scaling of a tabular
 (`table-scaled-to-width`), `\scalebox`/`adjustbox scale=` below 0.85
 (`table-scaled-below-floor`), and `\tiny`/`\scriptsize`/`\footnotesize`/`\small`
 (or `\fontsize{<pt>}`) inside a table that prints below the floor
 (`table-font-below-floor`), and a size inside a table that prints above the
-cap, or a table that declares no size and so prints at the body size
-(`table-font-above-cap`, command `\normalsize (default)`). It warns
+cap (`table-font-above-cap`; `\normalsize`, and a table that declares no size, print
+at exactly 1.00 × body and are clean). It warns
 for the same reason an `Overfull` box is a non-blocking diagnostic: the source
 cannot prove what prints (the body size may be a fallback), and the compiled
 manuscript's QA measures it. Contracts 02 and 03 carry the rule
