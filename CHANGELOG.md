@@ -11,6 +11,23 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.90.1
+
+### Changed
+
+- **Figure and table text prints between 0.70 and 1.00 x body**: the upper
+  bound of the printed-text range widens from 0.90 to 1.00 x the manuscript
+  body size; the 0.70 floor is unchanged. The single constant
+  `print_scale.MAX_RATIO` (and the standalone copy in the experiment kit's
+  `ps_figures.py`) now reads 1.00, so diagrams, plots, `place`,
+  `figure-review measure`, the manuscript QA pass and the `write` table lint
+  all follow. A table in `\normalsize` (or declaring no size) now sits at the
+  cap and is clean, so `table-font-above-cap` no longer fires on it; it still
+  fires for `\large` and larger. `\small` is allowed at every body size.
+  `maxPrintedPt` in the `write` envelope is 1.00 x body. Contracts 02, 03 and
+  05, their Spanish copies, the guides, the agent definitions and their
+  projections state the new range.
+
 ## 0.90.0
 
 - **Opt-in Codex skill discovery.** Use `smith init --tools codex` in a new

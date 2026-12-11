@@ -63,7 +63,7 @@ class GuideTests(unittest.TestCase):
 
     def test_the_guide_restates_the_configured_style_rules(self) -> None:
         text = guide()
-        for rule in ("0.70", "0.90", "widthFraction", "\\fontsize", "Overfull", "sentence case",
+        for rule in ("0.70", "1.00", "widthFraction", "\\fontsize", "Overfull", "sentence case",
                      "% node:", "\\tikzset", "#4F7CAC", "#D96855", "#20252B", "grayscale"):
             with self.subTest(rule=rule):
                 self.assertIn(rule, text)

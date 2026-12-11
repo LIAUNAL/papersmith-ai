@@ -359,15 +359,15 @@ sentence that states it.
 
 A table prints inside `\textwidth` at a legible size, by the same rule as a figure
 (labels, ticks, legends and annotations included): **every text in a table or a
-figure prints between 0.70 and 0.90 times the body font size** (7 to 9 pt in a 10 pt
-document): never smaller, and never at the body size.
+figure prints between 0.70 and 1.00 times the body font size** (7 to 10 pt in a 10 pt
+document): never smaller, and never larger than the body size.
 
 - **Rules are `booktabs`** — `\toprule`, `\midrule`, `\bottomrule` — with no vertical
   rules; a column of prose is a `tabularx` `X` column, so the table takes the text width
   instead of running past it.
 - **The table runs below the body size, inside the range.** `\footnotesize` fits it
-  at 10, 11 and 12 pt; `\small` only with a 10 pt body (above 0.90 at 11 and 12 pt);
-  never `\normalsize`, the default when the table declares no size; `\scriptsize`
+  at 10, 11 and 12 pt; `\small` at any body size; `\normalsize`, the default when the table declares no size,
+  sits exactly at the cap and is allowed, never `\large` or larger; `\scriptsize`
   and `\tiny` never when they fall below the floor (`\scriptsize` meets it only at
   10 pt).
 - **A table is never scaled to fit.** No `\resizebox`, `\scalebox` or `adjustbox`
@@ -493,8 +493,8 @@ ablation. Subsections close on a *Taken together* synthesis; no section closes o
   faithfulness measure for it.
 - The section closing on a synthesis paragraph.
 - A table with values in bold whose caption does not say what the bold marks.
-- A table that runs past `\textwidth`, or whose text prints below 0.70 or above 0.90
-  times the body font size (a table left at the body size included).
+- A table that runs past `\textwidth`, or whose text prints below 0.70 or above 1.00
+  times the body font size.
 - A table scaled with `\resizebox`, `\scalebox` or `adjustbox` below 0.85, or scaled
   to `\textwidth`.
 - A table with vertical rules, or a table whose caption sits below it.

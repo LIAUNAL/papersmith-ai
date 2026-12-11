@@ -5,8 +5,8 @@ A table never shrinks to fit: no `\\resizebox`/`\\scalebox`/`adjustbox`
 below 0.85 or to a width, and no size switch inside a table that prints
 below 0.70 times the body size. Spec S2 of
 `odd/tasks/manuscript-polish-0-54.md` adds the cap: a table's text
-prints at most 0.90 times the body size, so a table left at the body size
-(no size switch: `\\normalsize`) is warned too. The lint warns; it never
+prints at most 1.00 times the body size, so a table at the body size
+(no size switch: `\\normalsize`) is clean and only a larger size is warned. The lint warns; it never
 refuses a write.
 """
 from __future__ import annotations
@@ -85,40 +85,46 @@ class TableFontFloorLintTests(unittest.TestCase):
 
 
 class TableFontCapLintTests(unittest.TestCase):
-    """S2 of `manuscript-polish-0-54`: a table's text prints at most 0.90 x
+    """S2 of `manuscript-polish-0-54`: a table's text prints at most 1.00 x
     the body size."""
 
-    def test_a_table_at_the_body_size_is_flagged_once_at_its_opening(self) -> None:
+    def test_a_table_at_the_body_size_is_clean(self) -> None:
         latex = CLEAN.replace("\\footnotesize\n", "")
+        self.assertEqual(paper_latex.lint_tables(latex, 10.0), [])
+        self.assertEqual(paper_latex.lint_tables(latex, 11.0), [])
+
+    def test_an_explicit_normalsize_is_at_the_cap_and_not_flagged(self) -> None:
+        latex = CLEAN.replace("\\footnotesize", "\\normalsize")
+        self.assertEqual(rules(latex), [])
+
+    def test_a_larger_switch_is_flagged_above_the_cap(self) -> None:
+        latex = CLEAN.replace("\\footnotesize", "\\large")
         findings = paper_latex.lint_tables(latex, 10.0)
         self.assertEqual([f["rule"] for f in findings], ["table-font-above-cap"])
-        self.assertEqual(findings[0]["command"], "\\normalsize (default)")
-        self.assertEqual(findings[0]["line"], 2)
-        self.assertEqual((findings[0]["size_pt"], findings[0]["max_printed_pt"]), (10.0, 9.0))
+        self.assertEqual((findings[0]["size_pt"], findings[0]["max_printed_pt"]), (12.0, 10.0))
 
-    def test_an_explicit_normalsize_or_larger_switch_is_flagged(self) -> None:
-        for switch in ("normalsize", "large"):
-            with self.subTest(switch=switch):
-                latex = CLEAN.replace("\\footnotesize", "\\" + switch)
-                self.assertEqual(rules(latex), ["table-font-above-cap"])
-
-    def test_small_sits_at_the_cap_at_ten_points_but_above_it_at_eleven(self) -> None:
+    def test_small_stays_under_the_cap_at_every_body_size(self) -> None:
         latex = CLEAN.replace("\\footnotesize", "\\small")
-        self.assertEqual(rules(latex, 10.0), [])
-        self.assertEqual(rules(latex, 11.0), ["table-font-above-cap"])
+        for body in (10.0, 11.0, 12.0):
+            with self.subTest(body=body):
+                self.assertEqual(rules(latex, body), [])
 
     def test_an_explicit_fontsize_is_judged_by_its_size(self) -> None:
         inside = CLEAN.replace("\\footnotesize", "\\fontsize{8}{9.5}\\selectfont")
-        above = CLEAN.replace("\\footnotesize", "\\fontsize{10}{12}\\selectfont")
+        at_body = CLEAN.replace("\\footnotesize", "\\fontsize{10}{12}\\selectfont")
+        above = CLEAN.replace("\\footnotesize", "\\fontsize{10.5}{12}\\selectfont")
         self.assertEqual(rules(inside), [])
+        self.assertEqual(rules(at_body, 10.0), [])
         self.assertEqual(rules(above), ["table-font-above-cap"])
 
     def test_a_bare_tabular_outside_a_table_float_is_judged_too(self) -> None:
-        self.assertEqual(rules("\\begin{tabular}{l}a\\\\\\end{tabular}"), ["table-font-above-cap"])
+        self.assertEqual(rules("\\begin{tabular}{l}a\\\\\\end{tabular}"), [])
+        self.assertEqual(rules("\\begin{tabular}{l}\\large a\\\\\\end{tabular}"),
+                         ["table-font-above-cap"])
 
     def test_a_size_switch_wrapping_the_float_from_outside_does_not_count(self) -> None:
-        self.assertEqual(rules("{\\footnotesize\n" + CLEAN.replace("\\footnotesize\n", "") + "}"),
-                         ["table-font-above-cap"])
+        # The float resets to \\normalsize, so an outer \\large never reaches the table.
+        self.assertEqual(rules("{\\large\n" + CLEAN.replace("\\footnotesize\n", "") + "}"), [])
 
 
 class WritePathTableLintTests(unittest.TestCase):
@@ -160,7 +166,7 @@ class WritePathTableLintTests(unittest.TestCase):
         self.assertEqual(result["status"], "written")
         self.assertEqual(result["tableLint"], {
             "status": "clean", "bodyPt": 11.0, "bodySource": "option",
-            "minPrintedPt": 7.7, "maxPrintedPt": 9.9, "findings": []})
+            "minPrintedPt": 7.7, "maxPrintedPt": 11.0, "findings": []})
         for key in ("block", "verdicts", "styleChannel", "sourceFidelity",
                     "sourceGrounding", "styleQuality", "aiStylometry"):
             self.assertIn(key, result)

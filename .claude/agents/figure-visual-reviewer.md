@@ -50,7 +50,7 @@ correct rather than incomplete.
 1. **The audit summary** the caller passes: `verdict`, `failures`,
    `messages`, and for paper figures `audit.print` (body size, printed
    width, role font sizes). It already answered overfull boxes, relative
-   size switches, overlapping text spans, the [0.70, 0.90] x body font
+   size switches, overlapping text spans, the [0.70, 1.00] x body font
    range at the printed width, background and margins. Do **not** re-derive any of them,
    and never contradict a measured `pass` by eye. When the orchestrator runs
    you beside `figure-auditor` on the same figure, its `visual` block (the

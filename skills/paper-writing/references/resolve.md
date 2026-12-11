@@ -118,7 +118,7 @@ compile (and `smith paper qa [--json] [<dir>]` on demand) runs
 each page is inferred from its body lines (running headers, footers and page
 numbers set apart), and any text span, image, figure or drawn path passing it by
 more than 1 pt is an `overflow` finding; text inside a figure placement or a
-ruled table region printing outside [0.70, 0.90] × body is
+ruled table region printing outside [0.70, 1.00] × body is
 `figure-font`/`table-font`, each naming its `bound` (`floor` or `cap`); each
 `Overfull \hbox` of `main.log` is `overfull`, with its source lines and page. It
 writes `paper/.qa/qa.json` (with the sha256 of the `main.pdf` it measured, so

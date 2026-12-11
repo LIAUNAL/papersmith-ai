@@ -121,7 +121,7 @@
         "Comparison criteria, preprocessing, partitions and hypothesis tests are each backed by a citation to work that uses or justifies that protocol (methodological papers or reference books in AI, statistics, health, etc.).",
         "One citation per compared method, swept architecture, qualitative instrument and non-standard metric; standard metrics carry an equation instead.",
         "Paragraphs open on a sentence, never on a bold label or run-in heading; every hyperparameter is a symbol declared in the methods section.",
-        "Tables use booktabs inside the text width, with text at 0.70–0.90 of the body size, never scaled below 0.85, caption above."
+        "Tables use booktabs inside the text width, with text at 0.70–1.00 of the body size, never scaled below 0.85, caption above."
       ]
     },
     {
@@ -209,7 +209,7 @@
       "Every figure, table or panel is referenced in the body before it appears, and the pointer resolves to the exact sub-element.",
       "Each property keeps the same name from the problem statement to the evidence: problem → contribution → property → instrument → evidence.",
       "Every claim needs a source that holds it; citations are resolved against the bibliography, never invented.",
-      "Text in figures and tables prints between 0.70 and 0.90 times the body font size.",
+      "Text in figures and tables prints between 0.70 and 1.00 times the body font size.",
       "The canonical manuscript is single-column review mode with blinded authors until the operator verifies it."
     ]
   }

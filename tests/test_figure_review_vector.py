@@ -2,7 +2,7 @@
 (specs S2, S3, S4 of `odd/tasks/figure-and-table-quality.md`).
 
 `printed-font-range` (formerly `min-printed-font`; spec S2 of
-`odd/tasks/manuscript-polish-0-54.md` added the 0.90 x body cap)
+`odd/tasks/manuscript-polish-0-54.md` added the body-size cap (later widened to 1.00 x body))
 replaces the old `legibility: unmeasured
 (LEGIBILITY_IS_A_THRESHOLD_JUDGEMENT)` silence; `background`,
 `whitespace` and `in-figure-title` are new verdict dimensions. Every case
@@ -157,15 +157,15 @@ class VectorVerdictTests(_MeasureCase):
         self.assertEqual(font["verdict"], "fail")
         self.assertEqual(font["reason"], "TEXT_BELOW_PRINT_FLOOR")
         self.assertEqual(font["minPrintedPt"], 7.0)
-        self.assertEqual(font["maxPrintedPt"], 9.0)
+        self.assertEqual(font["maxPrintedPt"], 10.0)
         self.assertIn("floor", {item["bound"] for item in font["offending"]})
 
-    def test_body_size_axis_labels_fail_the_cap(self) -> None:
+    def test_larger_than_body_axis_labels_fail_the_cap(self) -> None:
         font = self._measure(self._figure("large-labels"), "--body-pt", "10")["printed-font-range"]
         self.assertEqual(font["verdict"], "fail")
         self.assertEqual(font["reason"], "TEXT_ABOVE_PRINT_CAP")
-        self.assertEqual(font["maxPrintedPt"], 9.0)
-        self.assertGreater(font["largestPrintedPt"], 9.0)
+        self.assertEqual(font["maxPrintedPt"], 10.0)
+        self.assertGreater(font["largestPrintedPt"], 10.0)
         self.assertEqual({item["text"] for item in font["offending"]}, {"Training", "epoch", "Accuracy"})
         self.assertEqual({item["bound"] for item in font["offending"]}, {"cap"})
 
@@ -173,7 +173,7 @@ class VectorVerdictTests(_MeasureCase):
         font = self._measure(self._figure("compliant"), "--body-pt", "10")["printed-font-range"]
         self.assertEqual(font["verdict"], "pass", font)
         self.assertGreaterEqual(font["smallestPrintedPt"], 7.0 * 72 / 72.27)
-        self.assertLessEqual(font["largestPrintedPt"], 9.0 * 72 / 72.27)
+        self.assertLessEqual(font["largestPrintedPt"], 10.0 * 72 / 72.27)
 
     def test_the_body_size_is_read_from_the_paper_main_tex(self) -> None:
         # 7.5 pt ticks at natural size pass a 10 pt body (floor 7 pt) and fail

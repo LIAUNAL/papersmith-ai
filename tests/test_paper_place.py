@@ -196,7 +196,7 @@ class PlaceRefusalTests(_PlaceCase):
 @unittest.skipUnless(PDFLATEX, NO_PDFLATEX)
 class PrintedFontFloorTests(_PlaceCase):
     """S3, widened by S2 of `manuscript-polish-0-54`: every text span at its
-    printed size within [0.70, 0.90] x body. The printed
+    printed size within [0.70, 1.00] x body. The printed
     width is `printedWidthFraction` (default 1.0) x the class text width,
     the body size comes from `paper/main.tex`."""
 
@@ -204,9 +204,9 @@ class PrintedFontFloorTests(_PlaceCase):
         payload = self.assertRefused(COMPILED.pdf("tiny-ticks"), "FIGURE_TEXT_BELOW_PRINT_FLOOR")
         self.assertIn("0.70", payload["detail"])
 
-    def test_body_size_axis_labels_refuse_above_the_print_cap(self) -> None:
+    def test_larger_than_body_axis_labels_refuse_above_the_print_cap(self) -> None:
         payload = self.assertRefused(COMPILED.pdf("large-labels"), "FIGURE_TEXT_ABOVE_PRINT_CAP")
-        self.assertIn("0.90", payload["detail"])
+        self.assertIn("1.00", payload["detail"])
         self.assertIn("'Accuracy'", payload["detail"])
         self.assertNotIn("FIGURE_TEXT_BELOW_PRINT_FLOOR", payload["detail"])
 

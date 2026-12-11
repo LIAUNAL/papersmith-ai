@@ -17,7 +17,7 @@ Spec S6 of `odd/tasks/figure-and-table-quality.md`. Given `paper/main.pdf`,
   `\\includegraphics`) or a table region (a stack of horizontal rules:
   booktabs or `\\hline`) against the printed range
   [`print_scale.min_printed_pt(body)`, `print_scale.max_printed_pt(body)`]
-  = [0.70, 0.90] x body (the cap is spec S2 of
+  = [0.70, 1.00] x body (the cap is spec S2 of
   `odd/tasks/manuscript-polish-0-54.md`). Each finding names its `bound`
   (`floor` or `cap`). Spans read from the compiled page already carry
   the placement transform, so the size measured is the printed size.
@@ -74,7 +74,7 @@ RENDER_DPI = 100
 SCHEMA_VERSION = 1
 #: An object may pass the inferred text block by this much (PDF points).
 OVERFLOW_TOLERANCE_PT = 1.0
-#: Span sizes carry 3 decimals; a span set exactly at the 0.90 x body
+#: Span sizes carry 3 decimals; a span set exactly at the 1.00 x body
 #: cap must not fail on that rounding (PDF points).
 CAP_TOLERANCE_PT = 1e-3
 #: The first body glyph sits below the block top by the ascender gap

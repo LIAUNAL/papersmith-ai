@@ -121,7 +121,7 @@
         "Los criterios de comparación, el preprocesamiento, las particiones y las pruebas de hipótesis se respaldan cada uno con una cita a trabajos que emplean o justifican ese protocolo (artículos metodológicos o libros de referencia en IA, estadística, salud, etc.).",
         "Una cita por método comparado, arquitectura barrida, instrumento cualitativo y métrica no estándar; las métricas estándar llevan una ecuación en su lugar.",
         "Los párrafos abren con una oración, nunca con una etiqueta en negrita o un encabezado en línea; todo hiperparámetro es un símbolo declarado en la sección de métodos.",
-        "Las tablas usan booktabs dentro del ancho de texto, con texto entre 0,70 y 0,90 del tamaño del cuerpo, nunca escaladas por debajo de 0,85, con el título arriba."
+        "Las tablas usan booktabs dentro del ancho de texto, con texto entre 0,70 y 1,00 del tamaño del cuerpo, nunca escaladas por debajo de 0,85, con el título arriba."
       ]
     },
     {
@@ -209,7 +209,7 @@
       "Toda figura, tabla o panel se referencia en el cuerpo antes de aparecer, y el señalador apunta al subelemento exacto.",
       "Cada propiedad conserva el mismo nombre desde el planteamiento del problema hasta la evidencia: problema → contribución → propiedad → instrumento → evidencia.",
       "Toda afirmación necesita una fuente que la sostenga; las citas se resuelven contra la bibliografía y nunca se inventan.",
-      "El texto de figuras y tablas se imprime entre 0,70 y 0,90 veces el tamaño de letra del cuerpo.",
+      "El texto de figuras y tablas se imprime entre 0,70 y 1,00 veces el tamaño de letra del cuerpo.",
       "El manuscrito canónico está en modo de revisión a una columna con autores anónimos hasta que el operador lo verifica."
     ]
   }

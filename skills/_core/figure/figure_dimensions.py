@@ -26,7 +26,7 @@ Dimension Is Classified Into Exactly One Tier`):
 
 The vector verdicts (specs S2-S4 of `odd/tasks/figure-and-table-quality.md`)
 read the figure PDF itself, not its raster: `printed-font-range` (every
-text span, at its printed size, is between 0.70 and 0.90 x the body font;
+text span, at its printed size, is between 0.70 and 1.00 x the body font;
 the verdict is `print_scale.printed_font_report`'s; it was the floor-only
 `min-printed-font` before spec S2 of `odd/tasks/manuscript-polish-0-54.md`),
 `background` (no filled rectangle covering the page), `whitespace` (no margin wider than `MAX_MARGIN_PT`
@@ -61,7 +61,7 @@ ALL_DIMENSIONS = VERDICT_DIMENSIONS + EVIDENCE_DIMENSIONS + SILENT_DIMENSIONS
 #: The reason a dimension is `unmeasured` by default. The former
 #: `legibility` silence (`LEGIBILITY_IS_A_THRESHOLD_JUDGEMENT`) is gone:
 #: spec S3 turned the threshold into a declared rule (0.70 x body at the
-#: printed size, widened to [0.70, 0.90] x body by S2 of
+#: printed size, widened to [0.70, 1.00] x body by S2 of
 #: `manuscript-polish-0-54`), so `printed-font-range` is a computed verdict
 #: whenever the figure PDF carries a text layer.
 DEFAULT_REASONS = {

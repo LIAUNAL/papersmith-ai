@@ -331,7 +331,7 @@ lee sin el cuerpo. La cita va en la celda del propio trabajo, una sola vez.
 
 **Cabe en la caja de texto.** Reglas de `booktabs` y un `tabularx` a `\linewidth`, bajo
 las reglas de tablas de los contratos 02 y 03 (*Las tablas quedan dentro de la caja de
-texto*): el mismo rango de texto (de 0,70 a 0,90 veces el tamaño del cuerpo), sin escalar
+texto*): el mismo rango de texto (de 0,70 a 1,00 veces el tamaño del cuerpo), sin escalar
 para que quepa, y una tabla demasiado ancha se divide o se transpone, nunca se encoge.
 
 ## Todo artefacto se referencia antes de aparecer

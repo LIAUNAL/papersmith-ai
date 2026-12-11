@@ -67,7 +67,7 @@ class SourceTests(_Base):
         sizes = [float(size) for size in re.findall(r"\\fontsize\{([\d.]+)\}", tex)]
         self.assertEqual(len(sizes), 4)
         self.assertGreaterEqual(min(sizes), 7.0)  # 0.70 x the 10 pt default body
-        self.assertLessEqual(max(sizes), 9.0)  # 0.90 x the 10 pt default body
+        self.assertLessEqual(max(sizes), 9.0)  # 0.90 x the 10 pt default body (the cap is now 1.00; the diagram sizes stay under it)
 
     def test_the_body_size_is_read_from_the_manuscript(self) -> None:
         (self.ws.root / "paper").mkdir()

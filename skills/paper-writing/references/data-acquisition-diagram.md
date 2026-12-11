@@ -57,7 +57,7 @@ other papers, to the library.
 The figure obeys every rule of the configured diagram grammar, as the contribution
 diagram does (`references/contribution-diagram.md`, "Style: the configured grammar,
 restated"): `\documentclass[tikz,border=2pt]{standalone}`, explicit
-`\fontsize{..}{..}` sizes printing between 0.70 and 0.90 x the body size, hyphenation
+`\fontsize{..}{..}` sizes printing between 0.70 and 1.00 x the body size, hyphenation
 off, no overlaps, sentence-case labels, no background fill, readable in grayscale.
 
 - Four to seven stages in one row (or two rows), each a frame holding its pictogram,

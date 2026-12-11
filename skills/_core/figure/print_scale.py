@@ -3,7 +3,7 @@
 One measured rule (spec S3 of `odd/tasks/figure-and-table-quality.md`,
 widened to a range by spec S2 of `odd/tasks/manuscript-polish-0-54.md`):
 every text span of a figure or table, at its printed scale, is between
-`MIN_RATIO` (0.70) and `MAX_RATIO` (0.90) times the manuscript's body font
+`MIN_RATIO` (0.70) and `MAX_RATIO` (1.00) times the manuscript's body font
 size. Diagrams, experiment plots, `place`, `figure-review measure` and the
 manuscript QA pass all read the range from here, so the thresholds, the
 units and the measurement cannot drift apart.
@@ -22,7 +22,7 @@ exactly 70 %.
 Public API (stable; later writers import it, never copy it):
 
     MIN_RATIO: float = 0.70
-    MAX_RATIO: float = 0.90
+    MAX_RATIO: float = 1.00
     TEX_PT_TO_PDF_PT: float = 72 / 72.27
     TEXTWIDTH_PT: dict[str, float]
         `\\textwidth` / `\\columnwidth` in TeX points for common setups.
@@ -160,7 +160,7 @@ def pdf_reader_available() -> bool:
     return PDF_READER_IMPORT_ERROR is None
 
 MIN_RATIO = 0.70
-MAX_RATIO = 0.90
+MAX_RATIO = 1.00
 TEX_PT_TO_PDF_PT = 72.0 / 72.27
 FALLBACK_BODY_PT = 10.0
 
