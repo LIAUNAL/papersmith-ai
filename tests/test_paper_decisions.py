@@ -547,7 +547,7 @@ class ValidateSourceMdGuardTests(unittest.TestCase):
             source_md=str(source_md), verdict="holds", reason=None, cite_key=None,
             identifier=None, resolver=None, metadata_digest=None, regime="none",
             section_md=None, round=None, guidance=str(self.guidance_dir), body=None,
-            sentence=None,
+            sentence=None, scope=None,
             # `min_sources=1`: this class's own proof is the guidance-
             # classification guard (style-reference/evidence/unclassified),
             # orthogonal to `the-pdf-arrives-or-the-operator-is-told`'s own

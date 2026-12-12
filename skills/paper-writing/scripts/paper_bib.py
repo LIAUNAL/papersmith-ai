@@ -794,7 +794,8 @@ def refresh_metadata(
         )
     if (winner.get("verdict") not in ("holds", "does-not-hold") or not winner.get("source_md")
             or not winner.get("quote") or not winner.get("locator")
-            or set(winner) != set(paper_evidence.EvidenceRecord.__dataclass_fields__)):
+            # `scope` is optional on disk: written only when declared, absent from older records.
+            or set(winner) | {"scope"} != set(paper_evidence.EvidenceRecord.__dataclass_fields__)):
         raise Refused(
             "ENTRY_NOT_INGESTED",
             f"{cite_key!r}: its current evidence record carries no located, verdict-bearing span -- "
