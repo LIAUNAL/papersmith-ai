@@ -557,5 +557,67 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual((entry["verdict"], entry["unmeasured_reason"]), ("unmeasured", "CHECK_FAILED"))
 
 
+class NumberDenseParagraphTests(unittest.TestCase):
+    def entry(self, results: str) -> dict:
+        return check("number-dense-paragraph", doc(results=results))
+
+    def test_a_paragraph_with_more_than_eight_numbers_is_reported(self) -> None:
+        dense = "Accuracy was " + ", ".join(f"{n}.5" for n in range(70, 79)) + " on the nine folds."
+        entry = self.entry("The gate led.\n\n" + dense)
+        self.assertEqual([(f["numbers"], f["text"][:12]) for f in entry["findings"]], [(9, "Accuracy was")])
+
+    def test_eight_numbers_pointers_tables_and_subscripts_pass(self) -> None:
+        eight = "Accuracy was " + ", ".join(f"{n}.5" for n in range(70, 78)) + " in Table~\\ref{tab:a1} and Section 5.2 for $r_1$."
+        table = "\\begin{table}\\begin{tabular}{ll}" + " & ".join(map(str, range(20))) + "\\end{tabular}\\end{table}"
+        self.assertEqual(self.entry(eight + "\n\n" + table)["verdict"], "pass")
+
+    def test_without_results_it_is_unmeasured(self) -> None:
+        self.assertEqual(self.entry("")["unmeasured_reason"], "RESULTS_SECTION_ABSENT")
+
+
+class ConclusionRepeatsResultsTests(unittest.TestCase):
+    RESULTS = "Accuracy was 81.2 on Forage, 74.5 on WBMD and 69.3 on CIMMYT, with a detection AUROC of 92.4."
+
+    def entry(self, conclusions: str) -> dict:
+        return check("conclusion-repeats-results", doc(results=self.RESULTS, conclusions=conclusions))
+
+    def test_a_conclusion_made_of_the_results_numbers_is_reported(self) -> None:
+        entry = self.entry("The gate reached 81.2, 74.5 and 69.3 on the three trials and detected failures at 92.4.")
+        self.assertEqual(entry["findings"], [{"shared": ["69.3", "74.5", "81.2", "92.4"], "numbers": 4}])
+
+    def test_one_headline_number_or_new_ones_pass(self) -> None:
+        for text in ("The gate flags failed views with an AUROC of 92.4.", "It costs 1.5 ms, 2.5 MB, 3.5 J and 81.2 points."):
+            with self.subTest(text):
+                self.assertEqual(self.entry(text)["verdict"], "pass")
+
+
+class PointerHoldsTheNumberTests(unittest.TestCase):
+    TABLES = ("\\begin{table}\\caption{A.}\\label{tab:a}\\begin{tabular}{lc}RGMVF & 81.25 \\\\ TMC & 74.50 \\\\\\end{tabular}\\end{table}"
+              "\\begin{table}\\caption{B.}\\label{tab:b}\\begin{tabular}{lc}RGMVF & 92.40 \\\\ TMC & 61.75 \\\\\\end{tabular}\\end{table}")
+
+    def entry(self, text: str, **inputs) -> dict:
+        return check("pointer-holds-the-number", doc(results=self.TABLES + "\n\n" + text), **inputs)
+
+    def test_a_number_printed_by_another_artifact_is_reported(self) -> None:
+        entry = self.entry("RGMVF reached 92.4 against 61.75 (Table~\\ref{tab:a}).")
+        self.assertEqual([(f["cites"], f["numbers"], f["printed_by"]) for f in entry["findings"]],
+                         [(["tab:a"], ["61.75", "92.4"], ["tab:b"])])
+
+    def test_a_held_a_derived_and_a_doubly_cited_number_pass(self) -> None:
+        for text in ("RGMVF reached 81.25 against 74.5 (Table~\\ref{tab:a}).", "The gain was 6.75 points (Table~\\ref{tab:a}).",
+                     "RGMVF reached 92.4 and 61.75 (Tables~\\ref{tab:a} and~\\ref{tab:b})."):
+            with self.subTest(text):
+                self.assertEqual(self.entry(text)["verdict"], "pass")
+
+    def test_the_text_of_a_printed_figure_is_read(self) -> None:
+        figure = "\\begin{figure}\\includegraphics{Figures/bars}\\caption{C.}\\label{fig:c}\\end{figure}\n\n"
+        entry = self.entry(figure + "It reached 55.12 and 48.31 (Table~\\ref{tab:a}).", figures={"Figures/bars.pdf": "55.12 48.31"})
+        self.assertEqual([f["printed_by"] for f in entry["findings"]], [["fig:c"]])
+
+    def test_a_ranking_with_no_comparator_set_is_reported(self) -> None:
+        entry = self.entry("RGMVF ranked first in 10 of 15. It led 4 of the 6 datasets and won in 3 out of 5 comparisons.")
+        self.assertEqual([f["ranking"] for f in entry["findings"]], ["10 of 15"])
+
+
 if __name__ == "__main__":
     unittest.main()

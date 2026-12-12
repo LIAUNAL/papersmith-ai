@@ -46,6 +46,13 @@ In report order (`EDITORIAL_CHECKS`):
   published method equals or beats the proposal in a results table, and no
   later sentence names both. The evidence keeps every case and the sentences
   that claim a joint gain, for the reviewer to judge.
+- `number-dense-paragraph`: a paragraph of the results with more than
+  `MAX_NUMBERS` numbers, which belong in a table.
+- `conclusion-repeats-results`: at least four numbers of the conclusions, and
+  more than half of them, are printed in the results.
+- `pointer-holds-the-number`: a sentence gives at least two decimals, or one of
+  three digits, and cites tables or figures that print none of them while
+  another one prints all; or a ranking (`10 of 15`) does not say of what.
 
 `run` is pure over its inputs; `gather` is the only disk read.
 """
@@ -68,15 +75,18 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
     "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
     "citation-command-fits-style", "contribution-caveat", "abstract-names", "constant-rationale", "inputs-listed",
-    "simpler-variant-discussed",
+    "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
 )
 UNMEASURED_REASONS: tuple[str, ...] = (
     "NO_DECLARED_METHODS", "RESULTS_SECTION_ABSENT", "LIMITATIONS_SECTION_ABSENT", "NO_PRINTED_DIAGRAM",
     "METHODS_SECTION_ABSENT", "NO_DECLARED_CONTRIBUTIONS", "TITLE_BLOCK_UNREAD", "NO_CONTRIBUTION_ITEMS",
-    "NO_DECLARED_ENTITIES", "ABSTRACT_ABSENT", "NO_MEASURED_VIEWS", "NO_DECLARED_PROPOSAL", "CHECK_FAILED",
+    "NO_DECLARED_ENTITIES", "ABSTRACT_ABSENT", "NO_MEASURED_VIEWS", "NO_DECLARED_PROPOSAL",
+    "CONCLUSIONS_SECTION_ABSENT", "CHECK_FAILED",
 )
 #: An overview diagram a reader can take in at once.
 MAX_ARROWS = MAX_BOXES = 15
+#: A results paragraph a reader can follow without a table.
+MAX_NUMBERS = 8
 
 _RESULTS = paper_coherence.RESULTS_SECTIONS
 _AFTER_RESULTS = _RESULTS + ("limitations", "conclusions", "back-matter", "other")
@@ -796,6 +806,81 @@ def check_simpler_variant(segs, inputs: dict) -> dict:
 
 # ------------------------------------------------------------------ assembling
 
+# ------------------------------------------------------- numbers and their place
+
+_DECIMAL_RE = re.compile(r"(?<![\w.])\d+\.\d+(?![\w]|\.\d)")
+_FLOAT_RE = re.compile(r"\\begin\{((?:table|figure)\*?)\}(.*?)\\end\{\1\}", re.S)
+_LABEL_RE = re.compile(r"\\label\{([^}]*)\}")
+_RANKING_RE = re.compile(r"\b(\d+ (?:out )?of (?:the |all )?\d+)(?=\s*(?:[;:)]|[.,](?!\d)|$|\b(?:and|while|but|with|when|against)\b))")
+
+
+def _numbers(text: str) -> list[str]:
+    """The quantities of a paragraph: no pointer, citation, subscript or identifier."""
+    text = _SCRIPT_RE.sub(" ", _THOUSANDS_RE.sub("", text))
+    text = paper_coherence._POINTER_RE.sub(" ", paper_coherence._plain(text))
+    return re.findall(r"(?<![\w.-])\d+(?:\.\d+)?(?![A-Za-z_])", text)
+
+
+def check_number_dense(segs, inputs: dict) -> dict:
+    rule = f"a results paragraph gives more than {MAX_NUMBERS} numbers: move them to a table and keep the ones the argument needs"
+    text = "\n\n".join(t for s, t in segs if s in _RESULTS)
+    if not text.strip():
+        return _entry("number-dense-paragraph", [], rule, reason="RESULTS_SECTION_ABSENT")
+    findings = []
+    for paragraph in re.split(r"\n\s*\n", paper_coherence._prose(text)):
+        count = len(_numbers(paragraph))
+        if count > MAX_NUMBERS:
+            findings.append({"numbers": count, "text": paper_coherence._excerpt(paper_coherence._plain(paragraph))})
+    return _entry("number-dense-paragraph", findings, rule)
+
+
+def check_conclusion_repeats(segs, inputs: dict) -> dict:
+    rule = "most numbers of the conclusions are already in the results: say what they mean instead"
+    ending = " ".join(paper_coherence._prose(t) for s, t in segs if s == "conclusions")
+    results = " ".join(t for s, t in segs if s in _RESULTS)
+    if not ending.strip() or not results.strip():
+        return _entry("conclusion-repeats-results", [], rule,
+                      reason="RESULTS_SECTION_ABSENT" if ending.strip() else "CONCLUSIONS_SECTION_ABSENT")
+    said, known = set(_numbers(ending)), set(map(float, _numbers(paper_consistency._readable(results))))
+    shared = sorted(n for n in said if float(n) in known)
+    findings = [{"shared": shared, "numbers": len(said)}] if len(shared) >= 4 and 2 * len(shared) > len(said) else []
+    return _entry("conclusion-repeats-results", findings, rule, evidence={"numbers": len(said), "shared": len(shared)})
+
+
+def check_pointer_holds(segs, inputs: dict) -> dict:
+    rule = ("a number stands beside a table or figure that does not print it while another one does, or a ranking "
+            "names no set it was taken over")
+    body = "\n\n".join(t for _, t in segs)
+    held: dict[str, set[float]] = {}
+    for _, content in _FLOAT_RE.findall(body):
+        text = paper_consistency._readable(content)
+        for name in paper_consistency._GRAPHICS_RE.findall(content):
+            text += " " + (inputs.get("figures") or {}).get(f"Figures/{Path(name.strip()).name.removesuffix('.pdf')}.pdf", "")
+        for label in _LABEL_RE.findall(content):
+            held[label] = set(map(float, _DECIMAL_RE.findall(text)))
+    findings = []
+    for section, text in segs:
+        if section not in _RESULTS + ("limitations", "conclusions", "abstract", "introduction"):
+            continue
+        for sentence in paper_coherence.sentences(re.sub(r"\s+", " ", paper_coherence._prose(text))):
+            plain = paper_coherence._plain(sentence)
+            findings += [{"section": section, "ranking": m, "text": paper_coherence._excerpt(plain)}
+                         for m in _RANKING_RE.findall(plain)]
+            cited = [x for group in re.findall(r"\\(?:auto|c|C)?ref\*?\{([^}]*)\}", sentence) for x in re.split(r"\s*,\s*", group)]
+            cited = [x for x in cited if x in held]
+            values = sorted(set(_DECIMAL_RE.findall(plain)))
+            if not cited or (len(values) < 2 and not any(len(v) > 4 for v in values)):
+                continue
+            wanted = set(map(float, values))
+            if any(wanted & held[x] or not held[x] for x in cited):
+                continue
+            printed = [x for x, numbers in held.items() if wanted <= numbers]
+            if printed:
+                findings.append({"section": section, "cites": cited, "numbers": values, "printed_by": printed,
+                                 "text": paper_coherence._excerpt(plain)})
+    return _entry("pointer-holds-the-number", findings, rule, evidence={"artifacts": len(held)})
+
+
 _FUNCTIONS = {
     "compared-not-reviewed": check_compared_not_reviewed, "code-style-name": check_code_style_name,
     "spelling-variant": check_spelling_variant, "missing-limitation": check_missing_limitation,
@@ -804,7 +889,8 @@ _FUNCTIONS = {
     "pipeline-voice": check_pipeline_voice, "citation-command-fits-style": check_citation_command,
     "contribution-caveat": check_contribution_caveat, "abstract-names": check_abstract_names,
     "constant-rationale": check_constant_rationale, "inputs-listed": check_inputs_listed,
-    "simpler-variant-discussed": check_simpler_variant,
+    "simpler-variant-discussed": check_simpler_variant, "number-dense-paragraph": check_number_dense,
+    "conclusion-repeats-results": check_conclusion_repeats, "pointer-holds-the-number": check_pointer_holds,
 }
 
 
