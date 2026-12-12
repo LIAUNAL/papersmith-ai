@@ -1062,6 +1062,9 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: instruments (examples, comparators, band method, embedding method and points).
 #: 05, 06, 07 and 09 re-captured (efficiency stage B, S7): block-specific
 #: disqualifiers carry a leading `[block: <id>]` marker; no rule was reworded.
+#: 10 re-captured (framework-citation): the AI-use declaration always carries the
+#: papersmith framework sentence with `\cite{perezrosero2026papersmith}`, the release
+#: and the repository URL, in every venue wording.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "01-materials-and-methods.md": "25a94e768adba8d165d5c6b8768e469fe0ab0d132336f9855099943514b68557",
     "02-experimental-setup.md": "f783853f5c0278604c7c9013506a1b343abd38971d1a54596146051c6aaa614b",
@@ -1072,7 +1075,7 @@ PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "07-conclusions.md": "71970dd2a6908044a089a248b2a033a2dede2c0996c0fba2026cf7fbbd86ad12",
     "08-abstract.md": "42080b0a390616d6a765b189f069242d38b04d9080f6a4a37507904e31336e32",
     "09-title-and-keywords.md": "73a0707e57a802d1948a596db9943463a0342b01d271c7dade27078991e44662",
-    "10-back-matter.md": "b33d99493d781fbc8513a8487be052cebd328311fe4424c78437b46e5d72674d",
+    "10-back-matter.md": "4c9a7e77c601757fd16679edd1aefcecff60d612ade19eaef01e79bfb67c64aa",
 }
 
 

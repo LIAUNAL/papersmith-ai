@@ -1972,7 +1972,7 @@ def cmd_validate(args: argparse.Namespace) -> dict:
         )
         sentence = paper_validate.Sentence(text=sentence_obj["text"], citations=citations)
         regime = _resolve_regime(args, sentence_obj.get("regime"))
-        paper_validate.validate_placement(regime, sentence)
+        paper_validate.validate_placement(regime, sentence, block_id=args.block)
 
     if args.claim:
         existing = paper_evidence.read_records(paper_dir, args.block)
@@ -3400,6 +3400,8 @@ def cmd_verify(args: argparse.Namespace) -> dict:
         references = paper_bib.read_references(paper_dir)
     except ValueError:
         references = {}  # an unreadable sidecar covers nothing; `resolve --references` replaces it
+    # The papersmith paper is the kit's own reference: cited, it needs no sidecar record.
+    references = paper_bib.with_framework_reference(references, evidence.main_tex_bytes)
     report = paper_verify.run(evidence, optional_block_ids=optional_block_ids,
                               language=_scan_manuscript_language(evidence.main_tex_bytes),
                               references=references)

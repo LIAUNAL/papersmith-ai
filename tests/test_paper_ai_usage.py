@@ -161,11 +161,13 @@ class PaperAiUsageTests(_Workspace):
         (self.root / ".papersmith").mkdir(exist_ok=True)
         (self.root / ".papersmith" / "version").write_text("0.58.2\n", encoding="utf-8")
         record = paper_ai_usage.build(self.paper, sessions=self.sessions())
-        self.assertEqual(record["framework"], {
+        framework = record["framework"]
+        self.assertEqual({k: framework[k] for k in ("name", "url", "version")}, {
             "name": "papersmith",
             "url": "https://github.com/LIAUNAL/papersmith-ai",
             "version": "0.58.2",
         })
+        self.assertEqual(framework["reference"]["cite_key"], "perezrosero2026papersmith")
 
     def test_without_a_recorded_version_the_framework_version_is_none(self) -> None:
         version = self.root / ".papersmith" / "version"

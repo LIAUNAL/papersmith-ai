@@ -368,31 +368,46 @@ se usaron (las fases y las secciones que redactaron); indique que los autores re
 y editaron el resultado en las compuertas de aprobación registradas y asumen plena
 responsabilidad. Cuando una versión no está en el registro, la aporta el operador.
 
-Nombre el framework que ejecutó el flujo y cite su repositorio, a partir del campo
-`framework` del registro: papersmith, con su versión cuando está registrada, en
-https://github.com/LIAUNAL/papersmith-ai (en LaTeX, `\url{https://github.com/LIAUNAL/papersmith-ai}`).
-La cita va en la primera oración de la declaración, junto a los entornos que ejecutaron
-los agentes, por ejemplo "the authors used AI agents orchestrated by the papersmith
-framework (version 0.58.2, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in
-[harnesses] to [uses]".
+Nombre el framework que ejecutó el flujo, **cite su artículo** e indique su versión y su
+repositorio, a partir del campo `framework` del registro. Toda declaración, sea cual sea
+la revista, lleva esta misma oración del framework, con la cita `\cite{perezrosero2026papersmith}` justo
+después de "the papersmith framework": papersmith, Pérez-Rosero et al. (2026),
+"Papersmith: Agent Tutors and Workspace Orchestration for Researcher-Led Scientific
+Paper Production", arXiv:2612.04686. El campo `framework.reference` del registro lleva la
+clave de cita, el id de arXiv, el DOI, el título, los autores y el año, y el kit incluye
+la entrada de `refs.bib` correspondiente: `bib build` la escribe siempre que el texto cite
+la clave, sin evidencia que validar ni PDF que ingerir. Es la única cita de la
+declaración (el régimen `none` del bloque admite exactamente esta clave, en este
+bloque), y el operador nunca tiene que respaldarla.
 
-Redacción por revista, con los corchetes completados a partir del registro (el texto
-va en el idioma del artículo):
+El párrafo canónico, con los corchetes angulares completados a partir del registro:
+
+> During the preparation of this work the authors used AI agents orchestrated by the
+> papersmith framework~\cite{perezrosero2026papersmith} (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai})
+> and run in <harnesses> in order to <uses>. After using papersmith, the authors
+> reviewed and edited the content as needed at its approval gates and take full
+> responsibility for the content of the published article.
+
+`<release>` es `framework.version`, `<harnesses>` los nombres impresos de las herramientas
+y `<uses>` las fases y secciones que redactaron los agentes. Cuando la versión no está
+registrada, la aporta el operador.
+
+Redacción por revista (el texto va en el idioma del artículo). Cada variante conserva la
+misma oración del framework, con su cita, su versión y su repositorio; solo cambian las
+palabras que la rodean según la revista:
 
 - **Elsevier**, titulada "Declaration of generative AI and AI-assisted technologies in
-  the manuscript preparation process": "During the preparation of this work the
-  author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this
-  tool/service, the author(s) reviewed and edited the content as needed and take(s)
-  full responsibility for the content of the published article."
+  the manuscript preparation process": el párrafo canónico anterior, sin cambios.
 - **MDPI**, dentro de los Agradecimientos: "During the preparation of this
-  manuscript/study, the author(s) used [tool name, version information] for the
-  purposes of [description of use]. The authors have reviewed and edited the output and
-  take full responsibility for the content of this publication."
-- **IEEE**, dentro de los Agradecimientos: las herramientas, para qué se usaron y las
-  secciones que contienen contenido generado por IA, por su nombre.
-- **Cualquier otra revista**: "During the preparation of this work, the authors used [tools]
-  to [uses], in [sections]. The authors reviewed and edited all generated content and
-  take full responsibility for the content of this publication."
+  manuscript/study, the authors used AI agents orchestrated by the papersmith
+  framework~\cite{perezrosero2026papersmith} (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in
+  <harnesses> for the purposes of <uses>. The authors have reviewed and edited the
+  output at its approval gates and take full responsibility for the content of this
+  publication."
+- **IEEE**, dentro de los Agradecimientos: el párrafo canónico, y luego una oración que
+  nombra las secciones que contienen contenido generado por IA, por su nombre.
+- **Cualquier otra revista**: "During the preparation of this work, the authors used AI agents orchestrated by the papersmith framework~\cite{perezrosero2026papersmith} (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in <harnesses> to <uses>, in <sections>. After using papersmith, the authors reviewed and edited all generated content at
+  its approval gates and take full responsibility for the content of this publication."
 
 **Cuando los agentes generaron o ejecutaron código o experimentos**, la configuración
 experimental lleva además una oración de métodos que dice qué partes de la
@@ -476,3 +491,4 @@ restringe ninguna otra sección.
   registro de uso de IA del flujo, o que omite la oración de métodos cuando los agentes
   generaron o ejecutaron código o experimentos.
 - Una declaración de uso de IA ubicada contra la regla de la revista.
+- [block: bm-ai-use-declaration] Una declaración de uso de IA cuya oración del framework omite la cita `\cite{perezrosero2026papersmith}` después de "the papersmith framework", la versión o la URL del repositorio, o que cita cualquier otra fuente.

@@ -11,6 +11,30 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## Unreleased
+
+### Changed
+
+- **The AI-use declaration always cites the papersmith paper**: every
+  declaration, whatever the venue, carries one framework sentence, "the authors
+  used AI agents orchestrated by the papersmith framework~\cite{perezrosero2026papersmith}
+  (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in
+  <harnesses> ...", ending "After using papersmith, the authors reviewed and
+  edited the content as needed at its approval gates and take full responsibility
+  ..." (Elsevier verbatim; the MDPI, IEEE and other-venue variants keep the same
+  sentence). `sections/10-back-matter.md`, its Spanish copy and the new
+  block-specific disqualifier say so.
+- **One record of the paper (`paper_framework.REFERENCE`)**: Pérez-Rosero et al.
+  (2026), arXiv:2612.04686, DOI `10.48550/arXiv.2612.04686`. The packet's
+  `ai_usage.framework` now carries it as `reference`.
+- **The citation works with no evidence and no ingested PDF**: `bib build`
+  writes the `perezrosero2026papersmith` entry (`@misc` with `doi`, `eprint`,
+  `archivePrefix`, `primaryClass`) whenever `main.tex` cites it;
+  `resolve --references` records it as resolved offline; `verify` neither
+  reports it missing nor asks it for an abstract; `validate --sentence` admits
+  this one `\cite` under `none` in `bm-ai-use-declaration` only. Every other key
+  behaves as before.
+
 ## 0.90.1
 
 ### Changed
