@@ -1270,9 +1270,13 @@ class BuildTests(VenueCase):
         self.assertFalse((self.venue_dir() / "main.tex").exists())
 
     def test_a_citation_command_the_paper_defines_or_comments_out_is_built(self) -> None:
-        for text in ("\\newcommand{\\citet}[1]{Lee~\\cite{#1}}\\citet{ref1} agree.\n", "% \\citet{ref1}\nWe agree.\n"):
+        for text in ("\\newcommand{\\citet}[1]{Lee~\\cite{#1}}\\citet{ref1} agree.\n", "% \\citet{ref1}\nWe agree.\n",
+                     "\\def\\citet#1{\\cite{#1}} \\citet{a}", "\\let\\citet\\cite \\citet{a}",
+                     "\\DeclareRobustCommand{\\citet}[1]{\\cite{#1}} \\citet{a}", "\\verb|\\citet{a}|",
+                     "\\begin{verbatim}\\citet{a}\\end{verbatim}", "\\iffalse \\citet{a} \\fi"):
             with self.subTest(text):
                 self.assertEqual(paper_venue.author_citations(text, "elsarticle-num"), [])
+        self.assertEqual(len(paper_venue.author_citations("\\iffalse x\\fi \\citet{a}", "IEEEtran.bst")), 1)
         self.approved_build_ready(abstract_words=260, related=True, results_extra="% \\citet{ref1}\nWe agree.\n")
         self.ok("build", "--slug", "eswa")
 

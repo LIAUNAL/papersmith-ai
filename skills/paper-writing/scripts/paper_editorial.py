@@ -97,7 +97,10 @@ def check_compared_not_reviewed(segs, inputs: dict) -> dict:
     if not any(t.strip() for _, t in results):
         return _entry("compared-not-reviewed", [], rule, reason="RESULTS_SECTION_ABSENT")
     places = results + sorted((inputs.get("figures") or {}).items())
-    before = [u for s, t in segs if s not in _AFTER_RESULTS for u in _units(t)]
+    # A heading the classifier does not know (`Baselines`) counts while it stands before the results.
+    first = next(i for i, (s, _) in enumerate(segs) if s in _RESULTS)
+    before = [u for i, (s, t) in enumerate(segs) if s not in _AFTER_RESULTS or (s == "other" and i < first)
+              for u in _units(t)]
     findings = []
     for method in methods:
         names = [method["name"], *paper_consistency._aliases(method)]
@@ -132,6 +135,7 @@ def check_code_style_name(segs, inputs: dict) -> dict:
     found: dict = {}
     texts = [(s, t) for s, t in segs if s != "back-matter"] + sorted((inputs.get("companions") or {}).items())
     for where, text in texts:
+        text = re.sub(r"\S+@\S+", " ", paper_venue._NOT_TYPESET_RE.sub(" ", text))
         readable = _MATH_RE.sub(" ", _NOT_PRINTED_RE.sub(" ", text)).replace("\\_", "_").replace("\\allowbreak", "")
         for match in _CODE_NAME_RE.finditer(readable):
             if match.group(0) not in declared:
@@ -160,7 +164,7 @@ def _pairs() -> dict[str, str]:
             ("programme", "program"), ("programmes", "programs"), ("grey", "gray"), ("greyscale", "grayscale"),
             ("centre", "center"), ("centres", "centers"), ("centred", "centered"), ("fibre", "fiber"),
             ("fibres", "fibers"), ("litre", "liter"), ("litres", "liters"), ("metre", "meter"), ("metres", "meters"),
-            ("catalogue", "catalog"), ("catalogues", "catalogs"), ("defence", "defense"), ("licence", "license"),
+            ("learnt", "learned"), ("whilst", "while"), ("judgement", "judgment"), ("defence", "defense"), ("licence", "license"),
             ("artefact", "artifact"), ("artefacts", "artifacts"), ("ageing", "aging"), ("sulphur", "sulfur"),
             ("modelling", "modeling"), ("modelled", "modeled"), ("labelling", "labeling"), ("labelled", "labeled"),
             ("unlabelled", "unlabeled"), ("signalling", "signaling"), ("travelling", "traveling"),
@@ -169,7 +173,8 @@ def _pairs() -> dict[str, str]:
         pairs[british] = american
     for stem in ("normal", "general", "regular", "optim", "minim", "maxim", "summar", "standard", "visual", "real",
                  "recogn", "organ", "emphas", "character", "parametr", "initial", "penal", "util", "local",
-                 "discret", "quant", "synchron", "categor", "random", "harmon", "special"):
+                 "discret", "quant", "synchron", "categor", "random", "harmon", "special", "token", "vector",
+                 "parallel", "stabil", "custom", "priorit"):
         for end in ("ise", "ised", "ises", "ising", "isation", "isations", "iser"):
             pairs[stem + end] = stem + "iz" + end[2:]
     return pairs
@@ -178,7 +183,8 @@ def _pairs() -> dict[str, str]:
 _BRITISH = _pairs()
 _AMERICAN = {american: british for british, american in _BRITISH.items()
              if american != british and not re.search(r"i[sz](?:e[drs]?|ing|ations?)$", american)
-             and american not in ("program", "programs", "meter", "meters", "license")}
+             # Words British English writes the same way, in another sense or beside the British one.
+             and american not in ("program", "programs", "meter", "meters", "license", "learned", "while", "judgment")}
 _OPTIONS = {"british": "british", "ukenglish": "british", "american": "american", "usenglish": "american"}
 _BABEL_RE = re.compile(r"\\usepackage\[([^\]]*)\]\{babel\}|\\setmainlanguage\[([^\]]*)\]\{english\}")
 
@@ -188,7 +194,7 @@ def check_spelling_variant(segs, inputs: dict) -> dict:
     declared = inputs.get("spelling")
     declared = declared if declared in ("american", "british") else None
     if declared is None:
-        options = re.findall(r"[A-Za-z]+", " ".join(x for m in _BABEL_RE.findall(inputs.get("tex") or "") for x in m))
+        options = re.findall(r"[A-Za-z]+", " ".join(x for m in _BABEL_RE.findall(paper_venue.strip_comments(inputs.get("tex") or "")) for x in m))
         declared = next((_OPTIONS[o.lower()] for o in options if o.lower() in _OPTIONS), None)
     found: dict = {"british": {}, "american": {}}
     texts = [(s, t) for s, t in segs if s != "back-matter"] + sorted((inputs.get("companions") or {}).items())
@@ -213,16 +219,23 @@ def check_spelling_variant(segs, inputs: dict) -> dict:
 
 # ---------------------------------------------------------- missing limitations
 
-_POINTS_RE = re.compile(r"\b(?:among|in|under|with|as (?:one of|part of)) (?:the|our) limitations?\b", re.I)
+_POINTS_RE = re.compile(r"\b(?:report|list|stat|discuss|declar|nam|not|describ|count|giv|acknowledg)(?:ed|en) "
+                        r"(?:here )?(?:among|in|under|with|as (?:one of|part of)) (?:the|our) limitations?\b", re.I)
+_LIMITS_TITLE_RE = re.compile(r"\\(?:sub)+section\*?\{[^}]*\b(?:limitation|threats to validity)[^}]*\}"
+                              r"(.*?)(?=\\(?:sub)*section\b|\Z)", re.S | re.I)
 _POINTER_STOP = frozenset("""a an the of in on for to and or as is are was were be been it its this that these those we our
     with by from at which step reported report listed stated discussed declared named noted described counted given
-    among under limitation limitations section one part also therefore hence both all""".split())
+    among under limitation limitations section one part also therefore hence both all acknowledged details detail issue
+    issues point points aspect aspects remaining case cases further more these""".split())
 
 
 def check_missing_limitation(segs, inputs: dict) -> dict:
     rule = ("a compromise declared in couplings.json, or a clause that says it is reported among the limitations, "
             "is not named in the Limitations section")
-    limits = " ".join(paper_coherence._plain(t) for s, t in segs if s == "limitations").lower()
+    # A `\\subsection{Limitations}` inside another section, in a file with no block markers.
+    nested = [m.group(1) for s, t in segs if s != "limitations" for m in _LIMITS_TITLE_RE.finditer(t)]
+    segs = [(s, t if s == "limitations" else _LIMITS_TITLE_RE.sub(" ", t)) for s, t in segs]
+    limits = " ".join(map(paper_coherence._plain, [t for s, t in segs if s == "limitations"] + nested)).lower()
     if not limits.strip():
         return _entry("missing-limitation", [], rule, reason="LIMITATIONS_SECTION_ABSENT")
     findings = []
@@ -264,17 +277,23 @@ def _group(text: str, start: int, pair: str = "{}") -> int:
 
 
 def _expand(text: str) -> str:
-    """`\\foreach` bodies repeated once per item; an ellipsis list counts its
-    written items."""
+    """`\\foreach` bodies repeated once per item, at most 200 times; `{1,...,9}`
+    and `{0,2,...,8}` count their range."""
     for _ in range(20):
         match = _FOREACH_RE.search(text)
         if not match:
             return text
         end = _group(text, match.end() - 1)
+        listed = text[match.end():end - 1]
         items, depth = 1, 0
-        for char in text[match.end():end - 1]:
+        for char in listed:
             depth += (char in "{([") - (char in "})]")
             items += char == "," and depth == 0
+        span = re.fullmatch(r"\s*(-?\d+)\s*,(?:\s*(-?\d+)\s*,)?\s*\\?\.\.\.\s*,\s*(-?\d+)\s*", listed.replace("\\dots", "..."))
+        if span:
+            start, second, last = int(span[1]), span[2], int(span[3])
+            items = abs(last - start) // (abs(int(second) - start) if second and int(second) != start else 1) + 1
+        items = min(items, 200)
         body = re.compile(r"\s*").match(text, end).end()
         close = _group(text, body) if text[body:body + 1] == "{" else (text.find(";", body) + 1 or len(text))
         inner = text[body + 1:close - 1] if text[body:body + 1] == "{" else text[body:close]
@@ -303,12 +322,18 @@ def diagram_load(tex: str) -> dict:
     # A style's own definition is not a drawing.
     body = re.sub(r"[\w-]+/\.style", " ", body)
     arrows = boxes = 0
-    for match in re.finditer(r"\\(?:draw|path)\s*\[", body):
-        end = _group(body, match.end() - 1, "[]")
-        arrows += _has(body[match.end():end - 1], styles, lambda o: _ARROW_RE.search(o) is not None)
+    tipped = lambda options: _has(options, styles, lambda o: _ARROW_RE.search(o) is not None)  # noqa: E731
+    for match in re.finditer(r"\\(?:draw|path)(?![A-Za-z])\s*(\[)?", body):
+        end = _group(body, match.end() - 1, "[]") if match.group(1) else match.end()
+        tip = bool(match.group(1)) and tipped(body[match.end():end - 1])
+        path = body[end:(body.find(";", end) + 1) or len(body)]
+        # `\\path[->] (a) edge (b) edge (c);` draws one arrow per edge.
+        edges = [path[e.end():_group(path, e.end() - 1, "[]") - 1] if e.group(1) else ""
+                 for e in re.finditer(r"(?<![A-Za-z])edge\s*(?:(\[)|(?=\(|node))", path)]
+        arrows += sum(tip or tipped(options) for options in edges) if edges else tip
         boxes += match.group(0).startswith("\\draw") and re.search(
-            r"\)\s*rectangle\b", body[end:(body.find(";", end) + 1) or len(body)]) is not None
-    for match in re.finditer(r"(?<![A-Za-z])node\s*\[", body):
+            r"\)\s*rectangle\b", path) is not None
+    for match in re.finditer(r"(?<![A-Za-z])node\s*(?:\([^)]*\)\s*)?\[", body):
         end = _group(body, match.end() - 1, "[]")
         label = re.compile(r"\s*(?:\([^)]*\)\s*)?(?:at\s*\((?:[^()]|\([^()]*\))*\)\s*)?\{").match(body, end)
         text = body[label.end():_group(body, label.end() - 1) - 1] if label else ""
@@ -332,7 +357,7 @@ def check_figure_load(segs, inputs: dict) -> dict:
 
 _EQUATION_RE = re.compile(r"\\begin\{(equation|align|gather|multline|eqnarray)\}(.*?)\\end\{\1\}", re.S)
 _TERM = r"\\(?:mathcal|mathscr|mathfrak)\{[A-Z]\}\s*_\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}|[A-Za-z0-9])"
-_DEFINED_RE = re.compile(r"(?:^|\\q?quad|\\\\|,|\\begin\{aligned\}|\\label\{[^}]*\})\s*&?\s*(" + _TERM + r")\s*&?\s*:?=")
+_DEFINED_RE = re.compile(r"(?:^|\\q?quad|\\\\|,|\\begin\{aligned\}|\\label\{[^}]*\})\s*&?\s*(" + _TERM + r")\s*&?\s*(?::?=|\\coloneqq|\\triangleq)")
 
 
 def check_definition_near_use(segs, inputs: dict) -> dict:
@@ -424,10 +449,13 @@ def check_author_names(segs, inputs: dict) -> dict:
             block, reason = paper_venue.parse_author_block(tex[match.start():]), None
         except Refused:
             block, reason = None, "TITLE_BLOCK_UNREAD"
-    for author in (block or {}).get("authors", []):
-        surname = author["name"].split()[-1]
-        waived = re.search(r"\bno ORCID\b[^\n]*" + re.escape(surname) + r"|" + re.escape(surname) + r"[^\n;,]*\bno(?:ne| ORCID)\b",
-                           inputs.get("tex") or "")
+    authors = (block or {}).get("authors", [])
+    if not authors or any("\\thanks" in a["name"] or "\\orcid" in a["name"] for a in authors):
+        authors, reason = [], "TITLE_BLOCK_UNREAD"
+    for author in authors:
+        surname = [w for w in author["name"].split() if w.strip(".,") not in ("Jr", "Sr", "II", "III", "IV")][-1]
+        waived = surname.lower() in ("anonymous", "authors") or re.search(
+            r"%[^\n]*\bno ORCID\b[^\n]*" + re.escape(surname), tex)
         if not author["orcid"] and not waived:
             findings.append({"author": author["name"], "problem": "no ORCID iD"})
     surnames = _particle_surnames(inputs.get("bibliography") or {})
@@ -442,25 +470,39 @@ def check_author_names(segs, inputs: dict) -> dict:
     unique = [f for i, f in enumerate(findings) if f not in findings[:i]]
     if reason and not unique:
         return _entry("author-names", [], rule, reason=reason)
-    return _entry("author-names", unique, rule, evidence={"title_block": reason or ("read" if block else "absent")})
+    return _entry("author-names", unique, rule, evidence={"title_block": reason or "read"})
 
 
 # --------------------------------------------------------------- pipeline voice
 
-_TOOL = (r"(?:(?:generative |autonomous )?AI (?:coding )?(?:agents?|assistants?|tools?)|coding (?:agents?|assistants?)"
-         r"|(?:large )?language models?|LLMs?|ChatGPT|GPT-?\d\S*|Claude(?: Code)?|Codex|Copilot|Gemini|papersmith)")
-_MADE = r"(?:written|drafted|produced|executed|implemented|generated|run|coded|prepared|built|developed|conducted|carried out)"
-_WORK = (r"(?:implementations?|codes?|scripts?|runs?|replications?|experiments?|analys[ei]s|manuscript|paper|text|drafts?"
-         r"|figures?|tables?|results|software|pipeline|study|work)")
+#: A paper about language models runs them, and says so. So only what the authors make (the code, the manuscript,
+#: the runs) counts, a bare `language model` only as its author, and a tool used `with` only when it is a product.
+_AGENT = (r"(?:(?:generative |autonomous )?AI (?:coding )?(?:agents?|assistants?|tools?)|coding (?:agents?|assistants?)"
+          r"|ChatGPT|GPT-?\d\S*|Claude(?: Code)?(?! (?-i:[A-Z]))|Codex|Copilot|Gemini|papersmith)")
+_MODEL = r"(?:(?:large )?language models?|LLMs?|AI)\b(?! (?:agents?|assistants?|tools?)\b)"
+_WORK = (r"(?:(?:implementations?|codes?|code generation|scripts?|software|runs|replications?|manuscript|paper|article"
+         r"|figures?|tables?)\b|(?:this|our) text\b)")
+_PAPER = r"(?:this|our|the) (?:manuscript|paper|article|code|implementation)\b"
+_MADE = (r"(?:written|drafted|produced|executed|implemented|generated|coded|prepared|built|developed|performed"
+         r"|polished|edited|revised)")
 _PIPELINE_RE = re.compile(
-    rf"\b{_WORK}\b[^.]{{0,120}}?\b{_MADE}\b[^.]{{0,60}}?\b(?:by|with|using|through)\b[^.]{{0,30}}?\b{_TOOL}"
-    rf"|\b{_TOOL}\b[^.]{{0,30}}?\b(?:wrote|drafted|produced|executed|implemented|generated|ran|coded|prepared|built)\b"
-    rf"[^.]{{0,60}}?\b(?:the|our|this|all)\b[^.]{{0,40}}?\b{_WORK}\b", re.I)
+    rf"\b{_WORK}[^.]{{0,120}}?\b{_MADE} (?:and \w+ )?(?:by|with|using) (?:an? |the |several )?{_AGENT}"
+    rf"|\b{_PAPER}(?: \w+){{0,3}} {_MADE} by (?:an? )?{_MODEL}"
+    rf"|\b{_AGENT} (?:wrote|drafted|produced|executed|implemented|generated|coded|prepared|built|polished|edited) "
+    rf"(?:the|our|this|all)\b[^.]{{0,20}}?\b{_WORK}"
+    rf"|\bwe (?:used|prompted|asked|employed) (?:an? )?(?:{_AGENT}|{_MODEL}) to (?:write|draft|implement|code|polish"
+    rf"|edit|revise|run) (?:the|our|this|all)\b[^.]{{0,20}}?\b{_WORK}"
+    rf"|\bwe (?:wrote|drafted|implemented|built|developed|coded) (?:the|our|this|all) (?:\w+ ){{1,3}}(?:with|using) "
+    rf"(?:an? )?(?:AI coding |coding )?(?:Claude Code|Codex|Copilot|papersmith|agents?\b|assistants?\b)", re.I)
+_AI_USE_RE = re.compile(r"\\section\*?\{[^}]*(?:generative AI|AI-assisted|AI use|use of (?:generative )?(?:AI|artificial "
+                        r"intelligence))[^}]*\}.*?(?=\\section\b|\\end\{document\}|\Z)", re.S | re.I)
 
 
 def check_pipeline_voice(segs, inputs: dict) -> dict:
     rule = ("a sentence outside the AI-use declaration says an AI agent or a language model made part of the work; "
             "the declaration is the one place for it")
+    # The declaration of a file with no block markers is known by its title alone.
+    segs = paper_coherence.segments(_AI_USE_RE.sub(" ", inputs.get("tex") or "").encode())
     findings = [{"section": section, "sentence": paper_coherence._excerpt(sentence)}
                 for section, sentence in paper_coherence._section_sentences(segs)
                 if section != "back-matter" and _PIPELINE_RE.search(sentence)]

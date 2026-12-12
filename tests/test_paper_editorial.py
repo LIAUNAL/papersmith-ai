@@ -62,6 +62,11 @@ class ComparedNotReviewedTests(unittest.TestCase):
     def test_a_declared_method_absent_from_the_results_passes(self) -> None:
         self.assertEqual(self.entry(methods="RGMVF is new.", results="RGMVF works.")["verdict"], "pass")
 
+    def test_a_section_the_classifier_does_not_know_counts_when_it_stands_first(self) -> None:
+        tex = (b"\\begin{document}\n\\section{Baselines}\nRGMVF is new. TMC~\\cite{han2021} is a baseline.\n"
+               b"\\section{Results}\nRGMVF beat TMC.\n\\end{document}\n")
+        self.assertEqual(check("compared-not-reviewed", tex, entities=self.ENTITIES)["verdict"], "pass")
+
     def test_without_declared_methods_it_is_unmeasured(self) -> None:
         self.assertEqual(check("compared-not-reviewed", doc(results="TMC"))["unmeasured_reason"], "NO_DECLARED_METHODS")
 
@@ -80,7 +85,7 @@ class CodeStyleNameTests(unittest.TestCase):
     def test_math_labels_paths_and_files_pass(self) -> None:
         for text in ("$x_n$ and \\(y_k\\)", "Table~\\ref{tab:rd_ranks}", "\\url{https://a.org/some_page}",
                      "\\includegraphics{Figures/my_plot}", "\\begin{equation}a_b\\end{equation}", "run src/my_tool/x",
-                     "the file data_facts.json", "\\cite{lee_2020}"):
+                     "the file data_facts.json", "\\cite{lee_2020}", "john_doe@univ.edu", "\\begin{verbatim}\nmy_call\n\\end{verbatim}"):
             with self.subTest(text):
                 self.assertEqual(self.names(doc(results=text)), [])
 
@@ -108,6 +113,13 @@ class SpellingVariantTests(unittest.TestCase):
                          ["color", "programs"])
         american = doc(head="\\usepackage[spanish,american]{babel}\n", intro="A grey line.")
         self.assertEqual([f["word"] for f in self.entry(american)["findings"]], ["grey"])
+
+    def test_a_commented_babel_line_declares_nothing(self) -> None:
+        head = "% \\usepackage[british]{babel}\n\\usepackage[american]{babel}\n"
+        self.assertEqual([f["word"] for f in self.entry(doc(head=head, intro="Grey lines."))["findings"]], ["grey"])
+
+    def test_words_both_variants_write_are_no_evidence(self) -> None:
+        self.assertEqual(self.entry(doc(intro="While the learned colour stays, whilst tokenised."))["verdict"], "pass")
 
     def test_quotations_and_proper_names_pass(self) -> None:
         tex = doc(intro="The color. The Maize Centre calls it ``grey''. Their Labour Office agrees.")
@@ -137,6 +149,17 @@ class MissingLimitationTests(unittest.TestCase):
         named = check("missing-limitation", doc(limits="Discretizing the score loses order."), compromises=declared)
         self.assertEqual(named["verdict"], "pass")
 
+    def test_a_limitations_subsection_is_read(self) -> None:
+        nested = "Good.\n\\subsection{Limitations}\nThe genomic step was %s.\n\\subsection{Cost}\nLow."
+        for word, verdict in (("transductive", "pass"), ("small", "warn")):
+            self.assertEqual(check("missing-limitation", doc(setup=self.POINTER, results=nested % word))["verdict"], verdict)
+
+    def test_a_sentence_that_only_points_to_the_section_passes(self) -> None:
+        for text in ("We discuss this in the limitations section.", "With our limitations in mind, we proceed.",
+                     "The gain is small, as shown in our limitations.", "Further details are discussed in the limitations."):
+            with self.subTest(text):
+                self.assertEqual(check("missing-limitation", doc(setup=text, limits="Few trials."))["findings"], [])
+
     def test_without_a_limitations_section_it_is_unmeasured(self) -> None:
         self.assertEqual(check("missing-limitation", doc())["unmeasured_reason"], "LIMITATIONS_SECTION_ABSENT")
 
@@ -153,6 +176,15 @@ class FigureLoadTests(unittest.TestCase):
                 "\\foreach \\i in {1,2,3} {\\draw[flow] (a) -- (b\\i);}\n\\draw[->] (a) -- (c);\n"
                 "\\draw[thick] (a) -- (c);\n\\draw[black] (0,0) rectangle (1,1);\n% \\draw[flow] (a) -- (z);")
         self.assertEqual(self.load(body), {"arrows": 4, "boxes": 2})
+
+    def test_ranges_edges_and_the_old_node_form_are_counted(self) -> None:
+        for body, arrows, boxes in (
+                ("\\foreach \\i in {1,...,20} {\\draw[->] (a) -- (b\\i);}", 20, 0),
+                ("\\foreach \\i in {0,2,...,8} {\\draw[->] (a) -- (b\\i);}", 5, 0),
+                ("\\path (a) edge[->] (b) edge[thick] (c);", 1, 0), ("\\path[->] (a) edge (b) edge node {x} (c);", 2, 0),
+                ("\\draw (a) edge[flow] (b);", 1, 0), ("\\node (n) [draw] {A};", 0, 1)):
+            with self.subTest(body):
+                self.assertEqual(self.load(body), {"arrows": arrows, "boxes": boxes})
 
     def test_the_ceiling_is_fifteen(self) -> None:
         for count, verdict in ((15, "pass"), (16, "warn")):
@@ -226,6 +258,14 @@ class AuthorNamesTests(unittest.TestCase):
         head = self.BLOCK % "" + "% no ORCID: Turing\n"
         self.assertEqual(check("author-names", doc(head=head))["verdict"], "pass")
 
+    def test_a_suffix_a_placeholder_and_an_unreadable_block(self) -> None:
+        junior = "\\title{T}\n\\author{Ana Perez Jr.}\n"
+        self.assertEqual(check("author-names", doc(head=junior))["verdict"], "warn")
+        self.assertEqual(check("author-names", doc(head=junior + "% no ORCID: Perez\n"))["verdict"], "pass")
+        self.assertEqual(check("author-names", doc(head="\\author{Anonymous}\n"))["verdict"], "pass")
+        for head in ("", "\\author{Ana Perez\\thanks{ORCID 0000-0001-2345-6789}}\n"):
+            self.assertEqual(check("author-names", doc(head=head))["unmeasured_reason"], "TITLE_BLOCK_UNREAD")
+
     def test_a_cited_surname_keeps_its_particle(self) -> None:
         bib = {"a": {"author": "Tom De Swaef and Peter Lootens"}, "b": {"author": "van der Berg, Jan"},
                "c": {"author": "Anna Smith"}}
@@ -245,7 +285,9 @@ class PipelineVoiceTests(unittest.TestCase):
     def test_the_writing_pipeline_is_reported_outside_the_declaration(self) -> None:
         for text in ("The implementation and the runs were produced and executed by AI agents.",
                      "The scripts were written with Claude Code.", "An AI assistant drafted this text of the manuscript.",
-                     "ChatGPT generated the code."):
+                     "ChatGPT generated the code.", "We used ChatGPT to write the code.",
+                     "We built the pipeline with Claude Code.", "This paper was written by AI.",
+                     "Code generation was performed by GPT-4.", "The manuscript was polished with ChatGPT."):
             with self.subTest(text):
                 self.assertEqual(len(self.entry(setup=text)["findings"]), 1)
                 self.assertEqual(self.entry(back=text)["verdict"], "pass")
@@ -254,9 +296,21 @@ class PipelineVoiceTests(unittest.TestCase):
         for text in ("Large language models generate text from a prompt.",
                      "We evaluate AI agents that call tools on three benchmarks.",
                      "The experiments were run with five seeds.",
-                     "Our agent is built on a large language model."):
+                     "Our agent is built on a large language model.",
+                     "Our agent implemented the code using GPT-4, and the experiments were run with language models.",
+                     "All experiments were conducted using language models fine-tuned on news.",
+                     "The pipeline is run through a language model that scores each answer.",
+                     "The results were produced by running the language model on the benchmark.",
+                     "Detectors flag text generated by ChatGPT.",
+                     "Claude Shannon wrote the paper that founded information theory."):
             with self.subTest(text):
                 self.assertEqual(self.entry(methods=text)["findings"], [])
+
+
+    def test_the_declaration_of_a_file_without_markers_is_exempt(self) -> None:
+        tex = doc(back="Thanks.\n\\section*{Declaration of generative AI and AI-assisted technologies}\n"
+                       "The code was written by AI agents.")
+        self.assertEqual(check("pipeline-voice", tex)["verdict"], "pass")
 
 
 class CitationCommandTests(unittest.TestCase):

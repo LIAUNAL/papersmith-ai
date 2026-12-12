@@ -799,6 +799,8 @@ _SIZE_COMMAND_RE = re.compile(r"^\\(?:Large|large|LARGE|huge|Huge|normalsize|bfs
 #: style missing here is never judged.
 AUTHORLESS_STYLES = frozenset("""abbrv acm alpha elsarticle-num ieeetr IEEEtran plain siam splncs03 splncs04 spmpsci
     spphys unsrt vancouver""".split())
+_NOT_TYPESET_RE = re.compile(r"\\begin\{(verbatim|lstlisting|minted)\*?\}.*?\\end\{\1\*?\}|\\verb\*?([^\sA-Za-z]).*?\2"
+                             r"|\\iffalse(?![A-Za-z]).*?\\fi(?![A-Za-z])", re.DOTALL)
 _AUTHOR_CITE_RE = re.compile(r"\\((?:[cC]ite(?:t|alt|author|year|yearpar))\*?)\s*(?:\[[^\]]*\]\s*)*\{([^}]*)\}")
 
 
@@ -806,11 +808,11 @@ def author_citations(tex: str, bst: str | None) -> list:
     """`[{command, keys}]` for every textual citation command in `tex` the
     reference style `bst` cannot print. A command the document defines itself
     is its own business."""
-    if bst not in AUTHORLESS_STYLES:
+    if (bst or "").strip().removesuffix(".bst") not in AUTHORLESS_STYLES:
         return []
-    tex = strip_comments(tex)
+    tex = _NOT_TYPESET_RE.sub(" ", strip_comments(tex))
     return [{"command": "\\" + m.group(1), "keys": _collapse(m.group(2))} for m in _AUTHOR_CITE_RE.finditer(tex)
-            if not re.search(r"\\(?:re)?newcommand\*?\{?\\" + re.escape(m.group(1).rstrip("*")) + r"(?![A-Za-z])", tex)]
+            if not re.search(r"\\(?:(?:re)?newcommand|DeclareRobustCommand|[egx]?def|let)\*?\s*\{?\\" + re.escape(m.group(1).rstrip("*")) + r"(?![A-Za-z])", tex)]
 
 
 def read_title(tex: str) -> str | None:
