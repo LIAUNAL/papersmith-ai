@@ -56,7 +56,15 @@ ENTITY_KINDS = ("datasets", "methods", "metrics")
 KIT_KEY = "perezrosero2026papersmith"
 
 _CITE_KEYS_RE = re.compile(r"\\cite[a-z]*\*?\s*(?:\[[^\]]*\]\s*){0,2}\{([^}]*)\}")
-_QUOTED_RE = re.compile(r"``.*?''|“.*?”", re.S)
+#: Quoted text, within one paragraph: the LaTeX, typographic and straight
+#: double quotes, `single' quotes (an apostrophe inside a word closes
+#: nothing), \enquote and the quote environments.
+_QUOTED_RE = re.compile(
+    r"\\begin\{(quote|quotation|displayquote)\}.*?\\end\{\1\}|\\enquote\*?\{[^{}]*\}"
+    r"|``(?:(?!\n\s*\n).)*?''|“(?:(?!\n\s*\n).)*?”"
+    r"|(?<!\\)\"(?:(?!\n\s*\n)[^\"])*?(?<!\\)\"|(?<!`)`(?!`)(?:(?!\n\s*\n)[^`])*?(?<!')'(?![\w'])", re.S)
+_COMMENT_RE = re.compile(r"(?<!\\)%.*")
+_HEADING_RE = re.compile(r"^#{1,2}\s+(.+)$", re.M)
 _FILE_ARG_RE = re.compile(r"\\(?:includegraphics|input|include|url|bibliography|href)\*?\s*(?:\[[^\]]*\]\s*)?\{[^}]*\}")
 
 
@@ -70,8 +78,18 @@ def _entry(check: str, findings: list, rule: str, *, evidence: dict | None = Non
 
 def _entities(inputs: dict, kind: str) -> list[dict]:
     found = (inputs.get("entities") or {}).get(kind)
-    return [e for e in found if isinstance(e, dict) and isinstance(e.get("name"), str) and e["name"].strip()] \
-        if isinstance(found, list) else []
+    return [e for e in found if isinstance(e, dict) and _is_name(e.get("name"))] if isinstance(found, list) else []
+
+
+def _is_name(value) -> bool:
+    return isinstance(value, str) and re.search(r"[^\W_]", value) is not None
+
+
+def _aliases(entity: dict) -> list[str]:
+    """The usable aliases: a hand edit `couplings` never validated may hold
+    anything, and must not switch a check off."""
+    found = entity.get("aliases")
+    return [a for a in found if _is_name(a)] if isinstance(found, list) else []
 
 
 def _sentences(text: str) -> list[str]:
@@ -102,28 +120,32 @@ def _contains(tokens: list[str], part: list[str]) -> bool:
 
 
 def _without_names(run: list[str], names: list[list[str]]) -> int:
-    """How many tokens of `run` are left outside every declared name."""
+    """How many words of `run` are left outside every declared name; a bare
+    number is not a word."""
     covered = set()
     for name in names:
         for i in range(len(run) - len(name) + 1):
             if name and run[i:i + len(name)] == name:
                 covered |= set(range(i, i + len(name)))
-    return len(run) - len(covered)
+    return sum(1 for i, token in enumerate(run) if i not in covered and not token.isdigit())
 
 
 def overlap_findings(text: str, inputs: dict, *, section: str = "") -> tuple[list[dict], set, set]:
-    """`(findings, keys compared, keys cited but not ingested)` for `text`."""
+    """`(findings, keys compared, keys cited but not ingested)` for the raw
+    LaTeX `text`. Quotations leave before the split into sentences: one may
+    hold several."""
+    text = paper_coherence._prose(_QUOTED_RE.sub(" quotedpassage ", _COMMENT_RE.sub("", text)))
     sources = inputs.get("sources") or {}
     titles = inputs.get("titles") or {}
     cache = inputs.setdefault("_indexes", {})
     names = [paper_style.normalize_tokens(str(n)) for kind in ENTITY_KINDS for e in _entities(inputs, kind)
-             for n in [e["name"], *(e.get("aliases") or [])]]
+             for n in [e["name"], *_aliases(e)]]
     findings, compared, missing = [], set(), set()
     for sentence in _sentences(text):
         keys = [k.strip() for group in _CITE_KEYS_RE.findall(sentence) for k in group.split(",") if k.strip()]
         if not keys:
             continue
-        tokens = paper_style.normalize_tokens(_QUOTED_RE.sub(" \u2016 ", sentence))
+        tokens = paper_style.normalize_tokens(sentence)
         for key in dict.fromkeys(keys):
             if key == KIT_KEY:
                 continue
@@ -137,7 +159,8 @@ def overlap_findings(text: str, inputs: dict, *, section: str = "") -> tuple[lis
                 for i in range(len(source) - OVERLAP_MIN + 1):
                     index.setdefault(tuple(source[i:i + OVERLAP_MIN]), []).append(i)
                 cache[key] = (source, index)
-            title = paper_style.normalize_tokens(str(titles.get(key) or ""))
+            heading = _HEADING_RE.search(sources[key])
+            title = paper_style.normalize_tokens(str(titles.get(key) or (heading.group(1) if heading else "")))
             for start, end in _longest_runs(tokens, *cache[key]):
                 run = tokens[start:end]
                 if _contains(title, run) or _without_names(run, names) < OVERLAP_MIN:
@@ -154,20 +177,22 @@ def check_cited_source_overlap(segs, inputs: dict) -> dict:
     for section, text in segs:
         if section == "back-matter":
             continue
-        found, seen, absent = overlap_findings(paper_coherence._prose(text), inputs, section=section)
+        found, seen, absent = overlap_findings(text, inputs, section=section)
         findings += found
         compared |= seen
         missing |= absent
     return _entry("cited-source-overlap", findings, rule,
-                  evidence={"compared": sorted(compared), "not_ingested": sorted(missing)})
+                  evidence={"compared": sorted(compared), "not_ingested": sorted(missing),
+                            "limits": [x for x in inputs.get("limits") or [] if x.startswith("guidance/")]})
 
 
-def check_draft(paper_dir: Path, latex: str) -> None:
+def check_draft(paper_dir: Path, latex: str, *, section: str = "") -> None:
     """Refuses `CITED_SOURCE_OVERLAP` when a drafted sentence copies a run
-    from a source it cites: the `write` gate's half of the check above."""
-    if not _CITE_KEYS_RE.search(latex):
+    from a source it cites: the `write` gate's half of the check above, with
+    the same exemptions (the back matter, comments, quotations)."""
+    if section == "back-matter" or not _CITE_KEYS_RE.search(latex):
         return
-    findings, _, _ = overlap_findings(paper_coherence._prose(latex), gather(Path(paper_dir), figures=False))
+    findings, _, _ = overlap_findings(latex, gather(Path(paper_dir), figures=False))
     if findings:
         first = findings[0]
         raise Refused("CITED_SOURCE_OVERLAP",
@@ -258,6 +283,8 @@ def check_data_facts(segs, inputs: dict) -> dict:
             else measured.get(quantity)
         if not isinstance(value, int) or written == value:
             return
+        if quantity == "rows" and written == measured.get("groups"):
+            return  # `9,596 plots`: the prose may count the units the rows repeat
         if quantity == "features" and written in (measured.get("views") or {}).values():
             return
         findings.append({"section": section, "dataset": name, "quantity": quantity, "written": written,
@@ -307,7 +334,7 @@ def _name_findings(where: str, text: str, inputs: dict) -> list[dict]:
     for kind in ENTITY_KINDS:
         for entity in _entities(inputs, kind):
             name = entity["name"]
-            for alias in entity.get("aliases") or []:
+            for alias in _aliases(entity):
                 if re.search(r"(?<![\w-])" + re.escape(alias) + r"(?![\w-])", text):
                     found[(name, alias)] = kind
             for match in _variant_re(name).finditer(text):
@@ -383,6 +410,9 @@ def check_symbol_clash(segs, inputs: dict) -> dict:
         match = re.search(_DECORATED % letter, methods)
         if not match or re.search(re.escape(match.group(0)) + r"\s*=\s*\\\{\s*[01]\s*,", methods):
             continue  # unused, or the index set itself: \mathcal{K}=\{1,...,K\}
+        if "mathcal" in match.group(0) and re.search(
+                rf"(?<![A-Za-z\\{{]){letter.lower()}\s*\\in\s*" + re.escape(match.group(0)), methods):
+            continue  # the index runs over it: k\in\mathcal{K}
         findings.append({"symbols": [letter, match.group(0)],
                          "text": "an index (or its bound) and a quantity share one letter"})
     table: dict = {}
@@ -454,8 +484,12 @@ def gather(paper_dir: Path, *, figures: bool = True) -> dict:
     root = paper_dir.parent
     entities = _json(paper_dir / "couplings.json").get("entities")
     entities = entities if isinstance(entities, dict) else {}
-    sources: dict = {}
-    for papers in paper_guidance.ingested_papers(root / "guidance").values():
+    sources, limits = {}, []
+    try:
+        ingested = paper_guidance.ingested_papers(root / "guidance")
+    except OSError as exc:
+        ingested, limits = {}, [f"guidance/ was not read ({type(exc).__name__})"]
+    for papers in ingested.values():
         for paper in papers:
             try:
                 text = Path(paper["markdown"]).read_text(encoding="utf-8", errors="replace")
@@ -467,7 +501,7 @@ def gather(paper_dir: Path, *, figures: bool = True) -> dict:
     inputs = {
         "entities": entities, "sources": sources,
         "titles": {k: v.get("title") for k, v in records.items() if isinstance(v, dict)},
-        "facts": {}, "companions": {}, "figures": {}, "limits": [],
+        "facts": {}, "companions": {}, "figures": {}, "limits": limits,
     }
     for entity in _entities(inputs, "datasets"):
         slug = entity.get("slug")
@@ -480,5 +514,6 @@ def gather(paper_dir: Path, *, figures: bool = True) -> dict:
         for path in sorted(supplement.rglob("*.tex")) if supplement.is_dir() else []:
             inputs["companions"][path.relative_to(paper_dir).as_posix()] = re.sub(
                 r"(?<!\\)%.*", "", path.read_text(encoding="utf-8", errors="replace"))
-        inputs["figures"], inputs["limits"] = _figure_texts(paper_dir)
+        inputs["figures"], unread = _figure_texts(paper_dir)
+        limits += unread
     return inputs

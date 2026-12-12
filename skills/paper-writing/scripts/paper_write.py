@@ -301,7 +301,7 @@ def _stage_prose_checks(paper_dir: Path, contract: BlockContract, draft: dict) -
     check_lead_ins(contract.block_id, draft["latex"])
     check_body_headings(contract.block_id, draft["latex"])
     import paper_consistency  # noqa: PLC0415
-    paper_consistency.check_draft(paper_dir, draft["latex"])
+    paper_consistency.check_draft(paper_dir, draft["latex"], section=contract.block_id.split(".")[0])
     return language
 
 

@@ -65,6 +65,37 @@ class CitedSourceOverlapTests(unittest.TestCase):
         text = "Lee et al. report that ``the fusion of thermal and multispectral features improved the yield''~\\cite{lee2023maize}."
         self.assertEqual(self.overlap(text)["verdict"], "pass")
 
+    def test_every_quotation_form_passes(self) -> None:
+        run = "the fusion of thermal and multispectral features improved the yield"
+        cite = "~\\cite{lee2023maize}."
+        for text in (f'Lee et al. state "{run}"{cite}', f"Lee et al. state `{run}'{cite}",
+                     f"Lee et al. state \\enquote{{{run}}}{cite}",
+                     f"Lee et al. state:\n\\begin{{quote}}\n{run}{cite}\n\\end{{quote}}\n",
+                     f"They write: ``Drought is costly. Then {run}.''{cite}"):
+            with self.subTest(text=text):
+                self.assertEqual(self.overlap(text)["verdict"], "pass")
+
+    def test_a_quotation_does_not_hide_the_copy_beside_it(self) -> None:
+        for text in ('The word "drought" is theirs. ' + COPIED, "The crop's yield and the plants' water. " + COPIED):
+            with self.subTest(text=text):
+                self.assertEqual(self.overlap(text)["verdict"], "fail")
+
+    def test_a_run_of_numbers_is_not_a_copied_sentence(self) -> None:
+        entry = check("cited-source-overlap", doc(results="We used the seeds 0 1 2 3 4 5 6 and 7~\\cite{a}."),
+                      sources={"a": "They ran seeds 0 1 2 3 4 5 6 and 7 twice."})
+        self.assertEqual(entry["verdict"], "pass")
+
+    def test_without_a_stored_title_the_first_heading_is_the_title(self) -> None:
+        source = "# Fusion of thermal and multispectral features improves the yield\n\nText.\n"
+        text = "In Fusion of thermal and multispectral features improves the yield, Lee et al. fuse~\\cite{a}."
+        self.assertEqual(check("cited-source-overlap", doc(results=text), sources={"a": source})["verdict"], "pass")
+
+    def test_malformed_entities_do_not_switch_the_check_off(self) -> None:
+        for bad in ({"methods": [{"name": "A", "aliases": 5}]}, {"methods": [{"name": "--", "aliases": [None, "!!"]}]}):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.overlap(COPIED, entities=bad)["verdict"], "fail")
+                self.assertEqual(check("entity-registry", doc(results="Plain -- text."), entities=bad)["findings"], [])
+
     def test_the_source_title_and_declared_names_do_not_count(self) -> None:
         title = "Fusion of thermal and multispectral features improved the yield"
         self.assertEqual(self.overlap(COPIED.replace("The fusion", "Our fusion"),
@@ -99,6 +130,9 @@ class DataFactsTests(unittest.TestCase):
                            "One view of CIMMYT failed, and 3 of the 6 views stayed. The CIMMYT 2018 plots were sown late. "
                            "At least two views of CIMMYT agree.")
         self.assertEqual((entry["verdict"], entry["findings"]), ("pass", []))
+
+    def test_the_measured_number_of_groups_is_a_count_of_the_data(self) -> None:
+        self.assertEqual(self.facts("CIMMYT holds 19,379 samples from 9,596 plots.")["verdict"], "pass")
 
     def test_an_unmeasured_quantity_is_never_judged(self) -> None:
         facts = {"cimmyt": {"rows": 19379, "features": None, "views": None, "classes": 3}}
@@ -185,7 +219,8 @@ class SymbolClashTests(unittest.TestCase):
 
     def test_separate_letters_and_repeated_meanings_pass(self) -> None:
         tex = ("Layers are $j=1,\\dots,J$ and $\\mathbf{q}$ denotes the relevance weights. "
-               "The set $\\mathcal{K}=\\{1,\\dots,K\\}$ holds classes $k=1,\\dots,K$. $\\mathbf{q}$ denotes the weights.")
+               "The set $\\mathcal{K}=\\{1,\\dots,K\\}$ holds classes $k=1,\\dots,K$. $\\mathbf{q}$ denotes the weights. "
+               "Views $m=1,\\dots,M$ are drawn with $m\\in\\mathcal{M}$.")
         entry = check("symbol-clash", doc(methods=tex))
         self.assertEqual((entry["verdict"], entry["findings"]), ("pass", []))
 
@@ -257,6 +292,23 @@ class WriteGateTests(unittest.TestCase):
             self.assertIn("lee2023maize", ctx.exception.detail)
             pc.check_draft(paper, "Joining both sensors helped one maize trial~\\cite{lee2023maize}.")
 
+    def test_it_reads_the_draft_as_verify_reads_the_manuscript(self) -> None:
+        from impl_refusals import Refused
+        with tempfile.TemporaryDirectory() as tmp:
+            paper = Path(tmp) / "paper"
+            paper.mkdir()
+            source = Path(tmp) / "guidance" / "reference-papers" / "lee2023maize"
+            source.mkdir(parents=True)
+            (source / "lee2023maize.md").write_text(SOURCE, encoding="utf-8")
+            (paper / "couplings.json").write_text('{"entities": {"methods": [{"name": "A", "aliases": 5}]}}')
+            pc.check_draft(paper, COPIED, section="back-matter")
+            pc.check_draft(paper, "% " + COPIED + "\nA short note.")
+            with self.assertRaises(Refused):
+                pc.check_draft(paper, COPIED, section="introduction")
+            with unittest.mock.patch.object(pc.paper_guidance, "ingested_papers", side_effect=PermissionError("no")):
+                pc.check_draft(paper, COPIED)
+                self.assertIn("guidance", " ".join(pc.gather(paper)["limits"]))
+
     def test_the_write_pipeline_runs_it_before_any_judge(self) -> None:
         tree = ast.parse((SCRIPTS / "paper_write.py").read_text(encoding="utf-8"))
         stage = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_stage_prose_checks")
@@ -268,7 +320,8 @@ class CouplingsShapeTests(unittest.TestCase):
         from impl_refusals import Refused
         paper_couplings.validate_couplings_shape({"blocks": {"a": {}}, "entities": ENTITIES})
         for bad in ({"datasets": "Forage"}, {"datasets": [{"slug": "x"}]}, {"plants": []},
-                    {"methods": [{"name": "A", "aliases": "b"}]}):
+                    {"methods": [{"name": "A", "aliases": "b"}]}, {"methods": [{"name": "--"}]},
+                    {"methods": [{"name": "A", "aliases": ["!!"]}]}):
             with self.subTest(bad=bad), self.assertRaises(Refused):
                 paper_couplings.validate_couplings_shape({"blocks": {"a": {}}, "entities": bad})
 

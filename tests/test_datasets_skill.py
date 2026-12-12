@@ -501,6 +501,15 @@ class PrepareTests(Base):
         self.assertEqual(self.prepare(self.make()).code, 0)
         self.assertEqual([self.facts_file()[k] for k in ("features", "views")], [None, None])
 
+    def test_measured_views_survive_a_new_preparation_of_the_same_bytes_only(self) -> None:
+        path = self.make()
+        self.prepare(path, "--views", self.views({"a": ["trial"], "b": ["x"]}))
+        self.prepare(path)
+        self.assertEqual([self.facts_file()[k] for k in ("features", "views")], [2, {"a": 1, "b": 1}])
+        path.write_text(path.read_text(encoding="utf-8") + "sub99,0,1,0\n", encoding="utf-8")
+        self.assertEqual(self.prepare(path).code, 0)
+        self.assertEqual([self.facts_file()[k] for k in ("features", "views")], [None, None])
+
     def test_facts_measures_a_prepared_dataset_without_a_new_split(self) -> None:
         self.assertEqual(self.run_cli("facts", "--slug", "prep").error["error"], "unknown-slug")
         path = self.make()

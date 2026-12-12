@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -153,6 +154,9 @@ def validate_couplings_shape(record: dict) -> None:
                     raise Refused("COUPLINGS_RECORD_MALFORMED", f"each 'entities.{kind}[*]' needs a string 'name'")
                 if "aliases" in entity:
                     _require_list_of_str(entity["aliases"], f"entities.{kind}[*].aliases")
+                if not all(re.search(r"[^\W_]", n) for n in [entity["name"], *entity.get("aliases", [])]):
+                    raise Refused("COUPLINGS_RECORD_MALFORMED",
+                                  f"each 'entities.{kind}[*]' name and alias needs a letter or a digit")
                 if "slug" in entity and not isinstance(entity["slug"], str):
                     raise Refused("COUPLINGS_RECORD_MALFORMED", f"'entities.{kind}[*].slug' must be a string")
     if "citation_policy" in record:

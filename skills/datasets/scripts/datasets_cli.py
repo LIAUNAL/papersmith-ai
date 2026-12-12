@@ -1038,12 +1038,18 @@ def write_facts(root: Path, folder: Path, rel: str, digest: str, rows: list[dict
                 version: int, views: dict[str, list[str]] | None) -> dict:
     """`data-facts.json`: the counts a manuscript may quote, measured from the
     prepared file. `views` and `features` stay null without a views file: the
-    column count includes identifiers, so it is never offered as features."""
+    column count includes identifiers, so it is never offered as features.
+    Views measured before on the same bytes are kept."""
+    try:
+        before = json.loads((folder / "data-facts.json").read_text(encoding="utf-8"))
+        before = before if before.get("sha256") == digest else {}
+    except (OSError, ValueError, AttributeError):
+        before = {}
     facts = {"slug": folder.name, "version": version, "file": rel, "sha256": digest,
              "rows": len(rows), "groups": len({row[group] for row in rows}),
              "classes": len({row[label] for row in rows if not is_missing(row[label])}),
-             "views": {name: len(cols) for name, cols in views.items()} if views else None,
-             "features": sum(len(cols) for cols in views.values()) if views else None}
+             "views": {name: len(cols) for name, cols in views.items()} if views else before.get("views"),
+             "features": sum(len(cols) for cols in views.values()) if views else before.get("features")}
     (folder / "data-facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
     return facts
 
