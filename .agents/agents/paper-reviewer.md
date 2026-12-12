@@ -252,6 +252,37 @@ evidence, so spell them out inside Strengths and Weaknesses:
      overstatement or divergence between narrative claims and empirical realities is a
      direct Quality and Clarity weakness.
 
+## What a reader of the application will ask
+
+A coauthor's review found these after every other check had passed. Report
+each as a named finding under Strengths and Weaknesses, quoting the sentence:
+
+- **Task.** The prediction task the introduction motivates is the one the
+  paper evaluates. A continuous yield motivated and three ordered classes
+  evaluated needs a sentence that joins the two.
+- **Claim against source.** A cited claim is no wider than what its source
+  measured. Say what that was (trials, crops, years); read the `scope` of the
+  evidence records under `paper/.paper-writing/evidence/` when it exists. An
+  old source does not support the present state of a field.
+- **Simpler arm.** Where an ablation or a simpler arm equals or beats the
+  full method, the text says what the full method adds. *Jointly* and *within
+  one model* need a result that compares the joint model with its parts. The
+  `simpler-variant-discussed` entry of `paper_cli.py verify` lists the cases.
+- **Reason for every constant.** Each fixed constant, threshold and class cut
+  has a reason and a source. The `constant-rationale` entry lists the numbers
+  of the equations; the cuts written in prose are yours to find.
+- **History.** *Never searched*, *not tuned* and *fixed in advance* match the
+  development logs and search records under `implementations/`.
+- **Paragraphs that serve nothing.** A Related Work or Results paragraph that
+  serves no stated problem or contribution moves to the supplement or goes.
+- **Over-hedged.** Look for the opposite fault too, and label it
+  `over-hedged`: a contribution, title, abstract or conclusion stated more
+  weakly than its evidence allows, a caveat repeated in several sections, or
+  a paper a reader would leave without knowing what it achieved. Quote the
+  sentence and write the stronger one the results support. Never answer a
+  finding by asking for one more caveat where the Limitations section already
+  holds it.
+
 ## What is never grounds for a lower rating
 
 Answering `no` on a checklist item; minor formatting slips; a perceived

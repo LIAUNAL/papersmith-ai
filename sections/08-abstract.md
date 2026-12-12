@@ -394,3 +394,12 @@ comparative result; and a closing implication (*These results support …*).
 - A quoted figure that does not match the results section exactly.
 - A property claimed with no instrument named in slot 5.
 - A forward reference of any kind.
+- [block: slot-1] An opening sentence that raises a topic the rest of the abstract
+  does not answer.
+- [block: slot-1] A context that does not say what the predictions or findings are
+  used for in practice.
+- [block: slot-5] A validation slot that does not name the proposal, every dataset by
+  the name the paper gives it, and what is predicted on each.
+- A term this paper coins, with no plain words beside it that say what it means.
+- [block: slot-4] A component stated with a concessive clause (*but*, *although*,
+  *however*, *only*): the abstract spends at most one sentence on limits, in slot 6.

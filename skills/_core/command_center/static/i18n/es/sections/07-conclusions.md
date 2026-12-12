@@ -270,3 +270,6 @@ una fila de cadena interna.
 - Más de 950 o menos de 350 palabras.
 - Una sección que no puede leerse sin haber leído el artículo.
 - Una mención de la iteración detrás de los experimentos finales: rondas, intentos, corridas piloto o una prueba de concepto.
+- [block: concl-block-1] La propuesta o uno de sus componentes enunciado de nuevo con
+  una cláusula concesiva (*pero*, *aunque*, *sin embargo*, *solo*): su límite va en la
+  sección de limitaciones.

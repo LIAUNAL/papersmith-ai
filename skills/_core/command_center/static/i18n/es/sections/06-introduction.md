@@ -662,3 +662,14 @@ es el sujeto de una oración.
 - Un elemento de contribución que abre en negrita o como etiqueta de descripción.
 - [block: block-5] El bloque 5 omitiendo los métodos de comparación, los criterios de evaluación o el impacto potencial.
 - Una introducción que se desvía de la secuencia canónica de siete párrafos.
+- [block: block-4a, block-4b] Una contribución enunciada con una cláusula concesiva
+  (*pero*, *aunque*, *sin embargo*, *solo*): su límite va en el único párrafo que
+  enuncia límites, o en la sección de limitaciones.
+- [block: block-1, block-2, block-5] Una tarea de predicción motivada aquí que no es
+  la que mide la evaluación, como una cantidad continua motivada y clases ordenadas
+  evaluadas, sin una oración que una las dos.
+- [block: block-5] Ninguna oración que diga a qué uso práctico sirven los resultados,
+  en palabras que usaría un lector de la aplicación.
+- [block: block-1, block-2, block-3] Una afirmación más amplia que lo que midió su
+  fuente: un solo ensayo, cultivo, población o año escrito como hecho general, o una
+  fuente antigua citada para el estado actual de un campo.

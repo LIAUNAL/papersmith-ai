@@ -1062,15 +1062,17 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: instruments (examples, comparators, band method, embedding method and points).
 #: 05, 06, 07 and 09 re-captured (efficiency stage B, S7): block-specific
 #: disqualifiers carry a leading `[block: <id>]` marker; no rule was reworded.
+#: 01, 02, 03, 05, 06, 07 and 08 re-captured (manuscript-consistency-checks, S11): new disqualifiers appended from a
+#: coauthor's review; no existing one was reworded.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
-    "01-materials-and-methods.md": "25a94e768adba8d165d5c6b8768e469fe0ab0d132336f9855099943514b68557",
-    "02-experimental-setup.md": "f783853f5c0278604c7c9013506a1b343abd38971d1a54596146051c6aaa614b",
-    "03-results-and-discussion.md": "d90b9c82ca654e9be1e1da97e615180732a9eeb456310102123ddf2a72749a58",
+    "01-materials-and-methods.md": "431e6976c91b0e1c59d5d93463c9ad71f227ea6d085d649d571af32198f60074",
+    "02-experimental-setup.md": "13895e13a6a355983728dce8549262ac98ab248e862dd9b71e89a67f6bd8ef26",
+    "03-results-and-discussion.md": "2c36be94065d18b82ade0d0ee373b47bcc765579a9f0859d1d4cdf5d1f3dcfec",
     "04-limitations.md": "42bb9e8fa82c6b5b2734f25b06b8d2f772a25540a060de4097098ed2437ea66a",
-    "05-related-work.md": "fcebf111a0704972aef961bfca403ac801cc2141c4124c3ecff1abe42f80bbb2",
-    "06-introduction.md": "b50625f8f0efb726c42c54c3686cead27d4fcaf074e048059429c15486af49af",
-    "07-conclusions.md": "71970dd2a6908044a089a248b2a033a2dede2c0996c0fba2026cf7fbbd86ad12",
-    "08-abstract.md": "42080b0a390616d6a765b189f069242d38b04d9080f6a4a37507904e31336e32",
+    "05-related-work.md": "6893870f0547e813087e4445f32c85eaa6552fc4c919b7919cd149a8354d23fc",
+    "06-introduction.md": "d46f1eb26d1696b1a9275df16b85e4310de23e37bb3469f070a26b766dacc8e5",
+    "07-conclusions.md": "e186f30d3af509a5fd455a2881bb2b0c31a070fa2375ad72392fc81651288d08",
+    "08-abstract.md": "af0018518665cda40ffb72565c13e0337503926d5150b8b6f832dc1652824206",
     "09-title-and-keywords.md": "73a0707e57a802d1948a596db9943463a0342b01d271c7dade27078991e44662",
     "10-back-matter.md": "b33d99493d781fbc8513a8487be052cebd328311fe4424c78437b46e5d72674d",
 }

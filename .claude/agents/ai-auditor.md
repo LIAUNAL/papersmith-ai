@@ -75,7 +75,15 @@ One block's draft and its section contract. You re-read every time.
    paragraphs, and sentence pairs whose content words overlap by 60% or
    more. Report each with every location; decide nothing about which copy
    to keep.
-5. **The F5 Invariant Contract**:
+5. **Plain reading**: list every phrase a reader outside the project could
+   not restate in their own words after one reading, quoted, with a plainer
+   version beside it. Look for a verdict compressed into a noun phrase
+   (*parity left unresolved*), a coined term used before it is explained, a
+   sentence whose subject is an abstraction (*stability remained the open
+   cost*), and a chain of three or more nouns. A term of the field the paper
+   defines is not one. The plainer version keeps the claim and its strength:
+   it says the same thing, never less.
+6. **The F5 Invariant Contract**:
    - Citations (`\cite{...}`, numeric brackets) must remain byte-identical.
    - Numbers, statistics, p-values, percentages, and units must remain byte-identical.
    - Mathematical symbols and declared notation must remain byte-identical.

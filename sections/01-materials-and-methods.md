@@ -605,3 +605,13 @@ Nothing here waits for an experiment. But it does wait for the code to exist.
 - A transpose written as a superscript *T* instead of `^{\top}`.
 - A model variant, component or setting that was tried and discarded during the
   iteration, described in place of, or beside, the final approved one.
+- [block: mm-proposal] A sum, difference or average of terms whose units are not
+  stated, or whose typical sizes are not stated when they carry none.
+- [block: mm-proposal] A quantity of the proposal whose range is not stated, or is
+  stated wider than its definition allows.
+- [block: mm-proposal] Two parallel equations of which only one applies a mask, weight
+  or normalization, with no sentence that says why.
+- [block: mm-proposal] A score, gate or criterion of the proposal with no sentence
+  that names the failures it cannot see.
+- [block: mm-proposal] A reference statistic (a mean, deviation, median or quantile)
+  with no statement of which rows it is computed on.

@@ -110,7 +110,8 @@ named, currently-unused exception reserved for a sibling skill's own
    contract judge rules on and the `groundingSubjects` the grounding judge
    rules on.
 3. Spawn the judges **in parallel, on the same draft**: the
-   `contract-auditor` agent always, and the `section-grounding-auditor`
+   `contract-auditor` agent always (with the `scope` of every evidence record
+   the draft binds), and the `section-grounding-auditor`
    agent too when `groundingSubjects` is not empty. Write each JSON
    envelope to its own file.
 4. Run one `write --draft <path> --audit <path> [--grounding <path>]

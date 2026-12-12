@@ -32,10 +32,25 @@ number is `0`, breaking changes can still arrive without a major bump.
   folder and order of every dataset, method and metric. Without it the two checks
   that need it read `unmeasured`.
 - **Editorial checks in `verify`** (`paper_editorial.py`, its own `editorial` key),
-  ten warnings that never change `clean`: `compared-not-reviewed`,
+  fifteen warnings that never change `clean`: `compared-not-reviewed`,
   `code-style-name`, `spelling-variant`, `missing-limitation`, `figure-load`,
   `definition-near-use`, `results-follow-contributions`, `author-names`,
-  `pipeline-voice` and `citation-command-fits-style`.
+  `pipeline-voice`, `citation-command-fits-style`, `contribution-caveat`,
+  `abstract-names`, `constant-rationale`, `inputs-listed` and
+  `simpler-variant-discussed`.
+- **Twenty-five disqualifiers in the applied-AI contracts** (methods, set-up,
+  results, related work, introduction, conclusions, abstract), from the same
+  review: units of added terms, ranges, masks and blind spots of a score; a
+  reason for every constant; the variables of each view; what the full method
+  adds over a simpler arm; no concession inside a contribution; a claim no wider
+  than its source. A block already written reads as drifted under
+  `contract-currency` until it is written again.
+- **`validate --scope`**: what a source measured, kept in the evidence record.
+  The contract and final judges compare each cited claim with it.
+- **Reader-side findings**: `paper-reviewer` also reports over-hedged statements,
+  a motivated task that is not the evaluated one and history claims the logs
+  contradict; `experiments-reviewer`, `math-tutor` and `ai-auditor` probe blind
+  spots, units and phrases an outsider cannot restate.
 - **`couplings.json` `own`, `compromises` and `spelling`**: a method of this paper,
   which needs no citation; the compromises the Limitations must name; the English
   variant. All optional.

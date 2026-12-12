@@ -537,3 +537,13 @@ ablation here — the rest surface them in the results, which this contract forb
 - A table with vertical rules, or a table whose caption sits below it.
 - A pilot, preliminary or superseded configuration, round or protocol revision:
   only the final, approved experiments are described.
+- A fixed constant, threshold or discretization cut stated without its value, its
+  reason and its source: a citation, the data, or the authors' own choice.
+- A corruption, augmentation or synthetic failure used in training with no statement
+  of whether a test condition applies the same one.
+- [block: es-dataset] A dataset with several views or input groups whose variables are
+  not listed, group by group, here or in a supplementary table it points to.
+- [block: es-dataset] An input measured with the target, derived from it or close to
+  it by construction, with no sentence that says why it is not leakage.
+- [block: es-dataset] A data-overview figure whose views differ, in name or in number,
+  from those of the dataset table.

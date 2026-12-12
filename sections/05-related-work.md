@@ -459,3 +459,7 @@ same thing at different depths.
 - A family subsection with fewer than 2 or more than 3 paragraphs, or omitting foundations, main methods, or main challenges.
 - Fewer than 5 or more than 10 alternatives cited per family.
 - Total combined references between Introduction and Related Work outside the range of 30 to 40.
+- [block: rw-problem-blocks] A paragraph that serves none of the stated problems, or
+  no property the proposal declares.
+- A claim wider than what its source measured: one trial, crop, population or year
+  written as a general fact, or an old source cited for the present state of a field.

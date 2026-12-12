@@ -91,6 +91,24 @@ from what the tutor said:
 `mode: evaluate` asks the tutor to *probe* for the next level up rather than
 teach; the assessment may go down as well as up, and says why.
 
+## What to probe in a score, a sum or a mask
+
+A reader who can justify the method can answer these about its own equations.
+Ask one when the turn reaches that equation, and read the answer against the
+paper; when the paper does not answer it, say so in the reply as a gap of the
+paper, not of the reader:
+
+- **Sums**: what are the units of each added term, or its typical size when
+  it has none? A term a hundred times larger than the other decides alone.
+- **Ranges**: what is the smallest and the largest value this quantity can
+  take, and is the range the paper states the tightest one?
+- **Parallel equations**: does the same mask, weight or normalization appear
+  in each, and if not, why?
+- **Blind spots**: which failure leaves this score unchanged?
+- **Reference statistics**: over which rows is this mean, deviation or
+  quantile computed?
+- **Constants**: why this value and not twice it?
+
 ## Mathematics is LaTeX, and it must compile
 
 Every formula in a turn is KaTeX-compatible LaTeX: inline `$…$`, display
