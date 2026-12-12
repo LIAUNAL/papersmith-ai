@@ -80,7 +80,7 @@ OBJECTIVE_FLOW = {
     ],
 }
 
-VERBS = ("synth", "search", "license", "own", "dictionary", "deidentify", "qc", "prepare", "publish", "deposit",
+VERBS = ("synth", "search", "license", "own", "dictionary", "deidentify", "qc", "prepare", "facts", "publish", "deposit",
          "status")
 
 ERROR_CODES = (
@@ -93,6 +93,7 @@ ERROR_CODES = (
     "dictionary-range-not-numeric", "dictionary-empty-levels", "dictionary-duplicate-column",
     "dictionary-bad-entry", "no-pii-columns", "pii-not-deidentified",
     "bad-identifier", "deposit-license-missing",
+    "bad-views", "not-prepared", "stale-preparation",
 )
 
 SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$")
@@ -1010,6 +1011,61 @@ def stratified_group_folds(rows: list[dict], label: str, group: str, folds: int,
     return {"assignment": dict(sorted(assignment.items())), "folds_summary": summary}
 
 
+def read_views(root: Path, name: str, header: list[str], label: str, group: str) -> dict[str, list[str]]:
+    """The `{view: [columns]}` mapping of a views file (bare, or under a
+    `views` key), checked against the data: known columns, no column in two
+    views, and never the label or the group."""
+    path, rel = workspace_file(root, name)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise Refusal("bad-views", f"{rel} is not readable JSON: {error}") from error
+    views = data.get("views", data) if isinstance(data, dict) else None
+    if not isinstance(views, dict) or not views or not all(
+            isinstance(cols, list) and cols and all(isinstance(c, str) for c in cols) for cols in views.values()):
+        raise Refusal("bad-views", f"{rel} must map each view to a non-empty list of columns")
+    columns = [c for cols in views.values() for c in cols]
+    unknown = sorted(set(columns) - set(header))
+    repeated = sorted(c for c, n in Counter(columns).items() if n > 1)
+    reserved = sorted({label, group} & set(columns))
+    if unknown or repeated or reserved:
+        raise Refusal("bad-views", f"{rel}: columns not in the data {unknown}; in two places {repeated}; "
+                                   f"label or group used as a feature {reserved}")
+    return views
+
+
+def write_facts(root: Path, folder: Path, rel: str, digest: str, rows: list[dict], label: str, group: str,
+                version: int, views: dict[str, list[str]] | None) -> dict:
+    """`data-facts.json`: the counts a manuscript may quote, measured from the
+    prepared file. `views` and `features` stay null without a views file: the
+    column count includes identifiers, so it is never offered as features."""
+    facts = {"slug": folder.name, "version": version, "file": rel, "sha256": digest,
+             "rows": len(rows), "groups": len({row[group] for row in rows}),
+             "classes": len({row[label] for row in rows if not is_missing(row[label])}),
+             "views": {name: len(cols) for name, cols in views.items()} if views else None,
+             "features": sum(len(cols) for cols in views.values()) if views else None}
+    (folder / "data-facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+    return facts
+
+
+def cmd_facts(args, root: Path, **_inject) -> dict:
+    """Measure an already prepared dataset again, without a new split."""
+    entry = find(load_registry(root), args.slug)
+    folder = datasets_dir(root) / entry["slug"]
+    try:
+        splits = json.loads((folder / "splits.json").read_text(encoding="utf-8"))
+        name, label, group = splits["file"], splits["label"], splits["group"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise Refusal("not-prepared", f"{entry['slug']!r} has no readable splits.json; run `prepare` first") from error
+    path, rel = workspace_file(root, name)
+    digest = sha256(path)
+    if digest != splits.get("sha256"):
+        raise Refusal("stale-preparation", f"{rel} changed since it was prepared; run `prepare` again")
+    header, rows = read_rows(path)
+    views = read_views(root, args.views, header, label, group) if args.views else None
+    return write_facts(root, folder, rel, digest, rows, label, group, splits.get("version") or 1, views)
+
+
 def cmd_prepare(args, root: Path, **_inject) -> dict:
     registry = load_registry(root)
     entry = find(registry, args.slug)
@@ -1018,6 +1074,7 @@ def cmd_prepare(args, root: Path, **_inject) -> dict:
     for name, column in (("--label", args.label), ("--group", args.group)):
         if column not in header:
             raise Refusal("bad-column", f"{name} {column!r} is not a column of {rel}")
+    views = read_views(root, args.views, header, args.label, args.group) if args.views else None
     if args.folds < 2:
         raise Refusal("bad-folds", "--folds must be at least 2")
     n_groups = len({row[args.group] for row in rows})
@@ -1064,6 +1121,7 @@ def cmd_prepare(args, root: Path, **_inject) -> dict:
         splits["seeds"] = seeds
         splits["repetitions"] = [{"seed": seed, **repetition} for seed, repetition in zip(seeds, repetitions)]
     (folder / "splits.json").write_text(json.dumps(splits, indent=2) + "\n", encoding="utf-8")
+    facts = write_facts(root, folder, rel, digest, rows, args.label, args.group, version, views)
     lines = [f"# Official preparation of `{entry['slug']}` (version {version})", "",
              "The single preparation the proof of concept and the full experiments both read.",
              "Change it here, never in an experiment's own code.", "",
@@ -1099,7 +1157,7 @@ def cmd_prepare(args, root: Path, **_inject) -> dict:
         entry["files"].append(rel)
     save_registry(root, registry)
     result = {"slug": entry["slug"], **entry["preparation"], "folds_summary": split["folds_summary"],
-              "warnings": warnings}
+              "facts": facts, "warnings": warnings}
     if args.seeds is not None:
         result["seeds"] = seeds
     return result
@@ -1531,7 +1589,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=None, help="one split (default 0)")
     p.add_argument("--seeds", type=int, nargs="+", default=None,
                    help="one split per seed (repeated cross-validation); the seed shuffles groups inside size strata")
+    p.add_argument("--views", help="JSON mapping each view to its columns; without it the feature count stays null")
     p.set_defaults(func=cmd_prepare)
+
+    p = sub.add_parser("facts", help="measure a prepared dataset's counts into datasets/<slug>/data-facts.json")
+    p.add_argument("--slug", required=True)
+    p.add_argument("--views", help="JSON mapping each view to its columns; without it the feature count stays null")
+    p.set_defaults(func=cmd_facts)
 
     p = sub.add_parser("publish", help="upload privately on consent (dry run otherwise)")
     p.add_argument("--slug", required=True)

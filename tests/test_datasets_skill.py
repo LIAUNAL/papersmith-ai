@@ -477,6 +477,49 @@ class PrepareTests(Base):
             share = fold["class_counts"]["1"] / fold["n_rows"]
             self.assertLess(abs(share - overall), 0.2, "stratification drifted")
 
+    def views(self, mapping, name: str = "views.json") -> str:
+        (self.root / name).write_text(json.dumps(mapping), encoding="utf-8")
+        return name
+
+    def prepare(self, path, *extra: str):
+        return self.run_cli("prepare", "--slug", "prep", "--file", str(path), "--label", "label",
+                            "--group", "subject", "--folds", "4", *extra)
+
+    def facts_file(self) -> dict:
+        return json.loads((self.root / "datasets/prep/data-facts.json").read_text(encoding="utf-8"))
+
+    def test_prepare_measures_the_counts_a_paper_may_quote(self) -> None:
+        path = self.make()
+        result = self.prepare(path, "--views", self.views({"views": {"a": ["trial"], "b": ["x"]}}))
+        self.assertEqual(result.code, 0, result.err)
+        facts = self.facts_file()
+        self.assertEqual({k: facts[k] for k in ("rows", "groups", "classes", "features", "views")},
+                         {"rows": 96, "groups": 12, "classes": 2, "features": 2, "views": {"a": 1, "b": 1}})
+        self.assertEqual(result.json["facts"], facts)
+
+    def test_without_a_views_file_the_feature_count_stays_unknown(self) -> None:
+        self.assertEqual(self.prepare(self.make()).code, 0)
+        self.assertEqual([self.facts_file()[k] for k in ("features", "views")], [None, None])
+
+    def test_facts_measures_a_prepared_dataset_without_a_new_split(self) -> None:
+        self.assertEqual(self.run_cli("facts", "--slug", "prep").error["error"], "unknown-slug")
+        path = self.make()
+        self.assertEqual(self.run_cli("facts", "--slug", "prep").error["error"], "not-prepared")
+        self.prepare(path)
+        before = (self.root / "datasets/prep/splits.json").read_bytes()
+        result = self.run_cli("facts", "--slug", "prep", "--views", self.views({"a": ["trial", "x"]}))
+        self.assertEqual((result.code, result.json["features"], result.json["version"]), (0, 2, 1), result.err)
+        self.assertEqual((self.root / "datasets/prep/splits.json").read_bytes(), before)
+        path.write_text(path.read_text(encoding="utf-8") + "sub99,0,1,0\n", encoding="utf-8")
+        self.assertEqual(self.run_cli("facts", "--slug", "prep").error["error"], "stale-preparation")
+
+    def test_a_views_file_that_does_not_fit_the_data_is_refused_before_any_write(self) -> None:
+        path = self.make()
+        for bad in ({"a": ["nope"]}, {"a": ["x"], "b": ["x"]}, {"a": ["label"]}, {"a": ["subject"]}, {"a": []}, [1]):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.prepare(path, "--views", self.views(bad)).error["error"], "bad-views")
+        self.assertFalse((self.root / "datasets/prep/splits.json").exists())
+
     def test_it_is_deterministic_and_the_manifest_carries_the_source_sha256(self) -> None:
         path = self.make()
         argv = ["prepare", "--slug", "prep", "--file", str(path), "--label", "label", "--group", "subject",
