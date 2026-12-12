@@ -38,7 +38,7 @@ sentence without a citation (`future-work-uncited`).
 | Verb | What it does | Refuses |
 | --- | --- | --- |
 | `write --section <id> --block <id> --draft <path> --audit <path> [--evidence <path>] [--style <path>] [--guidance <dir>] [--transcript <path>] [--grounding <path>] [--expect-digest <sha256>]` | With `--expect-digest`, first refuses `BLOCK_CHANGED_SINCE_READ` when the block's recorded digest is no longer the one read, and checks it again at `substitute`. Before any draft/audit byte is read: refuses if this block's own phase wave is not yet writable, then refuses if this block's own section citation folder is not fully ready, then runs packet assembly for this block. Then reconciles the already-drafted, already-audited block against its real contract, evidence set and mode; substitutes on success, reports fired bullets on a first failure, refuses and escalates on exhaustion. `--style` records the sampler's account as `R` and runs the eight-token tripwire against the styled draft before `substitute`. For a `transposition`-mode block with at least one resolved bound section, `check_source_section_verbatim` then runs against the same draft, after the style tripwire and before `substitute`. `--grounding` records the section-grounding-auditor's account and reconciles it against every subject sentence, after the verbatim check and before `substitute` | `BLOCK_CHANGED_SINCE_READ`, `PHASE_NOT_READY`, `CITATION_FOLDER_ABSENT`, `CITATION_NOT_INGESTED`, `CITATION_FOLDER_UNCLASSIFIED`, `GUIDANCE_MARKDOWN_UNREADABLE`, `MODE_ABSENT`, `DRAFT_NOT_ENGLISH`, `DRAFT_PLACEHOLDER_TEXT`, `DRAFT_BOLD_LEAD_IN`, `DRAFT_SECTION_HEADING`, `EVIDENCE_SET_REQUIRED`, `UNBOUND_SENTENCE`, `BINDING_ORPHANED`, `EVIDENCE_ID_UNKNOWN`, `FACT_NOT_LICENSED`, `DECLARATION_NOT_LICENSED`, `STRUCTURAL_CARRIES_CLAIM`, `DECLARATION_UNDECLARED`, `DECLARATION_VALUE_ABSENT`, `DECLARATION_CARRIES_CLAIM`, `MODE_VIOLATION`, `DISQUALIFIERS_ABSENT`, `VERDICT_MISSING`, `VERDICT_BULLET_UNKNOWN`, `AUDIT_EXHAUSTED`, `SPAN_NOT_IN_SOURCE`, `STYLE_OVERLAP`, `SOURCE_SECTION_VERBATIM`, `GROUNDING_ACCOUNT_ABSENT`, `GROUNDING_SENTENCE_UNKNOWN`, `GROUNDING_VERDICT_MISSING`, `SECTION_UNSUPPORTED_CLAIM` |
-| `write --section <id> --block <id> --draft <path> --precheck [--evidence <path>] [--style <path>] [--guidance <dir>] [--expect-digest <sha256>]` | Runs every deterministic check `write` runs, in its order, before any judge is spawned: the digest, phase and citation gates, packet assembly, language, lead-ins, headings, the evidence audit and binding, the disqualifier extraction, table lint, the style tripwire and the verbatim-from-source check. Reads no judge account: `--audit` and `--grounding` beside `--precheck` are invocation errors (exit 2). Writes no attempt ledger, substitutes nothing. Returns `"status": "precheck-passed"` with `attempt` (the attempt the next `write` would be), `disqualifiers` (every bullet the contract judge must rule on: the unmarked ones and those marked for this block, verbatim), `unresolvedMarkers` (marked bullets whose marker did not parse or names an undeclared block, judged on every block), `rowCount` (contract 05's measured synthesis-table finding, or `null`), `groundingSubjects` (the sentences the grounding judge must rule on; empty means no grounding judge is needed), `tableLint` and `language` | the same codes as `write` before its contract audit, plus `DISQUALIFIERS_ABSENT`, `STYLE_OVERLAP`, `SOURCE_SECTION_VERBATIM`, and `AUDIT_EXHAUSTED` when the block already escalated to the operator |
+| `write --section <id> --block <id> --draft <path> --precheck [--evidence <path>] [--style <path>] [--guidance <dir>] [--expect-digest <sha256>]` | Runs every deterministic check `write` runs, in its order, before any judge is spawned: the digest, phase and citation gates, packet assembly, language, lead-ins, headings, the copy of a cited source, the evidence audit and binding, the disqualifier extraction, table lint, the style tripwire and the verbatim-from-source check. Reads no judge account: `--audit` and `--grounding` beside `--precheck` are invocation errors (exit 2). Writes no attempt ledger, substitutes nothing. Returns `"status": "precheck-passed"` with `attempt` (the attempt the next `write` would be), `disqualifiers` (every bullet the contract judge must rule on: the unmarked ones and those marked for this block, verbatim), `unresolvedMarkers` (marked bullets whose marker did not parse or names an undeclared block, judged on every block), `rowCount` (contract 05's measured synthesis-table finding, or `null`), `groundingSubjects` (the sentences the grounding judge must rule on; empty means no grounding judge is needed), `tableLint` and `language` | the same codes as `write` before its contract audit (`CITED_SOURCE_OVERLAP` among them), plus `DISQUALIFIERS_ABSENT`, `STYLE_OVERLAP`, `SOURCE_SECTION_VERBATIM`, and `AUDIT_EXHAUSTED` when the block already escalated to the operator |
 
 **The phase gate stops the write path, it does not merely report it.**
 Unit 6 wired `PHASE_NOT_READY` onto the read-only `phases` verb alone;
@@ -110,7 +110,8 @@ named, currently-unused exception reserved for a sibling skill's own
    contract judge rules on and the `groundingSubjects` the grounding judge
    rules on.
 3. Spawn the judges **in parallel, on the same draft**: the
-   `contract-auditor` agent always, and the `section-grounding-auditor`
+   `contract-auditor` agent always (with the `scope` of every evidence record
+   the draft binds), and the `section-grounding-auditor`
    agent too when `groundingSubjects` is not empty. Write each JSON
    envelope to its own file.
 4. Run one `write --draft <path> --audit <path> [--grounding <path>]
@@ -256,7 +257,7 @@ after `resolve_bindings` and `type_structural`, in this order:
    each `;`- or newline-separated part of the rest
    (`"https://x/y; commit 06faa71; checked 2026-11-13"` -> `https://x/y`,
    `commit 06faa71`, `checked 2026-11-13`); for `ai-usage` they are the
-   framework's name, URL and release, the tool ids and printed names, the
+   framework's name, URL, release and cite key, the tool ids and printed names, the
    phase labels and agents, the drafting and auditing agents and the drafted
    sections (`paper_ai_usage.declarable`). The comparison reads printed
    text: accent macros (`m\'aquina`), `\url{}`/`\href{}{}`, TeX dashes and
@@ -330,6 +331,17 @@ between a styled draft and a sample in `R` refuses `STYLE_OVERLAP` by name
 — a tripwire, not the proof; tuning it can never move the guarantee above,
 because the guarantee's own function reads no threshold. Both measurements
 read `R` alone, never a reference file directly.
+
+### The cited-source guard: restate, never copy
+
+`paper_consistency.check_draft` refuses `CITED_SOURCE_OVERLAP` when a drafted
+sentence shares seven or more consecutive words with the ingested Markdown of
+a source it cites. It runs with the prose checks, before any judge, so it
+spends no attempt: hand the span it names to the `redactor`. A stock phrase of
+seven words counts too: shorten it. Quoted text, comments, the back matter, the
+source's title and the names declared under `couplings.json` `entities` do not
+count. `verify` reports the same check over the whole manuscript
+(`cited-source-overlap`, `references/verify.md`).
 
 ### The transposition-fidelity guard: a same-author threshold, self-calibrated
 
@@ -443,3 +455,28 @@ something neither of those two functions' contracts admit. Runs inside
 `write_block`, after the verbatim check above and before `substitute`, so a
 draft failing both checks always names `SOURCE_SECTION_VERBATIM` first —
 copying is decided before meaning.
+
+## Revising the whole paper
+
+A revision that answers a coauthor or the final judge often touches most of the
+paper, and it moves prose with `substitute` or `humanize --apply`, which no
+judge reads. `recheck` says which blocks are owed a judgment and takes it over
+the text already in `main.tex`:
+
+1. `paper_cli.py recheck` lists every written block as `judged`, `fired`,
+   `stale` (its text or its contract changed since it was judged; `changed`
+   says which), `unjudged` or `undeclared` (no contract declares it), and the
+   `owed` ids. `write` records its own judgment, so a block it wrote reads
+   `judged` until it changes.
+2. `paper_cli.py recheck --section <id> --block <id>` runs the prose checks and
+   returns the block's text and the `disqualifiers` to rule on. Hand them to
+   the `contract-auditor`, as after `write --precheck`.
+3. `paper_cli.py recheck --section <id> --block <id> --audit <envelope>`
+   reconciles that account and records it: `judged`, or `fired` with every
+   bullet and span. Fix a fired block and judge it again.
+
+`recheck` never edits `main.tex`, spends no attempt of `write`'s budget and
+reconciles no evidence (`"evidence": "not reconciled"`): a block that gained a
+claim goes through `write`. The record is `paper/.paper-writing/judgments.json`.
+It refuses `RECHECK_TARGET_INCOMPLETE` when `--section` and `--block` do not
+come together, and `RECHECK_BLOCK_EMPTY` for a block with no text.

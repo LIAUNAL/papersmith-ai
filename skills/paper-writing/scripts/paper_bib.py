@@ -69,6 +69,7 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_block  # noqa: E402 -- the atomic write of the reference sidecar
 import paper_evidence  # noqa: E402
+import paper_framework  # noqa: E402
 import paper_guidance  # noqa: E402 -- no-citation-before-its-paper-is-ingested, item 2: the ingestion check
 import paper_resolve  # noqa: E402
 
@@ -523,6 +524,12 @@ def _entry_text(entry: dict) -> str:
         lines.append(f"  doi = {{{entry['doi']}}},")
     if entry.get("year") is not None:
         lines.append(f"  year = {{{entry['year']}}},")
+    # A preprint entry the kit ships (`framework_entry`): the arXiv identity.
+    if entry.get("eprint"):
+        lines.append(f"  eprint = {{{entry['eprint']}}},")
+        lines.append("  archivePrefix = {arXiv},")
+        if entry.get("primary_class"):
+            lines.append(f"  primaryClass = {{{entry['primary_class']}}},")
     lines.append("}")
     # Provenance rides ABOVE the entry as a BibTeX comment, never inside it as
     # a `note` field. A `note` PRINTS: the `plain` style rendered every
@@ -602,6 +609,42 @@ def _prefer_published(paper_dir: Path, entry: dict) -> tuple[dict, str | None]:
     )
 
 
+def framework_entry() -> dict:
+    """The `refs.bib` entry of the papersmith paper, from the kit's own record
+    (`paper_framework.REFERENCE`): no evidence ledger, no ingested PDF, no
+    network. It is an `@misc` preprint (no venue), carrying its arXiv identity,
+    so `_entry_text` prints it and `_prefer_published` leaves it alone."""
+    ref = paper_framework.reference()
+    return {
+        "cite_key": ref["cite_key"], "title": ref["title"], "authors": ref["authors"],
+        "year": ref["year"], "doi": ref["doi"], "venue": None, "eprint": ref["arxiv_id"],
+        "primary_class": ref["primary_class"], "resolver": paper_framework.FRAMEWORK_RESOLVER,
+        "metadata_digest": "kit-record",
+    }
+
+
+def framework_reference_record(retrieved: str) -> dict:
+    """The `.paper-writing/references.json` record of the papersmith paper,
+    shaped by `_reference_record`. `resolver` marks it as the kit's own, so
+    `verify` never asks it for an abstract or an off-field check."""
+    ref = paper_framework.reference()
+    return {
+        "status": "resolved", "resolver": paper_framework.FRAMEWORK_RESOLVER,
+        "identifier": ref["arxiv_id"], "title": ref["title"], "abstract": None,
+        "year": ref["year"], "venue": "arXiv", "link": ref["url"], "digest": None,
+        "retrieved": retrieved,
+    }
+
+
+def with_framework_reference(references: dict, main_tex_bytes: bytes) -> dict:
+    """`references` plus the papersmith paper's kit record when `main.tex`
+    cites it and the sidecar holds none (read-only: never writes the sidecar)."""
+    key = paper_framework.CITE_KEY
+    if key in references or key not in cited_keys(main_tex_bytes):
+        return references
+    return {**references, key: framework_reference_record("")}
+
+
 def build_refs_bib(paper_dir: Path, records: list[dict], *, guidance_dir: Path,
                    cited: set[str] = frozenset()) -> dict:
     """Rebuilds `paper/refs.bib` WHOLE, sorted by cite key -- never appended
@@ -618,12 +661,15 @@ def build_refs_bib(paper_dir: Path, records: list[dict], *, guidance_dir: Path,
     by_key: dict[str, dict] = {}
     for record in records:
         cite_key = record.get("cite_key")
-        if cite_key:
+        if cite_key and cite_key != paper_framework.CITE_KEY:
             by_key[cite_key] = record
+    # The papersmith paper is the kit's own reference: written whenever the
+    # manuscript cites it, from `framework_entry`, never from an evidence record.
+    framework = paper_framework.CITE_KEY in cited
     refs_path = paper_dir / "refs.bib"
     existing = refs_path.read_bytes() if refs_path.is_file() else b""
     held = set(parse_bib(existing.decode("utf-8", errors="replace")))
-    lost = sorted((set(cited) & held) - set(by_key))
+    lost = sorted((set(cited) & held) - set(by_key) - ({paper_framework.CITE_KEY} if framework else set()))
     if lost:
         raise Refused(
             "ENTRY_UNSOURCED",
@@ -631,7 +677,7 @@ def build_refs_bib(paper_dir: Path, records: list[dict], *, guidance_dir: Path,
             "have no evidence record -- `bib build` writes only what `validate` recorded, so validate "
             "each key against an ingested paper first",
         )
-    if held and not by_key:
+    if held and not by_key and not framework:
         raise Refused(
             "ENTRY_UNSOURCED",
             f"refs.bib was left untouched: no evidence record names a cited key, so rebuilding it "
@@ -648,6 +694,8 @@ def build_refs_bib(paper_dir: Path, records: list[dict], *, guidance_dir: Path,
             warnings.append(warning)
         if entries[index].get("published_from"):
             published[entry["cite_key"]] = entries[index]["venue"]
+    if framework:
+        entries = sorted(entries + [framework_entry()], key=lambda entry: entry["cite_key"])
     text = "".join(_entry_text(entry) for entry in entries)
     refs_path.write_text(text, encoding="utf-8")
     result = {"path": str(refs_path), "entries": [entry["cite_key"] for entry in entries]}
@@ -746,7 +794,8 @@ def refresh_metadata(
         )
     if (winner.get("verdict") not in ("holds", "does-not-hold") or not winner.get("source_md")
             or not winner.get("quote") or not winner.get("locator")
-            or set(winner) != set(paper_evidence.EvidenceRecord.__dataclass_fields__)):
+            # `scope` is optional on disk: written only when declared, absent from older records.
+            or set(winner) | {"scope"} != set(paper_evidence.EvidenceRecord.__dataclass_fields__)):
         raise Refused(
             "ENTRY_NOT_INGESTED",
             f"{cite_key!r}: its current evidence record carries no located, verdict-bearing span -- "
@@ -1025,6 +1074,9 @@ def resolve_references(paper_dir: Path, main_tex_bytes: bytes, refs_bib_bytes: b
         if kept is not None and not force:
             records[key] = kept
             reused += 1
+            continue
+        if key == paper_framework.CITE_KEY:
+            records[key] = framework_reference_record(retrieved)
             continue
         entry = bib.get(key)
         named = bib_identifiers(identity_fields(entry)) if entry else []

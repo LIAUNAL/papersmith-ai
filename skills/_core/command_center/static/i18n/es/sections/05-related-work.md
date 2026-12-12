@@ -460,3 +460,9 @@ mismo a distintas profundidades.
 - Una subsección de familia con menos de 2 o más de 3 párrafos, o que omita los fundamentos, los métodos principales o los principales desafíos.
 - Menos de 5 o más de 10 alternativas citadas por familia.
 - Un total combinado de referencias entre la introducción y el trabajo relacionado fuera del rango de 30 a 40.
+- [block: rw-problem-blocks] Un párrafo sobre un tema que no pertenece a ningún
+  problema declarado ni a una familia revisada por uno.
+- Una afirmación más amplia que lo que midió su fuente: un solo ensayo, cultivo,
+  población o año escrito como hecho general, o una fuente de más de cinco años citada
+  sola para el estado actual de un campo, como un conteo, una tasa o lo que ningún
+  método hace todavía.

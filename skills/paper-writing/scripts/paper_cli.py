@@ -136,6 +136,10 @@ import paper_review  # noqa: E402 -- the final judge's rounds, read by the dashb
 import paper_reorder  # noqa: E402 -- daprosero-backlog S6.4 (#184 item 4): `reorder` moves canonical back-matter blocks into the order `verify`'s back-matter-order check expects
 import paper_frame  # noqa: E402 -- paper-frame-venue-front-matter S2: `skeleton --frame` writes the canonical document frame around the blocks; `write` reuses its heading check (`DRAFT_SECTION_HEADING`)
 import paper_coherence  # noqa: E402 -- daprosero-backlog T5: `verify`'s caption and coherence checks; imported for the roster derivation and ModuleCompletenessTests
+import paper_consistency  # noqa: E402 -- `verify`'s data, source, name and symbol checks
+import paper_editorial  # noqa: E402 -- `verify`'s checks of what an outside reader sees
+import paper_framework  # noqa: E402,F401 -- the papersmith paper's own reference record, cited by the AI-use declaration; raises no `Refused` of its own
+import paper_recheck  # noqa: E402 -- `recheck` judges blocks a revision wrote with `substitute` or `humanize`
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
 from impl_refusals import Refused  # noqa: E402
@@ -438,6 +442,8 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "DRAFT_BOLD_LEAD_IN": WORK_STATE,
     # --- the eight-token tripwire (paper_leak.py; WU2) ---------------------
     "STYLE_OVERLAP": WORK_STATE,
+    # --- a drafted sentence copying the source it cites (paper_consistency.py)
+    "CITED_SOURCE_OVERLAP": WORK_STATE,
     # --- a-diagram-that-compiles-or-says-why: `render`/`place`, the sole
     # subprocess seam (paper_latex.py), source/manifest layout and the
     # repair ledger (paper_figure.py), and the obligation checks
@@ -655,6 +661,7 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "PLAN_NOT_APPROVED": WORK_STATE,
     "TITLE_BLOCK_UNPARSEABLE": WORK_STATE,
     "HIGHLIGHTS_UNPARSEABLE": WORK_STATE,
+    "CITATION_COMMAND_UNPRINTABLE": WORK_STATE,
     # --- manuscript-translation-es: the `translate` verb group
     # (paper_translate.py). `PAPER_ABSENT`, `BLOCK_ABSENT`,
     # `BLOCK_HAND_EDITED`, `BLOCK_ID_MALFORMED`, `CONTENT_CARRIES_MARKER`,
@@ -679,6 +686,9 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "BLOCK_UNKNOWN": WORK_STATE,
     "F5_INVARIANT_VIOLATION": WORK_STATE,
     "TARGET_SCORE_UNMET": WORK_STATE,
+    # --- judging the text already on disk (recheck, paper_recheck.py) -----
+    "RECHECK_TARGET_INCOMPLETE": INVOCATION_DEFECT,
+    "RECHECK_BLOCK_EMPTY": WORK_STATE,
     # --- the final judge's rounds (review, paper_review.py) ---------------
     "REVIEW_INPUT_UNREADABLE": INVOCATION_DEFECT,
     "REVIEW_ROUND_INVALID": INVOCATION_DEFECT,
@@ -1938,7 +1948,7 @@ def _build_evidence_record(
         block_id=args.block, regime=_resolve_regime(args, "none"), claim=args.claim,
         cite_key=args.cite_key or "", identifier=args.identifier or "",
         resolver=args.resolver or "", metadata_digest=args.metadata_digest or "",
-        verdict=verdict, round=round_number,
+        verdict=verdict, round=round_number, scope=(args.scope or "").strip(),
     )
 
 
@@ -1972,7 +1982,7 @@ def cmd_validate(args: argparse.Namespace) -> dict:
         )
         sentence = paper_validate.Sentence(text=sentence_obj["text"], citations=citations)
         regime = _resolve_regime(args, sentence_obj.get("regime"))
-        paper_validate.validate_placement(regime, sentence)
+        paper_validate.validate_placement(regime, sentence, block_id=args.block)
 
     if args.claim:
         existing = paper_evidence.read_records(paper_dir, args.block)
@@ -3400,12 +3410,20 @@ def cmd_verify(args: argparse.Namespace) -> dict:
         references = paper_bib.read_references(paper_dir)
     except ValueError:
         references = {}  # an unreadable sidecar covers nothing; `resolve --references` replaces it
+    # The papersmith paper is the kit's own reference: cited, it needs no sidecar record.
+    references = paper_bib.with_framework_reference(references, evidence.main_tex_bytes)
     report = paper_verify.run(evidence, optional_block_ids=optional_block_ids,
                               language=_scan_manuscript_language(evidence.main_tex_bytes),
                               references=references)
     # #180, #183: advisory caption and coherence warnings, never counted.
     report = paper_verify.attach_coherence(
         report, paper_coherence.run_guarded(evidence.main_tex_bytes, evidence.record))
+    # The manuscript against its data, cited sources, declared names and symbols.
+    inputs = paper_consistency.gather(paper_dir)
+    report = paper_verify.attach_consistency(report, paper_consistency.run(evidence.main_tex_bytes, inputs))
+    # What a reader outside the project sees: advisory, never counted.
+    report = paper_verify.attach_editorial(
+        report, paper_editorial.run(evidence.main_tex_bytes, paper_editorial.gather(paper_dir, inputs)))
     # S7, D9: a study workspace's manuscript diffed against its locked protocol and analysis log.
     study = _study_inputs(paper_dir)
     report = paper_verify.attach_study(report, paper_coherence.run_study_guarded(
@@ -3847,6 +3865,34 @@ def cmd_ai_audit(args: argparse.Namespace) -> dict:
         }
     else:
         raise Refused("TARGET_REQUIRED", "One of --file, --draft, --block, or --all is required for ai_audit.")
+
+
+def cmd_recheck(args: argparse.Namespace) -> dict:
+    """The judgment a whole-paper revision owes: lists the written blocks no
+    judge has read as they stand, hands one block's disqualifiers to the
+    contract judge, or records its account. Never writes `main.tex`."""
+    paper_dir = paper_scaffold.resolve_paper_dir(args.paper)
+    sections_dir = paper_contract.resolve_sections_dir(args.sections)
+    if bool(args.section) != bool(args.block) or (args.audit and not args.block):
+        raise Refused("RECHECK_TARGET_INCOMPLETE",
+                      "give --section and --block together (--audit needs both), or neither to list what is owed")
+    if not args.block:
+        contracts = {}
+        for path in sorted(sections_dir.glob("*.md")):
+            header, body = paper_contract.parse(path.read_bytes())
+            contracts.update({f"{header.section}.{block['id']}": body.decode("utf-8") for block in header.blocks})
+        return paper_recheck.overview(paper_dir, contracts)
+    section_path = paper_contract.resolve_section_path(sections_dir, args.section)
+    header, body = paper_contract.parse(section_path.read_bytes())
+    block = _declared_block(header, args.section, args.block)
+    mode = paper_contract.resolve_mode(header, block)
+    contract = paper_write.BlockContract(
+        block_id=f"{args.section}.{args.block}", contract_prose=body.decode("utf-8"), contract_source=str(section_path),
+        citations_regime=block["citations"], mode=mode["value"] if mode is not None else None, requires_facts=(),
+        declared_blocks=tuple(entry["id"] for entry in header.blocks),
+    )
+    account = _load_audit_envelope(_resolve_repo_path(args.audit)) if args.audit else None
+    return paper_recheck.recheck(paper_dir, contract, account)
 
 
 def cmd_review(args: argparse.Namespace) -> dict:
@@ -4431,6 +4477,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="the agent's own judgment for a located --quote; omit --quote/--source-md for insufficient",
     )
     p_validate.add_argument("--reason", default=None, help="why the record is insufficient")
+    p_validate.add_argument(
+        "--scope", default=None,
+        help="what the source measured (trials, crops, years, population); a claim wider than this is rejected",
+    )
     p_validate.add_argument("--cite-key", default=None, help="the \\cite{} key this record supports")
     p_validate.add_argument("--identifier", default=None, help="the resolved DOI/arXiv id")
     p_validate.add_argument("--resolver", default=None, help="which connector resolved --identifier")
@@ -4920,6 +4970,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_humanize.add_argument("--paper", default=None, help="override paper/ location")
 
+    p_recheck = sub.add_parser(
+        "recheck",
+        help="after a revision written with substitute or humanize: list the written blocks no judge has read as they "
+             "stand, or judge one over the text on disk. Never edits main.tex",
+    )
+    p_recheck.add_argument("--section", default=None, help="the section id of the block; with --block")
+    p_recheck.add_argument("--block", default=None,
+                           help="the block to judge: without --audit, returns its text and the disqualifiers to rule on")
+    p_recheck.add_argument("--audit", default=None,
+                           help="the contract-auditor's account of that block (the envelope `write --audit` takes); records it")
+    p_recheck.add_argument("--sections", default=None, help="override sections/ location")
+    p_recheck.add_argument("--paper", default=None, help="override paper/ location")
+
     p_review = sub.add_parser(
         "review",
         help="record one round of the paper-reviewer's review in .papersmith/paper_review.json "
@@ -4936,7 +4999,7 @@ COMMANDS = (
     "scaffold", "status", "open", "substitute", "contract", "readiness", "phases", "skeleton", "order",
     "declare", "bind", "mark", "separate", "observe", "plan", "resolve", "full_text", "bib", "validate",
     "write", "render", "place", "couplings", "verify", "figure", "packet", "reuse", "exhaustion", "venue",
-    "ai_audit", "humanize", "review", "translate", "reorder",
+    "ai_audit", "humanize", "review", "translate", "reorder", "recheck",
 )
 _COMMANDS = {
     "scaffold": cmd_scaffold,
@@ -4973,6 +5036,7 @@ _COMMANDS = {
     "review": cmd_review,
     "translate": cmd_translate,
     "reorder": cmd_reorder,
+    "recheck": cmd_recheck,
 }
 
 

@@ -364,30 +364,45 @@ used for (the phases and the sections they drafted); state that the authors revi
 and edited the output at the recorded approval gates and take full responsibility.
 Where a version is not in the record, the operator supplies it.
 
-Name the framework that ran the pipeline and cite its repository, from the record's
-`framework` field: papersmith, with its release when recorded, at
-https://github.com/LIAUNAL/papersmith-ai (in LaTeX, `\url{https://github.com/LIAUNAL/papersmith-ai}`).
-The citation goes in the declaration's first sentence, beside the harnesses that ran
-the agents, for example "the authors used AI agents orchestrated by the papersmith
-framework (version 0.58.2, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in
-[harnesses] to [uses]".
+Name the framework that ran the pipeline, **cite its paper**, and give its release and
+repository, from the record's `framework` field. Every declaration, whatever the venue,
+carries this same framework sentence, with the citation `\cite{perezrosero2026papersmith}` right after "the
+papersmith framework": papersmith, Pérez-Rosero et al. (2026), "Papersmith: Agent Tutors
+and Workspace Orchestration for Researcher-Led Scientific Paper Production",
+arXiv:2612.04686. The record's `framework.reference` carries the cite key, the arXiv id,
+the DOI, the title, the authors and the year, and the kit ships the matching `refs.bib`
+entry: `bib build` writes it whenever the text cites the key, with no evidence to
+validate and no PDF to ingest. This is the only citation the declaration carries (the
+block's `none` regime admits exactly this key, in this block), and the operator never
+has to source it.
 
-Wording by venue, with the brackets filled from the record:
+The canonical paragraph, with the angle brackets filled from the record:
+
+> During the preparation of this work the authors used AI agents orchestrated by the
+> papersmith framework~\cite{perezrosero2026papersmith} (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai})
+> and run in <harnesses> in order to <uses>. After using papersmith, the authors
+> reviewed and edited the content as needed at its approval gates and take full
+> responsibility for the content of the published article.
+
+`<release>` is `framework.version`, `<harnesses>` the printed tool names, and `<uses>`
+the phases and sections the agents drafted. Where the release is not recorded, the
+operator supplies it.
+
+Wording by venue. Each variant keeps the same framework sentence, with its citation,
+release and repository; only the surrounding words follow the venue:
 
 - **Elsevier**, titled "Declaration of generative AI and AI-assisted technologies in
-  the manuscript preparation process": "During the preparation of this work the
-  author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this
-  tool/service, the author(s) reviewed and edited the content as needed and take(s)
-  full responsibility for the content of the published article."
+  the manuscript preparation process": the canonical paragraph above, unchanged.
 - **MDPI**, inside the Acknowledgments: "During the preparation of this
-  manuscript/study, the author(s) used [tool name, version information] for the
-  purposes of [description of use]. The authors have reviewed and edited the output and
-  take full responsibility for the content of this publication."
-- **IEEE**, inside the Acknowledgments: the tools, what they were used for, and the
-  sections that contain AI-generated content, by name.
-- **Any other venue**: "During the preparation of this work, the authors used [tools]
-  to [uses], in [sections]. The authors reviewed and edited all generated content and
-  take full responsibility for the content of this publication."
+  manuscript/study, the authors used AI agents orchestrated by the papersmith
+  framework~\cite{perezrosero2026papersmith} (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in
+  <harnesses> for the purposes of <uses>. The authors have reviewed and edited the
+  output at its approval gates and take full responsibility for the content of this
+  publication."
+- **IEEE**, inside the Acknowledgments: the canonical paragraph, then one sentence naming
+  the sections that contain AI-generated content, by name.
+- **Any other venue**: "During the preparation of this work, the authors used AI agents orchestrated by the papersmith framework~\cite{perezrosero2026papersmith} (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in <harnesses> to <uses>, in <sections>. After using papersmith, the authors reviewed and edited all generated content at
+  its approval gates and take full responsibility for the content of this publication."
 
 **When agents generated or ran code or experiments**, the experimental setup also
 carries one Methods sentence saying which parts of the implementation and the runs were
@@ -467,3 +482,4 @@ because back matter renders after every body section and constrains no other sec
   AI-usage record, or that omits the Methods sentence when agents generated or ran
   code or experiments.
 - An AI-use declaration placed against the venue's rule.
+- [block: bm-ai-use-declaration] An AI-use declaration whose framework sentence omits the citation `\cite{perezrosero2026papersmith}` after "the papersmith framework", the release, or the repository URL, or that cites any other source.

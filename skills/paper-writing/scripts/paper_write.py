@@ -295,11 +295,13 @@ def _check_draft_shape(draft: dict) -> None:
 
 def _stage_prose_checks(paper_dir: Path, contract: BlockContract, draft: dict) -> dict:
     """The deterministic prose stages before the evidence audit, shared by
-    `precheck_block` and `write_block`: language, lead-ins and headings.
-    Returns the language report."""
+    `precheck_block` and `write_block`: language, lead-ins, headings and the
+    copy of a cited source. Returns the language report."""
     language = _stage_language(paper_dir, draft)
     check_lead_ins(contract.block_id, draft["latex"])
     check_body_headings(contract.block_id, draft["latex"])
+    import paper_consistency  # noqa: PLC0415
+    paper_consistency.check_draft(paper_dir, draft["latex"], section=contract.block_id.split(".")[0])
     return language
 
 
@@ -509,6 +511,8 @@ def write_block(
     #    run that belongs in the "ten or more" denominator the falsifier
     #    counts against.
     paper_evidence.append_grounding_run(paper_dir, contract.block_id, source_grounding)
+    import paper_recheck  # noqa: PLC0415
+    paper_recheck.record(paper_dir, contract.block_id, result["digest"], contract.contract_prose, via="write")
 
     import paper_ai_metrics  # noqa: PLC0415
     style_quality = paper_ai_metrics.analyze_style(draft["latex"])

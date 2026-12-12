@@ -1062,17 +1062,22 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: instruments (examples, comparators, band method, embedding method and points).
 #: 05, 06, 07 and 09 re-captured (efficiency stage B, S7): block-specific
 #: disqualifiers carry a leading `[block: <id>]` marker; no rule was reworded.
+#: 01, 02, 03, 05, 06, 07 and 08 re-captured (manuscript-consistency-checks, S11): new disqualifiers appended from a
+#: coauthor's review; no existing one was reworded.
+#: 10 re-captured (framework-citation): the AI-use declaration always carries the
+#: papersmith framework sentence with `\cite{perezrosero2026papersmith}`, the release
+#: and the repository URL, in every venue wording.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
-    "01-materials-and-methods.md": "25a94e768adba8d165d5c6b8768e469fe0ab0d132336f9855099943514b68557",
-    "02-experimental-setup.md": "f783853f5c0278604c7c9013506a1b343abd38971d1a54596146051c6aaa614b",
-    "03-results-and-discussion.md": "d90b9c82ca654e9be1e1da97e615180732a9eeb456310102123ddf2a72749a58",
+    "01-materials-and-methods.md": "345ae46710dda9997a57ad20782d3e41b90c07678b799e586fa2e40735bc2a7f",
+    "02-experimental-setup.md": "7fe1ffeeb0eafc8ed4f9c489e8837bc77009aa1c0f064b26e4b7608c626480bc",
+    "03-results-and-discussion.md": "3550264726859312821522b73e96e47e4acafce883087d5b32081e64353846fb",
     "04-limitations.md": "42bb9e8fa82c6b5b2734f25b06b8d2f772a25540a060de4097098ed2437ea66a",
-    "05-related-work.md": "fcebf111a0704972aef961bfca403ac801cc2141c4124c3ecff1abe42f80bbb2",
-    "06-introduction.md": "b50625f8f0efb726c42c54c3686cead27d4fcaf074e048059429c15486af49af",
-    "07-conclusions.md": "71970dd2a6908044a089a248b2a033a2dede2c0996c0fba2026cf7fbbd86ad12",
-    "08-abstract.md": "42080b0a390616d6a765b189f069242d38b04d9080f6a4a37507904e31336e32",
+    "05-related-work.md": "655b3ef4b97fba6d54f3a976d0e15e76b28090a30245459bfe702c4599a835a5",
+    "06-introduction.md": "733872896c8205a48760ea2640859a8c40c18e452015680a9444f19f18fc2b4e",
+    "07-conclusions.md": "5ff54e752afd73e530a06c792c6da088c11ff8b0ae6491e13e5be135b82d670c",
+    "08-abstract.md": "415e42724f838b2c40abcde1e5c1ebd44763547fdfeb9e009ea9c090d4e0d179",
     "09-title-and-keywords.md": "73a0707e57a802d1948a596db9943463a0342b01d271c7dade27078991e44662",
-    "10-back-matter.md": "b33d99493d781fbc8513a8487be052cebd328311fe4424c78437b46e5d72674d",
+    "10-back-matter.md": "4c9a7e77c601757fd16679edd1aefcecff60d612ade19eaef01e79bfb67c64aa",
 }
 
 
@@ -2574,6 +2579,7 @@ _PAPER_CLI_SUITE_FILES = (
     "test_paper_ai_metrics.py",
     "test_paper_translate.py",
     "test_paper_reorder.py",
+    "test_paper_recheck.py",
 )
 
 

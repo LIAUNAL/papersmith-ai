@@ -503,3 +503,10 @@ explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna
 - Una tabla con reglas verticales, o una tabla cuya leyenda queda debajo de ella.
 - Una ronda, un intento, una corrida piloto, una prueba de concepto o un experimento reemplazado narrado o discutido: solo aparecen los experimentos finales aprobados y sus resultados.
 - Una idea, un modelo o un resultado discutido que ninguna figura ni tabla del artículo muestra.
+- Un párrafo que no sirve a ningún problema ni contribución declarados y que ningún
+  bloque de este contrato exige: pasa al suplemento o se elimina.
+- Una ablación o un brazo más simple que iguala o supera a la propuesta en una métrica
+  reportada, sin una oración que diga qué agrega de forma medida el método completo, o
+  que no agrega nada medido.
+- Una ganancia atribuida a aprender las partes de forma conjunta, o dentro de un solo
+  modelo, sin un resultado que compare el modelo conjunto con sus partes.

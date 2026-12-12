@@ -7251,6 +7251,18 @@ class CouplingOneTests(unittest.TestCase):
         self.assertIn("abstract-contrib", result["evidence"]["reading_blocks"])
         self.assertNotIn("abstract-contrib", result["evidence"]["enumerating_blocks"])
 
+    def test_a_block_that_names_one_contribution_only_reads_the_fact(self) -> None:
+        reader = b"In brief: Adaptive Caching cuts overhead under load.\n"
+        mutated = dataclasses.replace(
+            self.evidence,
+            block_bodies={**self.evidence.block_bodies, "abstract-contrib": reader},
+        )
+
+        result = paper_verify.check_contribution_list(mutated)
+
+        self.assertEqual(result["verdict"], "pass")
+        self.assertIn("abstract-contrib", result["evidence"]["reading_blocks"])
+
     def test_no_block_enumerating_the_contributions_fails(self) -> None:
         reader = b"The system cuts overhead under load.\n"
         blocks, _ = self.evidence.blocks_by_fact["contributions"]
@@ -9018,8 +9030,19 @@ class RefusalRosterTests(unittest.TestCase):
         246 -> 248 (paper-frame-venue-front-matter S3): `venue build` refuses a
         title block it cannot map into the class's author commands
         (TITLE_BLOCK_UNPARSEABLE) and an elsarticle highlights block with no
-        itemize (HIGHLIGHTS_UNPARSEABLE)."""
-        self.assertEqual(len(reachable_paper_refusal_codes()), 248)
+        itemize (HIGHLIGHTS_UNPARSEABLE).
+
+        248 -> 249 (manuscript-consistency-checks): `write` refuses a draft
+        sentence copied from the source it cites (CITED_SOURCE_OVERLAP).
+
+        249 -> 250 (manuscript-consistency-checks): `venue build` refuses a
+        citation command its reference style cannot print
+        (CITATION_COMMAND_UNPRINTABLE).
+
+        250 -> 252 (manuscript-consistency-checks, S13): `recheck` adds
+        RECHECK_TARGET_INCOMPLETE and RECHECK_BLOCK_EMPTY.
+        """
+        self.assertEqual(len(reachable_paper_refusal_codes()), 252)
 
 
 class ObjectiveNorthTests(unittest.TestCase):

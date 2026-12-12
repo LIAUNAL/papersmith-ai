@@ -135,6 +135,16 @@ class BibRefreshCLITests(unittest.TestCase):
         self.assertFalse(json.loads(proc.stdout)["refreshed"])
         self.assertEqual(self._snapshot(), settled)
 
+    def test_refresh_keeps_the_scope_a_record_declares(self) -> None:
+        store = self.paper_dir / ".paper-writing" / "evidence" / "rw-blocks.jsonl"
+        scoped = {**self.winner, "scope": "wheat only"}
+        store.write_text("".join(store.read_text(encoding="utf-8").splitlines(True)[:-1]) + json.dumps(scoped) + "\n",
+                         encoding="utf-8")
+        proc = self._refresh()
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertEqual(json.loads(store.read_text(encoding="utf-8").splitlines()[-1]),
+                         {**scoped, "metadata_digest": NEW_DIGEST})
+
     def test_bib_build_before_refresh_reads_the_old_metadata_unchanged(self) -> None:
         proc = self._run("bib", "build", "--paper", str(self.paper_dir), "--guidance", str(self.guidance))
         self.assertEqual(proc.returncode, 0, proc.stdout)

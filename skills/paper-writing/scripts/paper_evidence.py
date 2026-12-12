@@ -172,9 +172,12 @@ class EvidenceRecord:
     locator: dict
     verdict: str
     round: int
+    #: What the source measured (how many trials, crops, years), so that a
+    #: judge can tell a claim wider than it. Stored only when given.
+    scope: str = ""
 
     def to_json(self) -> dict:
-        return {
+        record = {
             "block_id": self.block_id,
             "regime": self.regime,
             "claim": self.claim,
@@ -188,6 +191,7 @@ class EvidenceRecord:
             "verdict": self.verdict,
             "round": self.round,
         }
+        return {**record, "scope": self.scope} if self.scope else record
 
     @staticmethod
     def from_verdict(
@@ -201,6 +205,7 @@ class EvidenceRecord:
         metadata_digest: str,
         verdict: Verdict,
         round: int,
+        scope: str = "",
     ) -> "EvidenceRecord":
         if verdict.span is not None:
             source_md = verdict.span.source_md
@@ -227,6 +232,7 @@ class EvidenceRecord:
             locator=locator,
             verdict=verdict.value,
             round=round,
+            scope=scope,
         )
 
 

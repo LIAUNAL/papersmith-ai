@@ -14,6 +14,8 @@
 - ``evaluate_draft``: the base draft's structure, sections missing and a paper-type suggestion. Its style,
   style, AI-use and approval judgements live in ``draft_judgment`` (the draft-judge agent); the
   restructuring of problem tree and hypotheses from a draft is still ``pending``.
+- ``coauthor-import`` / ``coauthor-show`` / ``coauthor-set``: the comments of a coauthor's annotated PDF
+  (``coauthor_round``), answered one by one before the paper is submitted.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from skills._core.command_center import coauthor_round
 from skills._core.command_center import paper_revisions as pr
 
 PLAN_FILE = ".papersmith/revisions/plan.json"
@@ -499,6 +502,17 @@ def main(argv: list[str] | None = None) -> int:
     submit.add_argument("--note", default="")
     commands.add_parser("iterations")
     commands.add_parser("evaluate-draft")
+    take = commands.add_parser("coauthor-import", help="read the comments of an annotated PDF into a table")
+    take.add_argument("pdf")
+    take.add_argument("--by", default="", help="who annotated it")
+    commands.add_parser("coauthor-show", help="one coauthor round, the latest by default").add_argument(
+        "round", type=int, nargs="?")
+    answer = commands.add_parser("coauthor-set", help="record what was done with one comment")
+    answer.add_argument("round", type=int)
+    answer.add_argument("comment_id", metavar="id")
+    answer.add_argument("--state", required=True, choices=list(coauthor_round.STATES))
+    answer.add_argument("--answer")
+    answer.add_argument("--block", help="the block it concerns, when the import guessed wrong")
     args = parser.parse_args(argv)
     root = Path(args.root).expanduser().resolve()
     try:
@@ -520,9 +534,16 @@ def main(argv: list[str] | None = None) -> int:
             output = record_submission(root, journal=args.journal, note=args.note)
         elif args.command == "iterations":
             output = list_iterations(root)
+        elif args.command == "coauthor-import":
+            output = coauthor_round.import_pdf(root, Path(args.pdf), by=args.by)
+        elif args.command == "coauthor-show":
+            output = coauthor_round.load(root, args.round)
+        elif args.command == "coauthor-set":
+            output = coauthor_round.set_comment(root, args.round, args.comment_id, state=args.state, answer=args.answer,
+                                                block=args.block)
         else:
             output = evaluate_draft(root)
-    except CycleError as refusal:
+    except (CycleError, coauthor_round.CoauthorError) as refusal:
         print(json.dumps({"ok": False, "code": refusal.code, "message": refusal.message}, ensure_ascii=False))
         return 2
     print(json.dumps({"ok": True, "result": output}, ensure_ascii=False, indent=2))

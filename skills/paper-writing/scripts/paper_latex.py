@@ -192,6 +192,19 @@ def kpsewhich_lookup(binary: str, filename: str, timeout: float = 30) -> str | N
     return lines[0] if lines else None
 
 
+def pdf_text(pdf: Path, timeout: float = 30) -> str | None:
+    """The text `pdftotext -layout` reads in `pdf`; None when the tool is not
+    installed, fails or times out. Only `paper_consistency` reads it."""
+    tool = shutil.which("pdftotext")
+    if tool is None:
+        return None
+    try:
+        proc = subprocess.run([tool, "-layout", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return proc.stdout.decode("utf-8", errors="replace") if proc.returncode == 0 else None
+
+
 def resolve_texlive_file(
     filename: str, *, path: str | None = None, fallback_dirs: tuple = TOOL_FALLBACK_DIRS,
 ) -> str | None:

@@ -11,6 +11,90 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## Unreleased
+
+### Added
+
+- **Consistency checks in `verify`** (`paper_consistency.py`, its own
+  `consistency` key), from a coauthor's review of a manuscript every other check
+  had passed:
+  - `cited-source-overlap` fails, and makes the report unclean, when a sentence
+    shares seven or more consecutive words with the ingested text of a source it
+    cites; `write` and `write --precheck` refuse the same draft
+    (`CITED_SOURCE_OVERLAP`);
+  - `data-facts` warns when a count of samples, views, features or classes
+    differs from the prepared data;
+  - `entity-registry` warns about a forbidden or respelled name, and about a list,
+    table or figure that orders the datasets differently, in the text, the
+    supplement and the printed figures;
+  - `symbol-clash` warns when one letter is an index and a quantity in the methods.
+- **`couplings.json` `entities`**: the display name, forbidden aliases, dataset
+  folder and order of every dataset, method and metric. Without it the two checks
+  that need it read `unmeasured`.
+- **Editorial checks in `verify`** (`paper_editorial.py`, its own `editorial` key),
+  eighteen warnings that never change `clean`: `compared-not-reviewed`,
+  `code-style-name`, `spelling-variant`, `missing-limitation`, `figure-load`,
+  `definition-near-use`, `results-follow-contributions`, `author-names`,
+  `pipeline-voice`, `citation-command-fits-style`, `contribution-caveat`,
+  `abstract-names`, `constant-rationale`, `inputs-listed`,
+  `simpler-variant-discussed`, `number-dense-paragraph`,
+  `conclusion-repeats-results` and `pointer-holds-the-number`.
+- **`recheck`**: after a revision written with `substitute` or `humanize`, lists
+  the blocks no judge has read as they stand, and judges one over the text on disk.
+- **Coauthor rounds**: `revision_cycle coauthor-import <pdf>` reads a coauthor's
+  PDF annotations into a round, each with its page, the text it marks and the block
+  it falls in; `coauthor-set` records whether each one is done, declined or a
+  question, and the answer.
+- **Twenty-eight disqualifiers in the applied-AI contracts** (methods, set-up,
+  results, related work, introduction, conclusions, abstract), from the same
+  review: units of added terms, ranges, masks and blind spots of a score; a
+  reason for every constant; the variables of each view; what the full method
+  adds over a simpler arm; no concession inside a contribution; a claim no wider
+  than its source. A block already written reads as drifted under
+  `contract-currency` until it is written again.
+- **`validate --scope`**: what a source measured, kept in the evidence record.
+  The contract and final judges compare each cited claim with it.
+- **Reader-side findings**: `paper-reviewer` also reports over-hedged statements,
+  a motivated task that is not the evaluated one and history claims the logs
+  contradict; `experiments-reviewer`, `math-tutor` and `ai-auditor` probe blind
+  spots, units and phrases an outsider cannot restate.
+- **`couplings.json` `own`, `compromises` and `spelling`**: a method of this paper,
+  which needs no citation; the compromises the Limitations must name; the English
+  variant. All optional.
+- **`venue build` refuses `CITATION_COMMAND_UNPRINTABLE`**: `\citet` and its kin
+  under a reference style that prints no author names came out as `(author?)`.
+- **`/datasets facts`** and `prepare --views`: `datasets/<slug>/data-facts.json`
+  holds the counts a paper may quote, measured from the prepared file.
+
+### Changed
+
+- **The AI-use declaration always cites the papersmith paper**: every
+  declaration, whatever the venue, carries one framework sentence, "the authors
+  used AI agents orchestrated by the papersmith framework~\cite{perezrosero2026papersmith}
+  (version <release>, \url{https://github.com/LIAUNAL/papersmith-ai}) and run in
+  <harnesses> ...", ending "After using papersmith, the authors reviewed and
+  edited the content as needed at its approval gates and take full responsibility
+  ..." (Elsevier verbatim; the MDPI, IEEE and other-venue variants keep the same
+  sentence). `sections/10-back-matter.md`, its Spanish copy and the new
+  block-specific disqualifier say so.
+- **One record of the paper (`paper_framework.REFERENCE`)**: Pérez-Rosero et al.
+  (2026), arXiv:2612.04686, DOI `10.48550/arXiv.2612.04686`. The packet's
+  `ai_usage.framework` now carries it as `reference`.
+- **The citation works with no evidence and no ingested PDF**: `bib build`
+  writes the `perezrosero2026papersmith` entry (`@misc` with `doi`, `eprint`,
+  `archivePrefix`, `primaryClass`) whenever `main.tex` cites it;
+  `resolve --references` records it as resolved offline; `verify` neither
+  reports it missing nor asks it for an abstract; `validate --sentence` admits
+  this one `\cite` under `none` in `bm-ai-use-declaration` only. Every other key
+  behaves as before.
+- A workspace whose manuscript already copies seven words from a cited, ingested
+  source reads `clean: false` until the sentence is restated or quoted.
+
+### Fixed
+
+- `contribution-list` no longer fails on a block that names a single contribution:
+  a block enumerates the list when it names two of them, or the only one declared.
+
 ## 0.90.1
 
 ### Changed

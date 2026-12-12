@@ -393,3 +393,15 @@ resultado comparativo; y una implicación de cierre (*These results support …*
 - Una cifra citada que no coincide exactamente con la sección de resultados.
 - Una propiedad afirmada sin instrumento nombrado en la posición 5.
 - Una referencia hacia adelante de cualquier tipo.
+- [block: slot-1] Una oración inicial que plantea un tema que el resto del resumen no
+  responde.
+- [block: slot-1] Un contexto que no nombra ninguna tarea o decisión práctica a la que
+  sirva el trabajo.
+- [block: slot-5] Un espacio de validación que omite un conjunto de datos, lo nombra
+  como no lo hace el artículo, o no dice qué se predice en uno real.
+- Un término acuñado en este artículo que el resumen nunca explica con palabras
+  sencillas.
+- [block: slot-4] Un componente enunciado con una concesión sobre su resultado
+  (*pero*, *aunque*, *sin embargo*): un límite ocupa a lo sumo una oración del
+  resumen, junto al resultado que acota en el espacio 6. Una frase de alcance, como
+  *en datos sintéticos*, no es una concesión.

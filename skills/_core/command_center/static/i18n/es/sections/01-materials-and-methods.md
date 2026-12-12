@@ -605,3 +605,23 @@ Nada aquí espera a un experimento. Pero sí espera a que exista el código.
 - Una ecuación destacada sin número, o una referida como *Eq.* en lugar de *Equation (n)*.
 - Una transpuesta escrita como superíndice *T* en lugar de `^{\top}`.
 - Una variante, un componente o un ajuste del modelo que se probó y se descartó durante la iteración, descrito en lugar del modelo final aprobado o junto a él.
+- [block: mm-proposal] Dos términos que se suman o restan con distinta unidad, o de
+  tamaño típico muy distinto, sin una oración que lo diga o los lleve a una misma
+  escala.
+- [block: mm-proposal] Una cantidad que el método compara, umbraliza o suma, cuya
+  definición fija un signo o una cota que el texto no declara.
+- [block: mm-proposal] Dos ecuaciones paralelas de las que solo una aplica una
+  máscara, un peso o una normalización, sin una oración que diga por qué.
+- [block: mm-proposal] Un puntaje, una compuerta o un criterio de la propuesta sin una
+  oración que nombre al menos una falla que no puede ver.
+- [block: mm-proposal] Un estadístico de referencia (media, desviación, mediana o
+  cuantil) sin decir sobre qué filas se calcula.
+- [block: mm-dataset] Un conjunto de datos con varias vistas o grupos de entradas
+  cuyas variables no se nombran grupo por grupo (un conteo no basta), aquí o en una
+  tabla suplementaria a la que remite.
+- [block: mm-dataset] Una variable de entrada derivada del objetivo, o tomada de la
+  misma medición que dio su valor al objetivo, sin una oración que diga por qué no es
+  una fuga de información.
+- [block: mm-dataset] Una figura general de los datos cuyas vistas difieren, en nombre
+  o en número, de las de la tabla de conjuntos de datos, sin una palabra que diga que
+  muestra ejemplos.

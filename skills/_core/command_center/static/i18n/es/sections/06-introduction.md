@@ -662,3 +662,17 @@ es el sujeto de una oración.
 - Un elemento de contribución que abre en negrita o como etiqueta de descripción.
 - [block: block-5] El bloque 5 omitiendo los métodos de comparación, los criterios de evaluación o el impacto potencial.
 - Una introducción que se desvía de la secuencia canónica de siete párrafos.
+- [block: block-4a, block-4b] Una contribución enunciada con una concesión sobre su
+  resultado (*pero*, *aunque*, *sin embargo*): su límite va en el bloque 5 o en la
+  sección de limitaciones. Una frase de alcance, como *en datos sintéticos*, no es una
+  concesión.
+- [block: block-1, block-2, block-5] Una tarea de predicción motivada aquí que no es
+  la que mide la evaluación, como una cantidad continua motivada y clases ordenadas
+  evaluadas, sin una oración que una las dos.
+- [block: block-5] Ninguna palabra que diga para qué sirven los resultados en la
+  práctica o, en un resultado de factibilidad o negativo, qué permiten decidir a un
+  estudio posterior.
+- [block: block-1, block-2, block-3] Una afirmación más amplia que lo que midió su
+  fuente: un solo ensayo, cultivo, población o año escrito como hecho general, o una
+  fuente de más de cinco años citada sola para el estado actual de un campo, como un
+  conteo, una tasa o lo que ningún método hace todavía.

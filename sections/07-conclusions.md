@@ -266,3 +266,6 @@ an internal-chain row.
 - A section that cannot be read without having read the paper.
 - A mention of the iteration behind the final experiments: rounds, attempts, pilot
   runs or a proof of concept.
+- [block: concl-block-1] The proposal or one of its components restated with a
+  concession about its result (*but*, *although*, *though*, *yet*, *however*): its
+  limit belongs to the limitations section.

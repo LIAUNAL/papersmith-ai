@@ -258,6 +258,11 @@ def _optional_block_absence_reason(evidence, block_ids, optional_block_ids) -> s
     return None
 
 
+#: The `resolver` of the reference record the kit ships for the papersmith
+#: paper (`paper_framework.FRAMEWORK_RESOLVER`; this module imports only `re`).
+KIT_RESOLVER = "papersmith"
+
+
 def _cite_keys(body: bytes) -> set:
     keys = set()
     for match in _CITE_RE.finditer(body):
@@ -369,11 +374,11 @@ def check_contribution_list(evidence, *, optional_block_ids: frozenset = frozens
     reported, either alone flips the verdict to `fail`.
 
     Only a block that **enumerates** the contributions is held to the list:
-    one whose bytes name at least one declared contribution literally. A
-    block that requires the fact but names none of them (a title, an
-    abstract's background, a related-work synthesis) only reads it, and is
-    listed under `reading_blocks` instead of failing. A block naming some
-    but not all of them still fails, and so does a paper in which no block
+    one whose bytes name at least two declared contributions literally (or
+    the only one declared). A block that requires the fact but names fewer (a
+    title, an abstract's background, a paragraph on one contribution) only
+    reads it, and is listed under `reading_blocks` instead of failing. A block
+    naming two but not all of them still fails, and so does a paper in which no block
     enumerates the list at all.
 
     `optional_block_ids`: see `_optional_block_absence_reason`. Checked
@@ -409,7 +414,7 @@ def check_contribution_list(evidence, *, optional_block_ids: frozenset = frozens
             "name": f"{block_id}:first-occurrence-order", "source": "derived",
             "origin": "main.tex block bytes",
         })
-        if not order:
+        if len(order) < min(2, len(declared)):
             reading.append(block_id)
             continue
         enumerating.append(block_id)
@@ -895,8 +900,11 @@ def check_references(evidence, *, optional_block_ids: frozenset = frozenset(),
     missing = [key for key in cited if statuses.get(key) not in _REFERENCE_STATUSES]
     not_found = [key for key in cited if statuses.get(key) == "not_found"]
     unreachable = [key for key in cited if statuses.get(key) == "unreachable"]
+    # The kit's own record (`resolver == "papersmith"`, the papersmith paper
+    # every AI-use declaration cites) carries no abstract by design.
     without_abstract = [key for key in cited if statuses.get(key) == "resolved"
-                        and not records[key].get("abstract")]
+                        and not records[key].get("abstract")
+                        and records[key].get("resolver") != KIT_RESOLVER]
     # Ai2's terms ask that work done with Asta acknowledge it: a note, never a
     # verdict (literature-search, Requirement: Asta's Use Is Acknowledged).
     via_asta = [key for key in cited if statuses.get(key) == "resolved"
@@ -1460,7 +1468,7 @@ def attach_citation_warnings(report: dict, main_tex_bytes: bytes, record: dict,
         off_field = []
         for key in sorted(set(occurrences)):
             source = (references or {}).get(key)
-            if not isinstance(source, dict):
+            if not isinstance(source, dict) or source.get("resolver") == KIT_RESOLVER:
                 continue
             source_terms = _terms(f"{source.get('title') or ''} {source.get('abstract') or ''}")
             if source_terms and not source_terms & paper_terms:
@@ -1507,6 +1515,54 @@ def attach_study(report: dict, study: list) -> dict:
         if entry.get("verdict") not in _COHERENCE_VERDICTS or entry.get("severity") != "warning":
             raise AssertionError(f"study entry {entry.get('check')!r} is not an advisory warning")
     return {**report, "study": list(study), "clean": report.get("clean", False) and hard["verdict"] != "fail"}
+
+
+#: The consistency checks `paper_consistency.run` computes one level up in
+#: `cmd_verify` (it reads the disk; this module never does), reported under
+#: their own `consistency` key. The first is hard: a `fail` makes `clean`
+#: false. The other three are warnings. `tests/test_paper_consistency.py`
+#: holds this roster equal to the module's own.
+CONSISTENCY_CHECKS: tuple[str, ...] = ("cited-source-overlap", "data-facts", "entity-registry", "symbol-clash")
+
+
+def attach_consistency(report: dict, consistency: list) -> dict:
+    """`report` plus `consistency`, one entry per `CONSISTENCY_CHECKS` member;
+    only a failing hard check touches `clean`. A malformed list is a
+    programming error, raised rather than shipped."""
+    if [entry.get("check") for entry in consistency] != list(CONSISTENCY_CHECKS):
+        raise AssertionError("consistency entries must follow CONSISTENCY_CHECKS exactly")
+    hard, advisory = consistency[0], consistency[1:]
+    if hard.get("severity") != "error" or hard.get("verdict") not in _VERDICTS:
+        raise AssertionError("cited-source-overlap is a hard check: severity error, verdict pass|fail|unmeasured")
+    for entry in advisory:
+        if entry.get("verdict") not in _COHERENCE_VERDICTS or entry.get("severity") != "warning":
+            raise AssertionError(f"consistency entry {entry.get('check')!r} is not an advisory warning")
+    return {**report, "consistency": list(consistency),
+            "clean": report.get("clean", False) and hard["verdict"] != "fail"}
+
+
+#: The editorial checks `paper_editorial.run` computes one level up in
+#: `cmd_verify`, reported under their own `editorial` key. All are warnings
+#: and none changes `clean`. `tests/test_paper_editorial.py` holds this roster
+#: equal to the module's own.
+EDITORIAL_CHECKS: tuple[str, ...] = (
+    "compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
+    "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
+    "citation-command-fits-style", "contribution-caveat", "abstract-names", "constant-rationale", "inputs-listed",
+    "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
+)
+
+
+def attach_editorial(report: dict, editorial: list) -> dict:
+    """`report` plus `editorial`, one advisory entry per `EDITORIAL_CHECKS`
+    member. A malformed list is a programming error, raised rather than
+    shipped."""
+    if [entry.get("check") for entry in editorial] != list(EDITORIAL_CHECKS):
+        raise AssertionError("editorial entries must follow EDITORIAL_CHECKS exactly")
+    for entry in editorial:
+        if entry.get("verdict") not in _COHERENCE_VERDICTS or entry.get("severity") != "warning":
+            raise AssertionError(f"editorial entry {entry.get('check')!r} is not an advisory warning")
+    return {**report, "editorial": list(editorial)}
 
 
 #: The qualitative check (S8, decision K3): every participant quote of the

@@ -437,6 +437,15 @@ class ValidateCLITests(unittest.TestCase):
         block = next(b for b in status["blocks"] if b["id"] == "intro.claim")
         self.assertIsNotNone(block)
 
+    def test_validate_cli_stores_what_the_source_measured(self) -> None:
+        exit_code = paper_cli.main([
+            "validate", "--paper", str(self.paper_dir), "--block", "intro.claim", "--claim", "c",
+            "--quote", "holds 12,000 labeled examples", "--source-md", str(self.source), "--verdict", "holds",
+            "--cite-key", "d1", "--scope", "one labeled set",
+        ])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(paper_evidence.read_records(self.paper_dir, "intro.claim")[-1]["scope"], "one labeled set")
+
     def test_a_located_quote_without_verdict_refuses_validate_verdict_required(self) -> None:
         exit_code = paper_cli.main([
             "validate", "--paper", str(self.paper_dir), "--block", "intro.claim",

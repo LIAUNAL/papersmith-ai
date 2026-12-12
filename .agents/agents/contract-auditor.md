@@ -61,6 +61,16 @@ this draft itself breaches it, and never skipped.
   judgment blocks nothing on its own — only a genuine `fires`, quoted,
   ever does.
 
+**Judge a cited claim against what its source measured.** When a bullet
+asks whether a claim is wider than its source, read the `scope` of the
+evidence record the sentence cites (how many trials, crops, years or
+subjects the source measured), which the orchestrator hands you with the
+draft. Say in your reason what the source measured. One trial written as a
+general fact, or a source older than five years cited alone for the present
+state of a field, `fires` with the sentence quoted. With no `scope` and no passage to
+read, the verdict is `undecidable`, never `clear`: name the record that
+lacks it.
+
 ## You are checked, not trusted
 
 `write` extracts the same bullets from the same contract independently and

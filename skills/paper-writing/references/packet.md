@@ -56,7 +56,7 @@ byte-identical to a packet assembled with no `--paper` at all — the fifth
 key only ever WIDENS what a `transposition`-mode block's packet carries,
 never anything else.
 
-**The AI-use record (`ai_usage`).** The packet of
+**The AI-use record (`ai_usage`).** Its `framework` field is `{name, url, version, reference}`; `reference` is the papersmith paper to cite (`paper_framework.REFERENCE`: `cite_key` `perezrosero2026papersmith`, `arxiv_id` 2612.04686, `doi`, `title`, `authors`, `year`), the one citation every declaration carries (`\cite{perezrosero2026papersmith}` right after "the papersmith framework"). The packet of
 `back-matter.bm-ai-use-declaration`, and of
 `experimental-setup.es-training-details` (which holds the Methods sentence),
 carries one more key, `ai_usage`, built read-only by
