@@ -1065,14 +1065,14 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: 01, 02, 03, 05, 06, 07 and 08 re-captured (manuscript-consistency-checks, S11): new disqualifiers appended from a
 #: coauthor's review; no existing one was reworded.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
-    "01-materials-and-methods.md": "431e6976c91b0e1c59d5d93463c9ad71f227ea6d085d649d571af32198f60074",
-    "02-experimental-setup.md": "13895e13a6a355983728dce8549262ac98ab248e862dd9b71e89a67f6bd8ef26",
-    "03-results-and-discussion.md": "2c36be94065d18b82ade0d0ee373b47bcc765579a9f0859d1d4cdf5d1f3dcfec",
+    "01-materials-and-methods.md": "c76f722680420c3c8a9ec8e908a0f52647a5a01ea1130f691aece0ec9fe12eb9",
+    "02-experimental-setup.md": "ff28a06b799c19b94011d30783343eadbd153c2f9c941c269d8725ae4a845035",
+    "03-results-and-discussion.md": "3550264726859312821522b73e96e47e4acafce883087d5b32081e64353846fb",
     "04-limitations.md": "42bb9e8fa82c6b5b2734f25b06b8d2f772a25540a060de4097098ed2437ea66a",
-    "05-related-work.md": "6893870f0547e813087e4445f32c85eaa6552fc4c919b7919cd149a8354d23fc",
-    "06-introduction.md": "d46f1eb26d1696b1a9275df16b85e4310de23e37bb3469f070a26b766dacc8e5",
-    "07-conclusions.md": "e186f30d3af509a5fd455a2881bb2b0c31a070fa2375ad72392fc81651288d08",
-    "08-abstract.md": "af0018518665cda40ffb72565c13e0337503926d5150b8b6f832dc1652824206",
+    "05-related-work.md": "693c7a248ec68f51331474fccf04726357f2ef5f750e483072d32768e261acd6",
+    "06-introduction.md": "577b38cf696b229faf908c18689d43d283e851cd9cd3e5b224679c04eb9d5129",
+    "07-conclusions.md": "5ff54e752afd73e530a06c792c6da088c11ff8b0ae6491e13e5be135b82d670c",
+    "08-abstract.md": "725d1fedd5348c3985f6ce0216f5f223c1e23cbfd892623fcbf531ad8cee4dc4",
     "09-title-and-keywords.md": "73a0707e57a802d1948a596db9943463a0342b01d271c7dade27078991e44662",
     "10-back-matter.md": "b33d99493d781fbc8513a8487be052cebd328311fe4424c78437b46e5d72674d",
 }

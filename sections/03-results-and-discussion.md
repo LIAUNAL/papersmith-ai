@@ -501,9 +501,10 @@ ablation. Subsections close on a *Taken together* synthesis; no section closes o
 - A round, attempt, pilot run, proof of concept or superseded experiment narrated or
   discussed: only the final, approved experiments and their results appear.
 - An idea, model or result discussed that no figure or table of the paper shows.
-- A paragraph that serves no stated problem or contribution: it moves to the
-  supplement or goes.
+- A paragraph that serves no stated problem or contribution and that no block of this
+  contract requires: it moves to the supplement or goes.
 - An ablation or simpler arm that equals or beats the proposal on a reported metric,
-  with no sentence that says what the full method adds over it.
+  with no sentence that says what the full method measurably adds, or that it adds
+  nothing measured.
 - A gain credited to learning parts jointly, or within one model, with no result that
   compares the joint model with its parts.

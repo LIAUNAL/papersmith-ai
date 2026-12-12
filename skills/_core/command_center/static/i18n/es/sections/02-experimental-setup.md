@@ -541,15 +541,17 @@ ablación — el resto los presenta en los resultados, lo que este contrato proh
   escalada a `\textwidth`.
 - Una tabla con reglas verticales, o una tabla cuya leyenda queda debajo de ella.
 - Una configuración, ronda o revisión del protocolo piloto, preliminar o reemplazada: solo se describen los experimentos finales aprobados.
-- Una constante fija, un umbral o un punto de corte de discretización declarado sin su
-  valor, su razón y su origen: una cita, los datos o una elección de los autores.
+- Un umbral, piso, margen, corte de clase o constante de la pérdida sin razón ni
+  origen. Una sola oración puede dar el origen de varios, y los ajustes del
+  optimizador o del presupuesto solo necesitan su valor.
 - Una corrupción, un aumento o una falla sintética usada en el entrenamiento sin decir
-  si una condición de prueba aplica la misma.
+  qué condiciones de prueba la repiten.
 - [block: es-dataset] Un conjunto de datos con varias vistas o grupos de entradas
-  cuyas variables no se listan, grupo por grupo, aquí o en una tabla suplementaria a
-  la que remite.
-- [block: es-dataset] Una entrada medida junto con el objetivo, derivada de él o
-  cercana a él por construcción, sin una oración que diga por qué no es una fuga de
+  cuyas variables no se nombran grupo por grupo (un conteo no basta), aquí o en una
+  tabla suplementaria a la que remite.
+- [block: es-dataset] Una entrada derivada del objetivo, o calculada de la misma
+  observación que el objetivo, sin una oración que diga por qué no es una fuga de
   información.
 - [block: es-dataset] Una figura general de los datos cuyas vistas difieren, en nombre
-  o en número, de las de la tabla de conjuntos de datos.
+  o en número, de las de la tabla de conjuntos de datos, sin una palabra que diga que
+  muestra ejemplos.

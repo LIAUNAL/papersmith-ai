@@ -38,7 +38,7 @@ number is `0`, breaking changes can still arrive without a major bump.
   `pipeline-voice`, `citation-command-fits-style`, `contribution-caveat`,
   `abstract-names`, `constant-rationale`, `inputs-listed` and
   `simpler-variant-discussed`.
-- **Twenty-five disqualifiers in the applied-AI contracts** (methods, set-up,
+- **Twenty-eight disqualifiers in the applied-AI contracts** (methods, set-up,
   results, related work, introduction, conclusions, abstract), from the same
   review: units of added terms, ranges, masks and blind spots of a score; a
   reason for every constant; the variables of each view; what the full method

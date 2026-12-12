@@ -396,10 +396,11 @@ comparative result; and a closing implication (*These results support …*).
 - A forward reference of any kind.
 - [block: slot-1] An opening sentence that raises a topic the rest of the abstract
   does not answer.
-- [block: slot-1] A context that does not say what the predictions or findings are
-  used for in practice.
-- [block: slot-5] A validation slot that does not name the proposal, every dataset by
-  the name the paper gives it, and what is predicted on each.
-- A term this paper coins, with no plain words beside it that say what it means.
-- [block: slot-4] A component stated with a concessive clause (*but*, *although*,
-  *however*, *only*): the abstract spends at most one sentence on limits, in slot 6.
+- [block: slot-1] A context that names no practical task or decision the work serves.
+- [block: slot-5] A validation slot that leaves out a dataset, names it as the paper
+  does not, or does not say what is predicted on a real one.
+- A term this paper coins that the abstract never explains in plain words.
+- [block: slot-4] A component stated with a concession about its result (*but*,
+  *although*, *though*, *yet*, *however*): a limit takes at most one sentence of the
+  abstract, in slot 6. A scope phrase, such as *on synthetic data*, is not a
+  concession.

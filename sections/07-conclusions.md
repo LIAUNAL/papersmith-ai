@@ -267,5 +267,5 @@ an internal-chain row.
 - A mention of the iteration behind the final experiments: rounds, attempts, pilot
   runs or a proof of concept.
 - [block: concl-block-1] The proposal or one of its components restated with a
-  concessive clause (*but*, *although*, *however*, *only*): its limit belongs to the
-  limitations section.
+  concession about its result (*but*, *although*, *though*, *yet*, *however*): its
+  limit belongs to the limitations section.

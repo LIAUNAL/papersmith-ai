@@ -663,14 +663,15 @@ the subject of a sentence.
 - A contribution item that opens in bold or as a description label.
 - [block: block-5] Block 5 omitting the comparison methods, evaluation criteria, or potential impact.
 - An introduction deviating from the canonical seven-paragraph sequence.
-- [block: block-4a, block-4b] A contribution stated with a concessive clause (*but*,
-  *although*, *however*, *only*): its limit belongs to the one paragraph that states
-  limits, or to the limitations section.
+- [block: block-4a, block-4b] A contribution stated with a concession about its result
+  (*but*, *although*, *though*, *yet*, *however*): its limit belongs to block 5 or to
+  the limitations section. A scope phrase, such as *on synthetic data*, is not a
+  concession.
 - [block: block-1, block-2, block-5] A prediction task motivated here that is not the
   one the evaluation measures, such as a continuous quantity motivated and ordered
   classes evaluated, with no sentence that joins the two.
-- [block: block-5] No sentence that says what practical use the results serve, in
-  words a reader of the application would use.
+- [block: block-5] No words that say what the results serve in practice or, for a
+  feasibility or negative result, what they let a later study decide.
 - [block: block-1, block-2, block-3] A claim wider than what its source measured: one
-  trial, crop, population or year written as a general fact, or an old source cited
-  for the present state of a field.
+  trial, crop, population or year written as a general fact, or a source older than
+  five years cited alone for what a field lacks today.
