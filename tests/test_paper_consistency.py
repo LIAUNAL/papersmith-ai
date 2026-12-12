@@ -76,7 +76,8 @@ class CitedSourceOverlapTests(unittest.TestCase):
                 self.assertEqual(self.overlap(text)["verdict"], "pass")
 
     def test_a_quotation_does_not_hide_the_copy_beside_it(self) -> None:
-        for text in ('The word "drought" is theirs. ' + COPIED, "The crop's yield and the plants' water. " + COPIED):
+        for text in ('The word "drought" is theirs. ' + COPIED, "The crop's yield and the plants' water. " + COPIED,
+                     'A 5" sensor helps; ' + COPIED[:-1] + '; a 6" lens does not.'):
             with self.subTest(text=text):
                 self.assertEqual(self.overlap(text)["verdict"], "fail")
 

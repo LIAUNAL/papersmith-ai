@@ -58,11 +58,11 @@ KIT_KEY = "perezrosero2026papersmith"
 _CITE_KEYS_RE = re.compile(r"\\cite[a-z]*\*?\s*(?:\[[^\]]*\]\s*){0,2}\{([^}]*)\}")
 #: Quoted text, within one paragraph: the LaTeX, typographic and straight
 #: double quotes, `single' quotes (an apostrophe inside a word closes
-#: nothing), \enquote and the quote environments.
+#: nothing, an inch mark opens nothing), \enquote and the quote environments.
 _QUOTED_RE = re.compile(
     r"\\begin\{(quote|quotation|displayquote)\}.*?\\end\{\1\}|\\enquote\*?\{[^{}]*\}"
     r"|``(?:(?!\n\s*\n).)*?''|“(?:(?!\n\s*\n).)*?”"
-    r"|(?<!\\)\"(?:(?!\n\s*\n)[^\"])*?(?<!\\)\"|(?<!`)`(?!`)(?:(?!\n\s*\n)[^`])*?(?<!')'(?![\w'])", re.S)
+    r"|(?<![\\\w])\"(?:(?!\n\s*\n)[^\"])*?(?<!\\)\"|(?<!`)`(?!`)(?:(?!\n\s*\n)[^`])*?(?<!')'(?![\w'])", re.S)
 _COMMENT_RE = re.compile(r"(?<!\\)%.*")
 _HEADING_RE = re.compile(r"^#{1,2}\s+(.+)$", re.M)
 _FILE_ARG_RE = re.compile(r"\\(?:includegraphics|input|include|url|bibliography|href)\*?\s*(?:\[[^\]]*\]\s*)?\{[^}]*\}")

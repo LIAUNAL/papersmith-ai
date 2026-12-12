@@ -12,9 +12,13 @@ Objective: catch the defects a coauthor found in a manuscript that `verify` and 
 ## Tasks
 | ID | Specs | Route | Status |
 | --- | --- | --- | --- |
-| T1 | S4 | inline | `datasets facts` |
-| T2 | S2, S3, S5, S6 | inline | `paper_consistency.py`, `verify`, `write`, `couplings` |
-| T3 | S1 | inline | docs, CHANGELOG, full suite, check on the manuscript that motivated the rules |
+| T1 | S4 | inline | done (3969b783): `datasets facts` |
+| T2 | S2, S3, S5, S6 | inline | done (446caf71, 4488bd30): `paper_consistency.py`, `verify`, `write`, `couplings` |
+| T3 | S1 | inline | done: docs, CHANGELOG, full suite, check on the manuscript that motivated the rules |
 
 ## Log
 - L1 (2026-12-12): operator request as in S1. The main checkout held uncommitted work of another branch, so this runs in its own worktree.
+- L2 (2026-12-12): on the manuscript that motivated the rules, the version the coauthor read gives 15 copied sentences, 59 features in the data against 69 in the text, 27 name or order findings and the `q`/`Q` clash; the corrected version gives none.
+- L3 (2026-12-12): Risk: item 3 (a new check makes `verify` unclean and `write` refuse in existing workspaces). An independent verifier reproduced ten defects; fixed in 4488bd30 with a test each: quotation forms, `write` and `verify` exemptions, hand-edited `entities`, a run of bare numbers, the title without a sidecar, the index set `\mathcal{K}`, measured views lost by a second `prepare`. Kept on purpose: a stock phrase of seven words counts as copied; the count warnings also fire on subsets (`1,000 samples for tuning`); `$\mathcal{K}$ denotes the classes` beside `k=1,\dots,K` still warns, because `Q` and `\mathcal{Q}` is the clash the coauthor reported; extreme synthetic inputs are slow. The recheck confirmed the fixes and found one evasion (a copy between two inch marks), also fixed.
+- L4 (2026-12-12): native review off for this clone, so none was started. Two definitions of one idea under two symbols stay undetected.
+- L5 (2026-12-12): full suite on 4488bd30: 12567 passed, 3 failed. The version hygiene test asks for a version bump, which the release makes. `test_mcp_tools` audits the workspace with the papersmith installed from the main checkout, which lacks the new file; with this branch's source the audit is clean. `test_the_toy_targets_left_nothing_behind` was run again alone.
