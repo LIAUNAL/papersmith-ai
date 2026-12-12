@@ -27,7 +27,7 @@ Objective: catch the defects a coauthor found in a manuscript that `verify` and 
 | T4 | S7, S8, S9 | inline | done (ce9c1e78, a72726ca, 8339df95): `paper_editorial.py`, `venue build`, `contribution-list`, `couplings`; full suite: see log |
 | T5 | S10, S11, S12 | inline, branch `feat/manuscript-judgment-rules` (worktree judgment-rules) so the group 2 suite kept its tree | done (dfffee3b, 846f84fe, 1b65c588, 45e38898, 26222b3c) |
 | T6 | S13, S14 | inline | done: `paper_editorial.py`, `coauthor_round.py`, `paper_recheck.py`; merged `feat/ai-use-declaration-arxiv-cite` (89467639) |
-| T7 | S13 | inline | release 0.91.0, then the upgrades |
+| T7 | S13 | inline | done: v0.91.0 (8db58937), PyPI and GitHub release; workspaces upgraded, see L16 |
 
 ## Log
 - L1 (2026-12-12): operator request as in S1. The main checkout held uncommitted work of another branch, so this runs in its own worktree.
@@ -45,3 +45,4 @@ Objective: catch the defects a coauthor found in a manuscript that `verify` and 
 - L13 (2026-12-12): operator request as in S13. Group 4 on real material: `coauthor-import` read the 47 comments of the coauthor's PDF and placed 35 in a block; on five manuscripts `pointer-holds-the-number` gave no finding, `number-dense-paragraph` 9 to 12 on three and none on two, and `conclusion-repeats-results` fired on both versions of the manuscript that motivated it and passed on the rest. For these three checks code and tests were written together, so no separate RED was observed.
 - L14 (2026-12-12): merging the two branches left `paper_framework.py` outside `paper_cli.py`'s imports, and `validate --scope` was missing from the MCP tool; both fixed. Risk: none (a new verb, three warnings and a new file beside `write`'s ledger; no existing output changes).
 - L15 (2026-12-12): full suite on the group 4 tree: 12667 passed, 18 failed (9 tests and their subtests). One was a defect of group 3: `bib refresh` refused every record without the optional `scope` field; fixed with a test for a record that carries it. The others were rosters (front-door suite list, language allowlist for an author's name, an untracked new module) and a test namespace without `scope`. Left for the release: version hygiene, `test_mcp_tools` (audits with the installed package), and `test_five_hundred_papers_stay_fast`, a wall-clock limit missed under a load of 21 on code this branch does not touch.
+- L16 (2026-12-12): group 4 in 8e1cb7ab, 5515d814, d72e406a and f4dde9fd. `main` pushed, `publish.yml` rehearsed on 8db58937 and then run by the release; PyPI serves 0.91.0 and a clean install reports it. The three tests left in L15 pass on `main`. Sixteen workspaces of this machine upgraded with no edited contract overwritten.
