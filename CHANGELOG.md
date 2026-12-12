@@ -11,7 +11,7 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
-## Unreleased
+## 0.91.0
 
 ### Added
 
@@ -87,8 +87,17 @@ number is `0`, breaking changes can still arrive without a major bump.
   reports it missing nor asks it for an abstract; `validate --sentence` admits
   this one `\cite` under `none` in `bm-ai-use-declaration` only. Every other key
   behaves as before.
+
+### Behaviour changes
+
 - A workspace whose manuscript already copies seven words from a cited, ingested
   source reads `clean: false` until the sentence is restated or quoted.
+- `venue build` now refuses a manuscript with `\citet` and its kin when the
+  venue's reference style prints no author names.
+- Blocks written under the earlier contracts read as drifted under
+  `contract-currency`. No file of a workspace changes shape: the new keys of
+  `couplings.json`, `scope` in the evidence records and
+  `paper/.paper-writing/judgments.json` are optional.
 
 ### Fixed
 
