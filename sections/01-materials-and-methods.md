@@ -618,7 +618,8 @@ Nothing here waits for an experiment. But it does wait for the code to exist.
 - [block: mm-dataset] A dataset with several views or input groups whose variables are
   not named group by group (a count is not enough), here or in a supplementary table
   it points to.
-- [block: mm-dataset] An input derived from the target, or computed from the same
-  observation as the target, with no sentence that says why it is not leakage.
+- [block: mm-dataset] An input feature derived from the target, or taken from the same
+  measurement that gave the target its value, with no sentence that says why it is not
+  leakage.
 - [block: mm-dataset] A data-overview figure whose views differ, in name or in number,
   from those of the dataset table, with no word that says it shows examples.

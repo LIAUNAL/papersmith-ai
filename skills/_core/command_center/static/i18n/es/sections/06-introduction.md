@@ -674,4 +674,5 @@ es el sujeto de una oración.
   estudio posterior.
 - [block: block-1, block-2, block-3] Una afirmación más amplia que lo que midió su
   fuente: un solo ensayo, cultivo, población o año escrito como hecho general, o una
-  fuente de más de cinco años citada sola para lo que hoy le falta a un campo.
+  fuente de más de cinco años citada sola para el estado actual de un campo, como un
+  conteo, una tasa o lo que ningún método hace todavía.

@@ -263,7 +263,7 @@ each as a named finding under Strengths and Weaknesses, quoting the sentence:
 - **Claim against source.** A cited claim is no wider than what its source
   measured. Say what that was (trials, crops, years); read the `scope` of the
   evidence records under `paper/.paper-writing/evidence/` when it exists. A
-  source older than five years does not show alone what a field lacks today.
+  source older than five years does not show alone the present state of a field.
 - **Simpler arm.** Where an ablation or a simpler arm equals or beats the
   full method, the text says what the full method measurably adds, or that it
   adds nothing measured; never ask for an advantage the results do not show.

@@ -403,5 +403,5 @@ resultado comparativo; y una implicación de cierre (*These results support …*
   sencillas.
 - [block: slot-4] Un componente enunciado con una concesión sobre su resultado
   (*pero*, *aunque*, *sin embargo*): un límite ocupa a lo sumo una oración del
-  resumen, en el espacio 6. Una frase de alcance, como *en datos sintéticos*, no es
-  una concesión.
+  resumen, junto al resultado que acota en el espacio 6. Una frase de alcance, como
+  *en datos sintéticos*, no es una concesión.

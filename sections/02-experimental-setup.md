@@ -545,7 +545,8 @@ ablation here — the rest surface them in the results, which this contract forb
 - [block: es-dataset] A dataset with several views or input groups whose variables are
   not named group by group (a count is not enough), here or in a supplementary table
   it points to.
-- [block: es-dataset] An input derived from the target, or computed from the same
-  observation as the target, with no sentence that says why it is not leakage.
+- [block: es-dataset] An input feature derived from the target, or taken from the same
+  measurement that gave the target its value, with no sentence that says why it is not
+  leakage.
 - [block: es-dataset] A data-overview figure whose views differ, in name or in number,
   from those of the dataset table, with no word that says it shows examples.

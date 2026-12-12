@@ -402,5 +402,5 @@ comparative result; and a closing implication (*These results support …*).
 - A term this paper coins that the abstract never explains in plain words.
 - [block: slot-4] A component stated with a concession about its result (*but*,
   *although*, *though*, *yet*, *however*): a limit takes at most one sentence of the
-  abstract, in slot 6. A scope phrase, such as *on synthetic data*, is not a
-  concession.
+  abstract, beside the result it bounds in slot 6. A scope phrase, such as *on
+  synthetic data*, is not a concession.

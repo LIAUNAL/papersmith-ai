@@ -464,4 +464,5 @@ mismo a distintas profundidades.
   problema declarado ni a una familia revisada por uno.
 - Una afirmación más amplia que lo que midió su fuente: un solo ensayo, cultivo,
   población o año escrito como hecho general, o una fuente de más de cinco años citada
-  sola para lo que hoy le falta a un campo.
+  sola para el estado actual de un campo, como un conteo, una tasa o lo que ningún
+  método hace todavía.

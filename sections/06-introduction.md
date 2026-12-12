@@ -674,4 +674,5 @@ the subject of a sentence.
   feasibility or negative result, what they let a later study decide.
 - [block: block-1, block-2, block-3] A claim wider than what its source measured: one
   trial, crop, population or year written as a general fact, or a source older than
-  five years cited alone for what a field lacks today.
+  five years cited alone for the present state of a field, such as a count, a rate or
+  what no method does yet.
