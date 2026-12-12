@@ -11,6 +11,18 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.91.1
+
+### Fixed
+
+- **Proposal, experiments and study-protocol deliberation on documents with prototype-named
+  words.** A document containing a word such as "constructor" made every
+  `RESOLVE_TARGET` block with "terms[t].push is not a function", and
+  `ADOPT_INITIAL_REVISION` wrote the revision without its state or receipt.
+  The concept index now keeps its terms in null-prototype maps
+  (`skills/_core/deliberation/engine/concept-index.ts`); pinned by
+  `tests/deliberation-concept-index-prototype-keys.test.mjs`.
+
 ## 0.91.0
 
 ### Added
