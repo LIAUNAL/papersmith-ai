@@ -77,8 +77,12 @@ def validate_couplings_shape(record: dict) -> None:
       carrying string `id`/`limitation`/`cite_key`
       (`paper_verify.check_future_work`)
     - `entities`, when present: `datasets`, `methods` and `metrics` arrays of
-      objects with a string `name`, and optional `aliases` (strings) and
-      `slug` (`paper_consistency`)
+      objects with a string `name`, and optional `aliases` (strings), `slug`
+      (`paper_consistency`) and `own` (`paper_editorial`: a method of this
+      paper, which needs no citation)
+    - `compromises`, when present: an array of objects with a string `id` and
+      a non-empty `terms` array (`paper_editorial`)
+    - `spelling`, when present: `american` or `british` (`paper_editorial`)
 
     Every other field a caller adds is passed through unchecked -- this is
     a floor, not a schema lock; `paper_verify.py`'s own checks already
@@ -159,6 +163,20 @@ def validate_couplings_shape(record: dict) -> None:
                                   f"each 'entities.{kind}[*]' name and alias needs a letter or a digit")
                 if "slug" in entity and not isinstance(entity["slug"], str):
                     raise Refused("COUPLINGS_RECORD_MALFORMED", f"'entities.{kind}[*].slug' must be a string")
+                if "own" in entity and not isinstance(entity["own"], bool):
+                    raise Refused("COUPLINGS_RECORD_MALFORMED", f"'entities.{kind}[*].own' must be true or false")
+    if "compromises" in record:
+        if not isinstance(record["compromises"], list):
+            raise Refused("COUPLINGS_RECORD_MALFORMED", "'compromises' must be a JSON array")
+        for item in record["compromises"]:
+            compromise = _require_dict(item, "compromises[*]")
+            if not isinstance(compromise.get("id"), str) or not compromise["id"].strip():
+                raise Refused("COUPLINGS_RECORD_MALFORMED", "each 'compromises[*]' needs a string 'id'")
+            _require_list_of_str(compromise.get("terms"), "compromises[*].terms")
+            if not any(term.strip() for term in compromise["terms"]):
+                raise Refused("COUPLINGS_RECORD_MALFORMED", "each 'compromises[*]' needs at least one term")
+    if "spelling" in record and record["spelling"] not in ("american", "british"):
+        raise Refused("COUPLINGS_RECORD_MALFORMED", "'spelling' must be american or british")
     if "citation_policy" in record:
         # #182: the opt-in cite-once policy `verify` reads (CITED_MORE_THAN_ONCE).
         policy = _require_dict(record["citation_policy"], "citation_policy")

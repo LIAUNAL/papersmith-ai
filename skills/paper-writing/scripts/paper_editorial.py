@@ -1,0 +1,537 @@
+"""paper_editorial: defects a reader outside the project sees and no per-block
+check can, reported by `verify` under its `editorial` key. Every check is a
+warning: none changes `clean`.
+
+In report order (`EDITORIAL_CHECKS`):
+
+- `compared-not-reviewed`: a method `couplings.json` declares under
+  `entities.methods` is named in the results (text, tables or a printed
+  figure) and never introduced before them: for a published method, no
+  sentence or table row that names it carries a citation; for one marked
+  `"own": true` (this paper's method or a variant built for it), nothing
+  earlier names it.
+- `code-style-name`: a name with an underscore (`consensus_mreg`) is printed.
+  A declared entity name, a path, a file name and the back matter pass.
+- `spelling-variant`: British and American spellings. The variant is
+  `couplings.json` `spelling`, else the babel option; with neither, only a
+  paper that mixes both is reported, on its rarer side.
+- `missing-limitation`: a compromise of the methods that the Limitations
+  section does not name: one declared in `couplings.json` `compromises`, or a
+  clause that says it is reported among the limitations.
+- `figure-load`: a printed TikZ diagram with more than `MAX_ARROWS` arrows or
+  `MAX_BOXES` boxes (bordered nodes and drawn rectangles). `\\foreach` is expanded; an arrow or a box a macro draws
+  is not seen.
+- `definition-near-use`: a term such as `\\mathcal{L}_{\\mathrm{vd}}` defined
+  by a numbered equation and used by no other equation of its subsection,
+  only by one in a later subsection.
+- `results-follow-contributions`: the results take up the contributions
+  (`facts.contributions`) in another order than the declared one.
+- `author-names`: an author with no ORCID iD, and a cited surname printed
+  without its particle (`Swaef et al.` for `De Swaef`).
+- `pipeline-voice`: a sentence outside the AI-use declaration says an AI agent
+  or a language model wrote, ran or built part of the work.
+- `citation-command-fits-style`: `\\citet` or another author-naming command
+  under a reference style that prints no names, in the paper or in a venue it
+  is adapted to. `venue build` refuses the same (`CITATION_COMMAND_UNPRINTABLE`).
+
+`run` is pure over its inputs; `gather` is the only disk read.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paper_bib  # noqa: E402
+import paper_coherence  # noqa: E402
+import paper_consistency  # noqa: E402
+import paper_venue  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
+from impl_refusals import Refused  # noqa: E402
+
+EDITORIAL_CHECKS: tuple[str, ...] = (
+    "compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
+    "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
+    "citation-command-fits-style",
+)
+UNMEASURED_REASONS: tuple[str, ...] = (
+    "NO_DECLARED_METHODS", "RESULTS_SECTION_ABSENT", "LIMITATIONS_SECTION_ABSENT", "NO_PRINTED_DIAGRAM",
+    "METHODS_SECTION_ABSENT", "NO_DECLARED_CONTRIBUTIONS", "TITLE_BLOCK_UNREAD", "CHECK_FAILED",
+)
+#: An overview diagram a reader can take in at once.
+MAX_ARROWS = MAX_BOXES = 15
+
+_RESULTS = paper_coherence.RESULTS_SECTIONS
+_AFTER_RESULTS = _RESULTS + ("limitations", "conclusions", "back-matter", "other")
+
+
+def _entry(check: str, findings: list, rule: str, *, evidence: dict | None = None, reason: str | None = None) -> dict:
+    return {"check": check, "classification": "mechanical", "severity": "warning",
+            "verdict": "unmeasured" if reason else "warn" if findings else "pass",
+            "findings": [] if reason else findings, "evidence": evidence or {}, "rule": rule, "unmeasured_reason": reason}
+
+
+def _names(text: str, names: list[str]) -> bool:
+    return any(re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", text) for n in names)
+
+
+# ------------------------------------------------------- compared, not reviewed
+
+def _units(text: str) -> list[str]:
+    """The raw sentences and table rows of `text`, citations kept."""
+    rows = [row for m in paper_consistency._TABULAR_RE.finditer(text) for row in re.split(r"\\\\", m.group(2))]
+    inner = [c for _, _, c in paper_coherence.captions(text)]
+    prose = re.sub(r"\s+", " ", paper_coherence._prose(text))
+    return rows + inner + paper_coherence.sentences(prose)
+
+
+def check_compared_not_reviewed(segs, inputs: dict) -> dict:
+    rule = ("a declared method is named in the results and not introduced before them: a published one needs a "
+            "sentence or table row with its name and a citation, one marked own needs a mention")
+    methods = paper_consistency._entities(inputs, "methods")
+    if not methods:
+        return _entry("compared-not-reviewed", [], rule, reason="NO_DECLARED_METHODS")
+    results = [(s, paper_consistency._readable(t)) for s, t in segs if s in _RESULTS]
+    if not any(t.strip() for _, t in results):
+        return _entry("compared-not-reviewed", [], rule, reason="RESULTS_SECTION_ABSENT")
+    places = results + sorted((inputs.get("figures") or {}).items())
+    before = [u for s, t in segs if s not in _AFTER_RESULTS for u in _units(t)]
+    findings = []
+    for method in methods:
+        names = [method["name"], *paper_consistency._aliases(method)]
+        where = [place for place, text in places if _names(text, names)]
+        if not where:
+            continue
+        mentions = [u for u in before if _names(paper_consistency._readable(u), names)]
+        if not mentions:
+            missing = "a mention"
+        elif not method.get("own") and not any(paper_consistency._CITE_KEYS_RE.search(u) for u in mentions):
+            missing = "a citation"
+        else:
+            continue
+        findings.append({"method": method["name"], "where": list(dict.fromkeys(where)),
+                         "missing": f"{missing} before the results"})
+    return _entry("compared-not-reviewed", findings, rule)
+
+
+# ------------------------------------------------------------- code-style names
+
+_CODE_NAME_RE = re.compile(r"(?<![\w./-])[A-Za-z][A-Za-z0-9-]*(?:_[A-Za-z0-9-]+)+(?![\w/]|\.[A-Za-z])")
+_NOT_PRINTED_RE = re.compile(
+    r"\\(?:ref|eqref|autoref|[cC]ref|label|cite[a-z]*|input|include|includegraphics|url|path|href|bibliography"
+    r"|bibliographystyle|nolinkurl)\*?\s*(?:\[[^\]]*\]\s*)*\{[^}]*\}")
+_MATH_RE = re.compile(r"(?<!\\)\$[^$]*\$|\\\(.*?\\\)|\\\[.*?\\\]"
+                      r"|\\begin\{(equation|align|gather|multline|eqnarray)\*?\}.*?\\end\{\1\*?\}", re.S)
+
+
+def check_code_style_name(segs, inputs: dict) -> dict:
+    rule = "a name with an underscore is printed; give it a readable name, or declare it under entities as its name"
+    declared = {e["name"] for kind in paper_consistency.ENTITY_KINDS for e in paper_consistency._entities(inputs, kind)}
+    found: dict = {}
+    texts = [(s, t) for s, t in segs if s != "back-matter"] + sorted((inputs.get("companions") or {}).items())
+    for where, text in texts:
+        readable = _MATH_RE.sub(" ", _NOT_PRINTED_RE.sub(" ", text)).replace("\\_", "_").replace("\\allowbreak", "")
+        for match in _CODE_NAME_RE.finditer(readable):
+            if match.group(0) not in declared:
+                found.setdefault(match.group(0), []).append(where)
+    for where, text in sorted((inputs.get("figures") or {}).items()):
+        for match in _CODE_NAME_RE.finditer(text):
+            if match.group(0) not in declared:
+                found.setdefault(match.group(0), []).append(where)
+    findings = [{"name": name, "count": len(places), "where": list(dict.fromkeys(places))}
+                for name, places in sorted(found.items())]
+    return _entry("code-style-name", findings, rule)
+
+
+# ------------------------------------------------------------ spelling variants
+
+def _pairs() -> dict[str, str]:
+    """`british word -> american word`. `-ize` is also correct in British
+    English, so only the `-ise` side is evidence of a variant."""
+    pairs = {}
+    for british, american in (
+            ("colour", "color"), ("behaviour", "behavior"), ("favour", "favor"), ("neighbour", "neighbor"),
+            ("labour", "labor"), ("flavour", "flavor"), ("honour", "honor")):
+        for end in ("", "s", "ed", "ing", "al", "hood", "hoods", "able", "ful"):
+            pairs[british + end] = american + end
+    for british, american in (
+            ("programme", "program"), ("programmes", "programs"), ("grey", "gray"), ("greyscale", "grayscale"),
+            ("centre", "center"), ("centres", "centers"), ("centred", "centered"), ("fibre", "fiber"),
+            ("fibres", "fibers"), ("litre", "liter"), ("litres", "liters"), ("metre", "meter"), ("metres", "meters"),
+            ("catalogue", "catalog"), ("catalogues", "catalogs"), ("defence", "defense"), ("licence", "license"),
+            ("artefact", "artifact"), ("artefacts", "artifacts"), ("ageing", "aging"), ("sulphur", "sulfur"),
+            ("modelling", "modeling"), ("modelled", "modeled"), ("labelling", "labeling"), ("labelled", "labeled"),
+            ("unlabelled", "unlabeled"), ("signalling", "signaling"), ("travelling", "traveling"),
+            ("cancelled", "canceled"), ("channelled", "channeled"), ("mould", "mold"), ("plough", "plow"),
+            ("analyse", "analyze"), ("analysed", "analyzed"), ("analysing", "analyzing"), ("catalyse", "catalyze")):
+        pairs[british] = american
+    for stem in ("normal", "general", "regular", "optim", "minim", "maxim", "summar", "standard", "visual", "real",
+                 "recogn", "organ", "emphas", "character", "parametr", "initial", "penal", "util", "local",
+                 "discret", "quant", "synchron", "categor", "random", "harmon", "special"):
+        for end in ("ise", "ised", "ises", "ising", "isation", "isations", "iser"):
+            pairs[stem + end] = stem + "iz" + end[2:]
+    return pairs
+
+
+_BRITISH = _pairs()
+_AMERICAN = {american: british for british, american in _BRITISH.items()
+             if american != british and not re.search(r"i[sz](?:e[drs]?|ing|ations?)$", american)
+             and american not in ("program", "programs", "meter", "meters", "license")}
+_OPTIONS = {"british": "british", "ukenglish": "british", "american": "american", "usenglish": "american"}
+_BABEL_RE = re.compile(r"\\usepackage\[([^\]]*)\]\{babel\}|\\setmainlanguage\[([^\]]*)\]\{english\}")
+
+
+def check_spelling_variant(segs, inputs: dict) -> dict:
+    rule = "the text keeps one English variant: couplings.json spelling, else the babel option, else its commoner one"
+    declared = inputs.get("spelling")
+    declared = declared if declared in ("american", "british") else None
+    if declared is None:
+        options = re.findall(r"[A-Za-z]+", " ".join(x for m in _BABEL_RE.findall(inputs.get("tex") or "") for x in m))
+        declared = next((_OPTIONS[o.lower()] for o in options if o.lower() in _OPTIONS), None)
+    found: dict = {"british": {}, "american": {}}
+    texts = [(s, t) for s, t in segs if s != "back-matter"] + sorted((inputs.get("companions") or {}).items())
+    for where, text in texts:
+        readable = paper_consistency._readable(paper_consistency._QUOTED_RE.sub(" ", text))
+        for match in re.finditer(r"(?<![\w@./-])[A-Za-z]{4,}(?![\w@])", readable):
+            word = match.group(0)
+            # A capital inside a sentence is a proper name: `Centre for Maize Research`.
+            if not word.islower() and not re.search(r"(?:^|[.!?:]\s+|\n\s*)$", readable[:match.start()]):
+                continue
+            for variant, table in (("british", _BRITISH), ("american", _AMERICAN)):
+                if word.lower() in table:
+                    found[variant].setdefault(word.lower(), []).append(where)
+    totals = {variant: sum(map(len, words.values())) for variant, words in found.items()}
+    kept = declared or ("american" if totals["american"] >= totals["british"] else "british")
+    other = "british" if kept == "american" else "american"
+    findings = [] if declared is None and not all(totals.values()) else [
+        {"word": word, "suggest": (_BRITISH if other == "british" else _AMERICAN)[word], "count": len(places),
+         "where": list(dict.fromkeys(places))} for word, places in sorted(found[other].items())]
+    return _entry("spelling-variant", findings, rule, evidence={"variant": kept, "declared": declared is not None, **totals})
+
+
+# ---------------------------------------------------------- missing limitations
+
+_POINTS_RE = re.compile(r"\b(?:among|in|under|with|as (?:one of|part of)) (?:the|our) limitations?\b", re.I)
+_POINTER_STOP = frozenset("""a an the of in on for to and or as is are was were be been it its this that these those we our
+    with by from at which step reported report listed stated discussed declared named noted described counted given
+    among under limitation limitations section one part also therefore hence both all""".split())
+
+
+def check_missing_limitation(segs, inputs: dict) -> dict:
+    rule = ("a compromise declared in couplings.json, or a clause that says it is reported among the limitations, "
+            "is not named in the Limitations section")
+    limits = " ".join(paper_coherence._plain(t) for s, t in segs if s == "limitations").lower()
+    if not limits.strip():
+        return _entry("missing-limitation", [], rule, reason="LIMITATIONS_SECTION_ABSENT")
+    findings = []
+    declared = inputs.get("compromises")
+    for item in declared if isinstance(declared, list) else []:
+        terms = item.get("terms") if isinstance(item, dict) else None
+        terms = [t for t in terms if isinstance(t, str) and t.strip()] if isinstance(terms, list) else []
+        if terms and not any(re.search(r"(?<!\w)" + re.escape(t.lower()), limits) for t in terms):
+            findings.append({"compromise": str(item.get("id") or terms[0]), "terms": terms, "source": "couplings.json"})
+    stems = {w[:6] for w in re.findall(r"[a-z]+", limits)}
+    for section, sentence in paper_coherence._section_sentences(segs):
+        if section in ("limitations", "back-matter", "abstract"):
+            continue
+        for clause in re.split(r"[,;:()]", sentence):
+            if not _POINTS_RE.search(clause):
+                continue
+            words = [w for w in re.findall(r"[a-z]{4,}", clause.lower()) if w not in _POINTER_STOP]
+            if words and not any(w[:6] in stems for w in words):
+                findings.append({"compromise": " ".join(words), "section": section,
+                                 "sentence": paper_coherence._excerpt(sentence)})
+    return _entry("missing-limitation", findings, rule)
+
+
+# ----------------------------------------------------------------- figure load
+
+_STYLE_RE = re.compile(r"([\w-]+)/\.(?:style|append style)(?:\s+(?:n|2) args)?\s*=\s*\{")
+_ARROW_RE = re.compile(r"<?-\s*\{?\s*(?:>|Stealth|Latex|Triangle|To\b|Straight|latex|stealth|Computer)|->|<-|-\||\barrow(?:key)?s?\b(?!\w)")
+_FOREACH_RE = re.compile(r"\\foreach\s+[^{]*?in\s*\{")
+
+
+def _group(text: str, start: int, pair: str = "{}") -> int:
+    """Index past the bracket closing the one at `start`, or the end."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += (text[i] == pair[0]) - (text[i] == pair[1])
+        if depth == 0:
+            return i + 1
+    return len(text)
+
+
+def _expand(text: str) -> str:
+    """`\\foreach` bodies repeated once per item; an ellipsis list counts its
+    written items."""
+    for _ in range(20):
+        match = _FOREACH_RE.search(text)
+        if not match:
+            return text
+        end = _group(text, match.end() - 1)
+        items, depth = 1, 0
+        for char in text[match.end():end - 1]:
+            depth += (char in "{([") - (char in "})]")
+            items += char == "," and depth == 0
+        body = re.compile(r"\s*").match(text, end).end()
+        close = _group(text, body) if text[body:body + 1] == "{" else (text.find(";", body) + 1 or len(text))
+        inner = text[body + 1:close - 1] if text[body:body + 1] == "{" else text[body:close]
+        text = text[:match.start()] + (inner + "\n") * items + text[close:]
+    return text
+
+
+def _styles(tex: str) -> dict[str, str]:
+    return {m.group(1): tex[m.end():_group(tex, m.end() - 1) - 1] for m in _STYLE_RE.finditer(tex)}
+
+
+def _has(options: str, styles: dict, test, seen: frozenset = frozenset()) -> bool:
+    """Whether `options`, or a style it uses, satisfies `test`."""
+    if test(options):
+        return True
+    words = {re.split(r"[=/]", part, maxsplit=1)[0].strip() for part in re.split(r",(?![^{]*\})", options)}
+    return any(_has(styles[w], styles, test, seen | {w}) for w in words & set(styles) if w not in seen)
+
+
+def diagram_load(tex: str) -> dict:
+    """`{"arrows", "boxes"}` of a TikZ source."""
+    tex = re.sub(r"(?<!\\)%.*", "", tex)
+    styles = _styles(tex)
+    begin = tex.find("\\begin{tikzpicture}")
+    body = _expand(tex[begin:] if begin != -1 else tex)
+    # A style's own definition is not a drawing.
+    body = re.sub(r"[\w-]+/\.style", " ", body)
+    arrows = boxes = 0
+    for match in re.finditer(r"\\(?:draw|path)\s*\[", body):
+        end = _group(body, match.end() - 1, "[]")
+        arrows += _has(body[match.end():end - 1], styles, lambda o: _ARROW_RE.search(o) is not None)
+        boxes += match.group(0).startswith("\\draw") and re.search(
+            r"\)\s*rectangle\b", body[end:(body.find(";", end) + 1) or len(body)]) is not None
+    for match in re.finditer(r"(?<![A-Za-z])node\s*\[", body):
+        end = _group(body, match.end() - 1, "[]")
+        label = re.compile(r"\s*(?:\([^)]*\)\s*)?(?:at\s*\((?:[^()]|\([^()]*\))*\)\s*)?\{").match(body, end)
+        text = body[label.end():_group(body, label.end() - 1) - 1] if label else ""
+        boxes += bool(text.strip()) and _has(
+            body[match.end():end - 1], styles, lambda o: re.search(r"(?<![\w-])draw(?!\s*=\s*none)(?![\w-])", o) is not None)
+    return {"arrows": arrows, "boxes": boxes}
+
+
+def check_figure_load(segs, inputs: dict) -> dict:
+    rule = f"a printed diagram has more than {MAX_ARROWS} arrows or {MAX_BOXES} boxes; split it or drop what the text says"
+    diagrams = inputs.get("diagrams") or {}
+    if not diagrams:
+        return _entry("figure-load", [], rule, reason="NO_PRINTED_DIAGRAM")
+    loads = {name: diagram_load(tex) for name, tex in sorted(diagrams.items())}
+    findings = [{"figure": name, **load} for name, load in loads.items()
+                if load["arrows"] > MAX_ARROWS or load["boxes"] > MAX_BOXES]
+    return _entry("figure-load", findings, rule, evidence={"measured": loads})
+
+
+# --------------------------------------------------------- definition near use
+
+_EQUATION_RE = re.compile(r"\\begin\{(equation|align|gather|multline|eqnarray)\}(.*?)\\end\{\1\}", re.S)
+_TERM = r"\\(?:mathcal|mathscr|mathfrak)\{[A-Z]\}\s*_\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}|[A-Za-z0-9])"
+_DEFINED_RE = re.compile(r"(?:^|\\q?quad|\\\\|,|\\begin\{aligned\}|\\label\{[^}]*\})\s*&?\s*(" + _TERM + r")\s*&?\s*:?=")
+
+
+def check_definition_near_use(segs, inputs: dict) -> dict:
+    rule = ("a term defined by a numbered equation is used by no other equation of its subsection, only by one in a "
+            "later subsection")
+    methods = "\n".join(t for s, t in segs if s in paper_coherence.METHODS_SECTIONS)
+    if not methods.strip():
+        return _entry("definition-near-use", [], rule, reason="METHODS_SECTION_ABSENT")
+    equations = []
+    for number, part in enumerate(re.split(r"\\subsection\*?\{", methods)):
+        title = part[:_group("{" + part, 0) - 2] if number else ""
+        for match in _EQUATION_RE.finditer(part):
+            label = re.search(r"\\label\{([^}]*)\}", match.group(2))
+            equations.append((number, title, label.group(1) if label else "", match.group(2)))
+    key = lambda term: re.sub(r"\s+", "", term)  # noqa: E731
+    used = [{key(t) for t in re.findall(_TERM, body)} for *_, body in equations]
+    findings = []
+    for i, (number, title, label, body) in enumerate(equations):
+        for term in dict.fromkeys(_DEFINED_RE.findall(body)):
+            first = next((j for j in range(i + 1, len(equations)) if key(term) in used[j]), None)
+            if first is not None and equations[first][0] > number:
+                findings.append({"term": key(term), "defined_in": title, "equation": label,
+                                 "used_in": equations[first][1], "first_use": equations[first][2],
+                                 "equations_between": first - i - 1})
+    return _entry("definition-near-use", findings, rule)
+
+
+# ------------------------------------------------ results follow contributions
+
+def check_results_follow_contributions(segs, inputs: dict) -> dict:
+    rule = "the results take up the contributions in the order couplings.json facts.contributions declares"
+    declared = [c for c in inputs.get("contributions") or [] if isinstance(c, str) and c.strip()]
+    if len(declared) < 2:
+        return _entry("results-follow-contributions", [], rule, reason="NO_DECLARED_CONTRIBUTIONS")
+    text = "\n\n".join(t for s, t in segs if s in _RESULTS)
+    if not text.strip():
+        return _entry("results-follow-contributions", [], rule, reason="RESULTS_SECTION_ABSENT")
+    patterns = {c: re.compile(r"(?<!\w)" + r"[\s~-]+".join(map(re.escape, re.split(r"[\s-]+", c.strip()))), re.I)
+                for c in declared}
+    order = []
+    # A text that names two contributions announces or compares; one that names a single one takes it up. Where
+    # subsection titles name contributions, they and the text before the first of them decide: a paragraph under
+    # another title mentions a contribution in passing.
+    parts = re.split(r"\\(?:sub)+section\*?\{", paper_coherence._prose(text))
+    titles = [part[:_group("{" + part, 0) - 2] for part in parts[1:]]
+    titled = any(p.search(title) for p in patterns.values() for title in titles)
+    for unit in [parts[0], *titles] if titled else re.split(r"\n\s*\n", "\n\n".join(parts)):
+        named = [c for c, p in patterns.items() if p.search(unit)]
+        if len(named) == 1 and named[0] not in order:
+            order.append(named[0])
+    expected = [c for c in declared if c in order]
+    findings = [{"order": order, "declared": declared}] if order != expected else []
+    return _entry("results-follow-contributions", findings, rule, evidence={"order": order})
+
+
+# ---------------------------------------------------------------- author names
+
+_PARTICLES = ("de", "del", "della", "di", "da", "dos", "du", "van", "von", "der", "den", "ter", "ten", "la", "le", "el", "al")
+
+
+def _particle_surnames(entries: dict) -> dict[str, str]:
+    """`{bare surname: full surname}` for the first authors of `refs.bib`
+    whose surname opens with a particle, unless another author's surname is
+    the bare form itself."""
+    firsts, whole = {}, set()
+    for entry in entries.values():
+        for i, name in enumerate(re.split(r"\s+and\s+", entry.get("author") or "")):
+            name = paper_bib.plain_text(name).strip()
+            words = name.split()
+            surname = name.split(",")[0].strip() if "," in name else " ".join(
+                words[next((j for j, w in enumerate(words) if j and w.lower() in _PARTICLES), len(words) - 1):])
+            parts = surname.split()
+            lead = next((j for j, w in enumerate(parts) if w.lower() not in _PARTICLES), 0)
+            if lead and i == 0:
+                firsts[" ".join(parts[lead:])] = surname
+            elif not lead and surname:
+                whole.add(surname)
+    return {bare: full for bare, full in firsts.items() if bare not in whole}
+
+
+def check_author_names(segs, inputs: dict) -> dict:
+    rule = ("every author carries an ORCID iD, or the title block says the author has none; a cited surname keeps the "
+            "particle it has in refs.bib")
+    findings, reason, block = [], None, None
+    tex = inputs.get("tex") or ""
+    # A frame leaves an empty `\author{}` in the preamble; the last filled one is the paper's.
+    for match in re.finditer(r"\\author\s*\{(?!\s*\})", tex):
+        try:
+            block, reason = paper_venue.parse_author_block(tex[match.start():]), None
+        except Refused:
+            block, reason = None, "TITLE_BLOCK_UNREAD"
+    for author in (block or {}).get("authors", []):
+        surname = author["name"].split()[-1]
+        waived = re.search(r"\bno ORCID\b[^\n]*" + re.escape(surname) + r"|" + re.escape(surname) + r"[^\n;,]*\bno(?:ne| ORCID)\b",
+                           inputs.get("tex") or "")
+        if not author["orcid"] and not waived:
+            findings.append({"author": author["name"], "problem": "no ORCID iD"})
+    surnames = _particle_surnames(inputs.get("bibliography") or {})
+    for section, text in segs:
+        readable = re.sub(r"\s+", " ", paper_consistency._readable(text))
+        for bare, full in surnames.items():
+            particle = full[:-len(bare)].strip()
+            for match in re.finditer(r"(?<![\w-])" + re.escape(bare) + r"(?=(?:'s)?\s+(?:et al|and [A-Z]|\(?(?:19|20)\d\d))", readable):
+                if not readable[:match.start()].rstrip().lower().endswith(particle.lower()):
+                    findings.append({"surname": bare, "expected": full, "section": section,
+                                     "problem": "the surname lost its particle"})
+    unique = [f for i, f in enumerate(findings) if f not in findings[:i]]
+    if reason and not unique:
+        return _entry("author-names", [], rule, reason=reason)
+    return _entry("author-names", unique, rule, evidence={"title_block": reason or ("read" if block else "absent")})
+
+
+# --------------------------------------------------------------- pipeline voice
+
+_TOOL = (r"(?:(?:generative |autonomous )?AI (?:coding )?(?:agents?|assistants?|tools?)|coding (?:agents?|assistants?)"
+         r"|(?:large )?language models?|LLMs?|ChatGPT|GPT-?\d\S*|Claude(?: Code)?|Codex|Copilot|Gemini|papersmith)")
+_MADE = r"(?:written|drafted|produced|executed|implemented|generated|run|coded|prepared|built|developed|conducted|carried out)"
+_WORK = (r"(?:implementations?|codes?|scripts?|runs?|replications?|experiments?|analys[ei]s|manuscript|paper|text|drafts?"
+         r"|figures?|tables?|results|software|pipeline|study|work)")
+_PIPELINE_RE = re.compile(
+    rf"\b{_WORK}\b[^.]{{0,120}}?\b{_MADE}\b[^.]{{0,60}}?\b(?:by|with|using|through)\b[^.]{{0,30}}?\b{_TOOL}"
+    rf"|\b{_TOOL}\b[^.]{{0,30}}?\b(?:wrote|drafted|produced|executed|implemented|generated|ran|coded|prepared|built)\b"
+    rf"[^.]{{0,60}}?\b(?:the|our|this|all)\b[^.]{{0,40}}?\b{_WORK}\b", re.I)
+
+
+def check_pipeline_voice(segs, inputs: dict) -> dict:
+    rule = ("a sentence outside the AI-use declaration says an AI agent or a language model made part of the work; "
+            "the declaration is the one place for it")
+    findings = [{"section": section, "sentence": paper_coherence._excerpt(sentence)}
+                for section, sentence in paper_coherence._section_sentences(segs)
+                if section != "back-matter" and _PIPELINE_RE.search(sentence)]
+    return _entry("pipeline-voice", findings, rule)
+
+
+# ----------------------------------------------------------- citation commands
+
+def check_citation_command(segs, inputs: dict) -> dict:
+    rule = "an author-naming citation command is used under a reference style that prints no author names"
+    tex = inputs.get("tex") or ""
+    style = re.search(r"\\bibliographystyle\{([^}]+)\}", paper_venue.strip_comments(tex))
+    styles = {"main.tex": style.group(1).strip() if style else None, **(inputs.get("venue_styles") or {})}
+    findings = [{"where": where, "style": bst, "count": len(found),
+                 "citations": list(dict.fromkeys(f"{c['command']}{{{c['keys']}}}" for c in found))}
+                for where, bst in styles.items() if (found := paper_venue.author_citations(tex, bst))]
+    return _entry("citation-command-fits-style", findings, rule, evidence={"styles": styles})
+
+
+# ------------------------------------------------------------------ assembling
+
+_FUNCTIONS = {
+    "compared-not-reviewed": check_compared_not_reviewed, "code-style-name": check_code_style_name,
+    "spelling-variant": check_spelling_variant, "missing-limitation": check_missing_limitation,
+    "figure-load": check_figure_load, "definition-near-use": check_definition_near_use,
+    "results-follow-contributions": check_results_follow_contributions, "author-names": check_author_names,
+    "pipeline-voice": check_pipeline_voice, "citation-command-fits-style": check_citation_command,
+}
+
+
+def run(main_tex: bytes, inputs: dict) -> list[dict]:
+    """One entry per `EDITORIAL_CHECKS` member, in that order. A check that
+    raises on unusual bytes reads `unmeasured` (`CHECK_FAILED`)."""
+    inputs = {"tex": main_tex.decode("utf-8", errors="replace"), **inputs}
+    entries = []
+    for check in EDITORIAL_CHECKS:
+        try:
+            entries.append(_FUNCTIONS[check](paper_coherence.segments(main_tex), inputs))
+        except Exception as exc:  # noqa: BLE001 -- reported, never raised
+            entries.append(_entry(check, [], f"the check could not run ({type(exc).__name__}: {exc})"[:300],
+                                  reason="CHECK_FAILED"))
+    return entries
+
+
+def gather(paper_dir: Path, consistency: dict) -> dict:
+    """The inputs `paper_consistency.gather` already read, plus the
+    `couplings.json` records, the bibliography and the TikZ source of every
+    printed diagram."""
+    paper_dir = Path(paper_dir).resolve()
+    record = paper_consistency._json(paper_dir / "couplings.json")
+    facts = record.get("facts") if isinstance(record.get("facts"), dict) else {}
+    contributions = facts.get("contributions")
+    try:
+        bibliography = paper_bib.parse_bib((paper_dir / "refs.bib").read_text(encoding="utf-8", errors="replace"))
+    except (OSError, ValueError):
+        bibliography = {}
+    try:
+        tex = re.sub(r"(?<!\\)%.*", "", (paper_dir / "main.tex").read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        tex = ""
+    diagrams = {}
+    for name in dict.fromkeys(paper_consistency._GRAPHICS_RE.findall(tex)):
+        stem = Path(name.strip()).name.removesuffix(".pdf")
+        source = paper_dir / "Figures" / f"{stem}.tex"
+        if source.is_file():
+            diagrams[f"Figures/{stem}.tex"] = source.read_text(encoding="utf-8", errors="replace")
+    venue_styles = {}
+    for path in sorted((paper_dir / "venues").glob("*/requirements.json")):
+        style = paper_consistency._json(path).get("reference_style")
+        if isinstance(style, dict) and isinstance(style.get("bst"), str):
+            venue_styles[f"venues/{path.parent.name}"] = style["bst"]
+    return {**consistency, "venue_styles": venue_styles, "spelling": record.get("spelling"), "compromises": record.get("compromises"),
+            "contributions": contributions if isinstance(contributions, list) else [],
+            "bibliography": bibliography, "diagrams": diagrams}

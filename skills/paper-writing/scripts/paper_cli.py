@@ -137,6 +137,7 @@ import paper_reorder  # noqa: E402 -- daprosero-backlog S6.4 (#184 item 4): `reo
 import paper_frame  # noqa: E402 -- paper-frame-venue-front-matter S2: `skeleton --frame` writes the canonical document frame around the blocks; `write` reuses its heading check (`DRAFT_SECTION_HEADING`)
 import paper_coherence  # noqa: E402 -- daprosero-backlog T5: `verify`'s caption and coherence checks; imported for the roster derivation and ModuleCompletenessTests
 import paper_consistency  # noqa: E402 -- `verify`'s data, source, name and symbol checks
+import paper_editorial  # noqa: E402 -- `verify`'s checks of what an outside reader sees
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
 from impl_refusals import Refused  # noqa: E402
@@ -3411,8 +3412,11 @@ def cmd_verify(args: argparse.Namespace) -> dict:
     report = paper_verify.attach_coherence(
         report, paper_coherence.run_guarded(evidence.main_tex_bytes, evidence.record))
     # The manuscript against its data, cited sources, declared names and symbols.
-    report = paper_verify.attach_consistency(
-        report, paper_consistency.run(evidence.main_tex_bytes, paper_consistency.gather(paper_dir)))
+    inputs = paper_consistency.gather(paper_dir)
+    report = paper_verify.attach_consistency(report, paper_consistency.run(evidence.main_tex_bytes, inputs))
+    # What a reader outside the project sees: advisory, never counted.
+    report = paper_verify.attach_editorial(
+        report, paper_editorial.run(evidence.main_tex_bytes, paper_editorial.gather(paper_dir, inputs)))
     # S7, D9: a study workspace's manuscript diffed against its locked protocol and analysis log.
     study = _study_inputs(paper_dir)
     report = paper_verify.attach_study(report, paper_coherence.run_study_guarded(

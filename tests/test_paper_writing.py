@@ -7251,6 +7251,18 @@ class CouplingOneTests(unittest.TestCase):
         self.assertIn("abstract-contrib", result["evidence"]["reading_blocks"])
         self.assertNotIn("abstract-contrib", result["evidence"]["enumerating_blocks"])
 
+    def test_a_block_that_names_one_contribution_only_reads_the_fact(self) -> None:
+        reader = b"In brief: Adaptive Caching cuts overhead under load.\n"
+        mutated = dataclasses.replace(
+            self.evidence,
+            block_bodies={**self.evidence.block_bodies, "abstract-contrib": reader},
+        )
+
+        result = paper_verify.check_contribution_list(mutated)
+
+        self.assertEqual(result["verdict"], "pass")
+        self.assertIn("abstract-contrib", result["evidence"]["reading_blocks"])
+
     def test_no_block_enumerating_the_contributions_fails(self) -> None:
         reader = b"The system cuts overhead under load.\n"
         blocks, _ = self.evidence.blocks_by_fact["contributions"]

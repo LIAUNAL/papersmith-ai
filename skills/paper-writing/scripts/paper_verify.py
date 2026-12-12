@@ -369,11 +369,11 @@ def check_contribution_list(evidence, *, optional_block_ids: frozenset = frozens
     reported, either alone flips the verdict to `fail`.
 
     Only a block that **enumerates** the contributions is held to the list:
-    one whose bytes name at least one declared contribution literally. A
-    block that requires the fact but names none of them (a title, an
-    abstract's background, a related-work synthesis) only reads it, and is
-    listed under `reading_blocks` instead of failing. A block naming some
-    but not all of them still fails, and so does a paper in which no block
+    one whose bytes name at least two declared contributions literally (or
+    the only one declared). A block that requires the fact but names fewer (a
+    title, an abstract's background, a paragraph on one contribution) only
+    reads it, and is listed under `reading_blocks` instead of failing. A block
+    naming two but not all of them still fails, and so does a paper in which no block
     enumerates the list at all.
 
     `optional_block_ids`: see `_optional_block_absence_reason`. Checked
@@ -409,7 +409,7 @@ def check_contribution_list(evidence, *, optional_block_ids: frozenset = frozens
             "name": f"{block_id}:first-occurrence-order", "source": "derived",
             "origin": "main.tex block bytes",
         })
-        if not order:
+        if len(order) < min(2, len(declared)):
             reading.append(block_id)
             continue
         enumerating.append(block_id)
@@ -1531,6 +1531,29 @@ def attach_consistency(report: dict, consistency: list) -> dict:
             raise AssertionError(f"consistency entry {entry.get('check')!r} is not an advisory warning")
     return {**report, "consistency": list(consistency),
             "clean": report.get("clean", False) and hard["verdict"] != "fail"}
+
+
+#: The editorial checks `paper_editorial.run` computes one level up in
+#: `cmd_verify`, reported under their own `editorial` key. All are warnings
+#: and none changes `clean`. `tests/test_paper_editorial.py` holds this roster
+#: equal to the module's own.
+EDITORIAL_CHECKS: tuple[str, ...] = (
+    "compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
+    "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
+    "citation-command-fits-style",
+)
+
+
+def attach_editorial(report: dict, editorial: list) -> dict:
+    """`report` plus `editorial`, one advisory entry per `EDITORIAL_CHECKS`
+    member. A malformed list is a programming error, raised rather than
+    shipped."""
+    if [entry.get("check") for entry in editorial] != list(EDITORIAL_CHECKS):
+        raise AssertionError("editorial entries must follow EDITORIAL_CHECKS exactly")
+    for entry in editorial:
+        if entry.get("verdict") not in _COHERENCE_VERDICTS or entry.get("severity") != "warning":
+            raise AssertionError(f"editorial entry {entry.get('check')!r} is not an advisory warning")
+    return {**report, "editorial": list(editorial)}
 
 
 #: The qualitative check (S8, decision K3): every participant quote of the

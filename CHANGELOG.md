@@ -31,6 +31,14 @@ number is `0`, breaking changes can still arrive without a major bump.
 - **`couplings.json` `entities`**: the display name, forbidden aliases, dataset
   folder and order of every dataset, method and metric. Without it the two checks
   that need it read `unmeasured`.
+- **Editorial checks in `verify`** (`paper_editorial.py`, its own `editorial` key),
+  ten warnings that never change `clean`: `compared-not-reviewed`,
+  `code-style-name`, `spelling-variant`, `missing-limitation`, `figure-load`,
+  `definition-near-use`, `results-follow-contributions`, `author-names`,
+  `pipeline-voice` and `citation-command-fits-style`.
+- **`couplings.json` `own`, `compromises` and `spelling`**: a method of this paper,
+  which needs no citation; the compromises the Limitations must name; the English
+  variant. All optional.
 - **`venue build` refuses `CITATION_COMMAND_UNPRINTABLE`**: `\citet` and its kin
   under a reference style that prints no author names came out as `(author?)`.
 - **`/datasets facts`** and `prepare --views`: `datasets/<slug>/data-facts.json`
@@ -40,6 +48,11 @@ number is `0`, breaking changes can still arrive without a major bump.
 
 - A workspace whose manuscript already copies seven words from a cited, ingested
   source reads `clean: false` until the sentence is restated or quoted.
+
+### Fixed
+
+- `contribution-list` no longer fails on a block that names a single contribution:
+  a block enumerates the list when it names two of them, or the only one declared.
 
 ## 0.90.1
 

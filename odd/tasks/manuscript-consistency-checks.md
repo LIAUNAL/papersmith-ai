@@ -8,6 +8,9 @@ Objective: catch the defects a coauthor found in a manuscript that `verify` and 
 - S4 counts come from `datasets/<slug>/data-facts.json`, measured by `/datasets prepare` or `/datasets facts`, never typed by hand. An undeclared feature count stays `null`.
 - S5 names, forbidden variants and dataset order are declared in `couplings.json` `entities`; text, captions, tables, the supplement and the figures' own text are read.
 - S6 a paper without declarations keeps its verdict: warnings read `unmeasured`.
+- S7 operator, 2026-12-12, verbatim: «dale, corre el experimento C18f e implementa el grupo 2». Group 2 as proposed: R4 `compared-not-reviewed`, R6 `code-style-name`, R10 `spelling-variant`, R12 `missing-limitation`, R16 `figure-load`, R20 one contribution name does not enumerate, R23 `definition-near-use`, R27 `results-follow-contributions`, R29 `author-names`, R32 `citation-command-fits-style`, R34 `pipeline-voice`.
+- S8 only R32 blocks, and only `venue build` (`CITATION_COMMAND_UNPRINTABLE`). The rest are warnings under `verify`'s `editorial` key and never change `clean`.
+- S9 each rule warns on the version the coauthor read where that version had the defect, and is quiet on the corrected one.
 
 ## Tasks
 | ID | Specs | Route | Status |
@@ -15,6 +18,7 @@ Objective: catch the defects a coauthor found in a manuscript that `verify` and 
 | T1 | S4 | inline | done (3969b783): `datasets facts` |
 | T2 | S2, S3, S5, S6 | inline | done (446caf71, 4488bd30): `paper_consistency.py`, `verify`, `write`, `couplings` |
 | T3 | S1 | inline | done: docs, CHANGELOG, full suite, check on the manuscript that motivated the rules |
+| T4 | S7, S8, S9 | inline | in progress: `paper_editorial.py`, `venue build`, `contribution-list`, `couplings` |
 
 ## Log
 - L1 (2026-12-12): operator request as in S1. The main checkout held uncommitted work of another branch, so this runs in its own worktree.
@@ -22,3 +26,5 @@ Objective: catch the defects a coauthor found in a manuscript that `verify` and 
 - L3 (2026-12-12): Risk: item 3 (a new check makes `verify` unclean and `write` refuse in existing workspaces). An independent verifier reproduced ten defects; fixed in 4488bd30 with a test each: quotation forms, `write` and `verify` exemptions, hand-edited `entities`, a run of bare numbers, the title without a sidecar, the index set `\mathcal{K}`, measured views lost by a second `prepare`. Kept on purpose: a stock phrase of seven words counts as copied; the count warnings also fire on subsets (`1,000 samples for tuning`); `$\mathcal{K}$ denotes the classes` beside `k=1,\dots,K` still warns, because `Q` and `\mathcal{Q}` is the clash the coauthor reported; extreme synthetic inputs are slow. The recheck confirmed the fixes and found one evasion (a copy between two inch marks), also fixed.
 - L4 (2026-12-12): native review off for this clone, so none was started. Two definitions of one idea under two symbols stay undetected.
 - L5 (2026-12-12): full suite on 4488bd30: 12567 passed, 3 failed. The version hygiene test asks for a version bump, which the release makes. `test_mcp_tools` audits the workspace with the papersmith installed from the main checkout, which lacks the new file; with this branch's source the audit is clean. `test_the_toy_targets_left_nothing_behind` was run again alone.
+- L6 (2026-12-12): operator request as in S7.
+- L7 (2026-12-12): on the version the coauthor read, nine of the ten checks warn: 43 arrows and 32 boxes in the overview diagram, seven British words in an American text, a transductive step absent from the limitations, four loss terms used two subsections later, results that open on the second contribution, underscore names, an author without ORCID iD, the AI-pipeline sentence, and six `\citet` the KBS style cannot print. On the corrected version only `code-style-name` still warns, on condition names the authors kept. `compared-not-reviewed` found nothing in either version, so only its tests prove it.

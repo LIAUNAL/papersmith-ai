@@ -67,7 +67,7 @@ read-only, untracked like `main.tex` itself.** `couplings` is its producer:
 [...], "results_artefacts": [...]}, "future_work": {"directions": [{"id":
 ..., "limitation": ..., "cite_key": ...}, ...]}, "citation_policy":
 {"cite_once": true}, "entities": {"datasets": [...], "methods": [...], "metrics":
-[...]}}` — every field but `blocks` optional (`citation_policy`
+[...]}, "compromises": [{"id": ..., "terms": [...]}], "spelling": "american"}` — every field but `blocks` optional (`citation_policy`
 is the opt-in rule that each source is cited once and cross-referenced
 afterwards), `paper_couplings.validate_couplings_shape` checked
 BEFORE a byte is written, so a malformed shape is diagnosed at write time
@@ -127,6 +127,19 @@ themselves.
 ```
 
 `name` is what the reader sees, `aliases` are forbidden in print (code names, earlier names), `slug` is the dataset's folder under `datasets/`, and the order of `datasets` is the order every list, table and figure follows.
+
+**Editorial checks.** `verify` also reports, under its own `editorial` key, ten checks computed by `paper_editorial.py`: what a reader outside the project sees first. All are warnings (`pass`, `warn` or `unmeasured`); none changes `clean`.
+
+- `compared-not-reviewed`: a method declared under `entities.methods` is named in the results and not introduced before them. A published method needs a sentence or table row with its name and a `\cite`; one marked `"own": true` (this paper's method, or a variant built for it) needs only a mention.
+- `code-style-name`: a name with an underscore (`consensus_mreg`) is printed in the text, the supplement or a figure. A declared entity `name`, math, labels, paths, file names and the back matter pass.
+- `spelling-variant`: British and American spellings of common words. The variant is `spelling` (`american` or `british`), else the babel option; with neither, only a paper that mixes both is reported, on its rarer side. Quotations and capitalized names pass, and `-ize` counts for neither.
+- `missing-limitation`: a compromise of the methods is absent from the Limitations section: one declared under `compromises` (none of its `terms`, matched at the start of a word, is there), or a clause that says it is reported among the limitations.
+- `figure-load`: a printed TikZ diagram has more than 15 arrows or 15 boxes. `\foreach` is expanded; what a macro draws is not counted.
+- `definition-near-use`: a calligraphic term (`\mathcal{L}_{\mathrm{vd}}`) is defined by a numbered equation and used next by an equation of a later subsection.
+- `results-follow-contributions`: the results take up `facts.contributions` in another order. The subsection titles and the text before the first of them decide; without such titles, each paragraph that names a single contribution does.
+- `author-names`: an author of the title block has no ORCID iD (a comment `% no ORCID: <surname>` waives it), or a cited surname lost the particle it has in `refs.bib` (`Swaef et al.` for `De Swaef`).
+- `pipeline-voice`: a sentence outside the back matter says an AI agent or a language model wrote, ran or built part of the work. The AI-use declaration is the one place for it.
+- `citation-command-fits-style`: `\citet`, `\citeauthor` or a sibling is used under a style that prints no author names (`elsarticle-num`, `IEEEtran`, `plain`, ...), in the paper or in a venue it is adapted to. `venue build` refuses the same as `CITATION_COMMAND_UNPRINTABLE`.
 
 **Study checks (S7).** In a workspace with a study protocol (a managed revision under `protocol/`, `study/protocol.lock.json` or `analysis/log.jsonl`), `verify` also reports, under its own `study` key, four checks computed by `paper_coherence.run_study` from the manuscript, its `outcomes` fact and the disk read of `skills/_core/empirical/analysis_log.py` (`manuscript_inputs`). An applied-AI or review workspace has none of these files and gets no `study` key: its report is unchanged. In a study workspace whose kit does not ship that module, or whose module fails, the four checks are still reported, `unmeasured` (`CHECK_FAILED`) with the reason under `evidence.unavailable`, so the hard check never disappears silently.
 
