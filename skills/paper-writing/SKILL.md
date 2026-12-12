@@ -19,7 +19,7 @@ block keeps its body and digest.
 
 ## What this skill ships today
 
-Thirty-four verbs, wired into one front door (`scripts/paper_cli.py`):
+Thirty-five verbs, wired into one front door (`scripts/paper_cli.py`):
 `scaffold`, `status`, `open`, `substitute` (the block-substitution engine),
 `contract`, `readiness`, `order` (the section contract reader —
 `the-contract-is-data-not-code`), `phases` (the read-only "what can I write
@@ -56,6 +56,8 @@ evidence-classed papers carry no verdict yet), and `exhaustion`
 exhaustion state -- lists only, never deletes), `figure optimize`/`figure provenance`/`figure audit` (the TikZ optimizer, the manifest's script-and-data record, and the figure-prose semantic auditor), and the `venue` group
 (`select`, `requirements`, `acquire`, `diff`, `plan`, `approve`, `build`, `status`, `list` -- adapting the
 manuscript to a chosen journal under `paper/venues/<slug>/`; "Venue adaptation" in `references/venue.md`), and
+`recheck` (judges the blocks a whole-paper revision wrote with `substitute` or `humanize`;
+"Revising the whole paper" in `references/write.md`),
 `reorder` (moves canonical back-matter blocks into the order `verify`'s
 `back-matter-order` check expects; "Putting back matter in order" in `references/verify.md`),
 `bib` (`refs.bib` management, never hand-typed), `ai_audit` and `humanize`
@@ -223,7 +225,7 @@ Section reference: `references/written-in-english.md`. Read it before drafting, 
 
 Section reference: `references/prose-pass.md`. Read it before `ai_audit` or `humanize`.
 
-Section reference: `references/write.md`. Read it before running `write` or delegating a draft, its contract audit, its grounding audit or a style sample.
+Section reference: `references/write.md`. Read it before running `write` or `recheck`, or delegating a draft, its contract audit, its grounding audit or a style sample.
 
 Section reference: `references/render.md`. Read it before `render`, `place` or any `figure` verb.
 

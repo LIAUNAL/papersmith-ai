@@ -455,3 +455,28 @@ something neither of those two functions' contracts admit. Runs inside
 `write_block`, after the verbatim check above and before `substitute`, so a
 draft failing both checks always names `SOURCE_SECTION_VERBATIM` first —
 copying is decided before meaning.
+
+## Revising the whole paper
+
+A revision that answers a coauthor or the final judge often touches most of the
+paper, and it moves prose with `substitute` or `humanize --apply`, which no
+judge reads. `recheck` says which blocks are owed a judgment and takes it over
+the text already in `main.tex`:
+
+1. `paper_cli.py recheck` lists every written block as `judged`, `fired`,
+   `stale` (its text or its contract changed since it was judged; `changed`
+   says which), `unjudged` or `undeclared` (no contract declares it), and the
+   `owed` ids. `write` records its own judgment, so a block it wrote reads
+   `judged` until it changes.
+2. `paper_cli.py recheck --section <id> --block <id>` runs the prose checks and
+   returns the block's text and the `disqualifiers` to rule on. Hand them to
+   the `contract-auditor`, as after `write --precheck`.
+3. `paper_cli.py recheck --section <id> --block <id> --audit <envelope>`
+   reconciles that account and records it: `judged`, or `fired` with every
+   bullet and span. Fix a fired block and judge it again.
+
+`recheck` never edits `main.tex`, spends no attempt of `write`'s budget and
+reconciles no evidence (`"evidence": "not reconciled"`): a block that gained a
+claim goes through `write`. The record is `paper/.paper-writing/judgments.json`.
+It refuses `RECHECK_TARGET_INCOMPLETE` when `--section` and `--block` do not
+come together, and `RECHECK_BLOCK_EMPTY` for a block with no text.

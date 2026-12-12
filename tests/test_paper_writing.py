@@ -9037,8 +9037,12 @@ class RefusalRosterTests(unittest.TestCase):
 
         249 -> 250 (manuscript-consistency-checks): `venue build` refuses a
         citation command its reference style cannot print
-        (CITATION_COMMAND_UNPRINTABLE)."""
-        self.assertEqual(len(reachable_paper_refusal_codes()), 250)
+        (CITATION_COMMAND_UNPRINTABLE).
+
+        250 -> 252 (manuscript-consistency-checks, S13): `recheck` adds
+        RECHECK_TARGET_INCOMPLETE and RECHECK_BLOCK_EMPTY.
+        """
+        self.assertEqual(len(reachable_paper_refusal_codes()), 252)
 
 
 class ObjectiveNorthTests(unittest.TestCase):

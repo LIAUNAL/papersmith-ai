@@ -138,6 +138,8 @@ import paper_frame  # noqa: E402 -- paper-frame-venue-front-matter S2: `skeleton
 import paper_coherence  # noqa: E402 -- daprosero-backlog T5: `verify`'s caption and coherence checks; imported for the roster derivation and ModuleCompletenessTests
 import paper_consistency  # noqa: E402 -- `verify`'s data, source, name and symbol checks
 import paper_editorial  # noqa: E402 -- `verify`'s checks of what an outside reader sees
+import paper_framework  # noqa: E402,F401 -- the papersmith paper's own reference record, cited by the AI-use declaration; raises no `Refused` of its own
+import paper_recheck  # noqa: E402 -- `recheck` judges blocks a revision wrote with `substitute` or `humanize`
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
 from impl_refusals import Refused  # noqa: E402
@@ -684,6 +686,9 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "BLOCK_UNKNOWN": WORK_STATE,
     "F5_INVARIANT_VIOLATION": WORK_STATE,
     "TARGET_SCORE_UNMET": WORK_STATE,
+    # --- judging the text already on disk (recheck, paper_recheck.py) -----
+    "RECHECK_TARGET_INCOMPLETE": INVOCATION_DEFECT,
+    "RECHECK_BLOCK_EMPTY": WORK_STATE,
     # --- the final judge's rounds (review, paper_review.py) ---------------
     "REVIEW_INPUT_UNREADABLE": INVOCATION_DEFECT,
     "REVIEW_ROUND_INVALID": INVOCATION_DEFECT,
@@ -3862,6 +3867,34 @@ def cmd_ai_audit(args: argparse.Namespace) -> dict:
         raise Refused("TARGET_REQUIRED", "One of --file, --draft, --block, or --all is required for ai_audit.")
 
 
+def cmd_recheck(args: argparse.Namespace) -> dict:
+    """The judgment a whole-paper revision owes: lists the written blocks no
+    judge has read as they stand, hands one block's disqualifiers to the
+    contract judge, or records its account. Never writes `main.tex`."""
+    paper_dir = paper_scaffold.resolve_paper_dir(args.paper)
+    sections_dir = paper_contract.resolve_sections_dir(args.sections)
+    if bool(args.section) != bool(args.block) or (args.audit and not args.block):
+        raise Refused("RECHECK_TARGET_INCOMPLETE",
+                      "give --section and --block together (--audit needs both), or neither to list what is owed")
+    if not args.block:
+        contracts = {}
+        for path in sorted(sections_dir.glob("*.md")):
+            header, body = paper_contract.parse(path.read_bytes())
+            contracts.update({f"{header.section}.{block['id']}": body.decode("utf-8") for block in header.blocks})
+        return paper_recheck.overview(paper_dir, contracts)
+    section_path = paper_contract.resolve_section_path(sections_dir, args.section)
+    header, body = paper_contract.parse(section_path.read_bytes())
+    block = _declared_block(header, args.section, args.block)
+    mode = paper_contract.resolve_mode(header, block)
+    contract = paper_write.BlockContract(
+        block_id=f"{args.section}.{args.block}", contract_prose=body.decode("utf-8"), contract_source=str(section_path),
+        citations_regime=block["citations"], mode=mode["value"] if mode is not None else None, requires_facts=(),
+        declared_blocks=tuple(entry["id"] for entry in header.blocks),
+    )
+    account = _load_audit_envelope(_resolve_repo_path(args.audit)) if args.audit else None
+    return paper_recheck.recheck(paper_dir, contract, account)
+
+
 def cmd_review(args: argparse.Namespace) -> dict:
     """Records one round of the `paper-reviewer`'s review of the assembled
     manuscript in `.papersmith/paper_review.json`, the file the dashboard's
@@ -4937,6 +4970,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_humanize.add_argument("--paper", default=None, help="override paper/ location")
 
+    p_recheck = sub.add_parser(
+        "recheck",
+        help="after a revision written with substitute or humanize: list the written blocks no judge has read as they "
+             "stand, or judge one over the text on disk. Never edits main.tex",
+    )
+    p_recheck.add_argument("--section", default=None, help="the section id of the block; with --block")
+    p_recheck.add_argument("--block", default=None,
+                           help="the block to judge: without --audit, returns its text and the disqualifiers to rule on")
+    p_recheck.add_argument("--audit", default=None,
+                           help="the contract-auditor's account of that block (the envelope `write --audit` takes); records it")
+    p_recheck.add_argument("--sections", default=None, help="override sections/ location")
+    p_recheck.add_argument("--paper", default=None, help="override paper/ location")
+
     p_review = sub.add_parser(
         "review",
         help="record one round of the paper-reviewer's review in .papersmith/paper_review.json "
@@ -4953,7 +4999,7 @@ COMMANDS = (
     "scaffold", "status", "open", "substitute", "contract", "readiness", "phases", "skeleton", "order",
     "declare", "bind", "mark", "separate", "observe", "plan", "resolve", "full_text", "bib", "validate",
     "write", "render", "place", "couplings", "verify", "figure", "packet", "reuse", "exhaustion", "venue",
-    "ai_audit", "humanize", "review", "translate", "reorder",
+    "ai_audit", "humanize", "review", "translate", "reorder", "recheck",
 )
 _COMMANDS = {
     "scaffold": cmd_scaffold,
@@ -4990,6 +5036,7 @@ _COMMANDS = {
     "review": cmd_review,
     "translate": cmd_translate,
     "reorder": cmd_reorder,
+    "recheck": cmd_recheck,
 }
 
 

@@ -66,6 +66,7 @@ PAPER_VERBS: tuple[str, ...] = (
     "review",
     "translate",
     "reorder",
+    "recheck",
 )
 
 #: The orchestrator CLI's own command roster (``cli._REGISTRY``).
@@ -1216,6 +1217,7 @@ _PAPER_MUTATING = (
                 Flag("source_md", "--source-md", path=True),
                 Flag("verdict", "--verdict", kind="enum", choices=("holds", "does-not-hold")),
                 Flag("reason", "--reason"),
+                Flag("scope", "--scope"),
                 Flag("cite_key", "--cite-key"),
                 Flag("identifier", "--identifier"),
                 Flag("resolver", "--resolver"),
@@ -1238,6 +1240,7 @@ _PAPER_MUTATING = (
                 Flag("source_md", "--source-md", path=True),
                 Flag("verdict", "--verdict", kind="enum", choices=("holds", "does-not-hold")),
                 Flag("reason", "--reason"),
+                Flag("scope", "--scope"),
                 Flag("cite_key", "--cite-key"),
                 Flag("identifier", "--identifier"),
                 Flag("resolver", "--resolver"),
@@ -1722,6 +1725,8 @@ PAPER_DISPOSITIONS: dict[str, str] = {
         # `reorder` reports its moves by default and rewrites main.tex with
         # `--apply`: read-only and writing halves under one verb, like `venue`.
         else "out" if verb == "reorder"
+        # `recheck` lists what is owed, or records a judge's account: mixed too.
+        else "out" if verb == "recheck"
         else "exposed"
     )
     for verb in PAPER_VERBS

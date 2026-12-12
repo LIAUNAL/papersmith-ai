@@ -511,6 +511,8 @@ def write_block(
     #    run that belongs in the "ten or more" denominator the falsifier
     #    counts against.
     paper_evidence.append_grounding_run(paper_dir, contract.block_id, source_grounding)
+    import paper_recheck  # noqa: PLC0415
+    paper_recheck.record(paper_dir, contract.block_id, result["digest"], contract.contract_prose, via="write")
 
     import paper_ai_metrics  # noqa: PLC0415
     style_quality = paper_ai_metrics.analyze_style(draft["latex"])

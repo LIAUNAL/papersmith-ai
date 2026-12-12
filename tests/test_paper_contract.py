@@ -2579,6 +2579,7 @@ _PAPER_CLI_SUITE_FILES = (
     "test_paper_ai_metrics.py",
     "test_paper_translate.py",
     "test_paper_reorder.py",
+    "test_paper_recheck.py",
 )
 
 

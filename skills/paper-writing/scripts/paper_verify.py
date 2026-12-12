@@ -1549,7 +1549,7 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
     "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
     "citation-command-fits-style", "contribution-caveat", "abstract-names", "constant-rationale", "inputs-listed",
-    "simpler-variant-discussed",
+    "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
 )
 
 

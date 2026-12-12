@@ -32,12 +32,19 @@ number is `0`, breaking changes can still arrive without a major bump.
   folder and order of every dataset, method and metric. Without it the two checks
   that need it read `unmeasured`.
 - **Editorial checks in `verify`** (`paper_editorial.py`, its own `editorial` key),
-  fifteen warnings that never change `clean`: `compared-not-reviewed`,
+  eighteen warnings that never change `clean`: `compared-not-reviewed`,
   `code-style-name`, `spelling-variant`, `missing-limitation`, `figure-load`,
   `definition-near-use`, `results-follow-contributions`, `author-names`,
   `pipeline-voice`, `citation-command-fits-style`, `contribution-caveat`,
-  `abstract-names`, `constant-rationale`, `inputs-listed` and
-  `simpler-variant-discussed`.
+  `abstract-names`, `constant-rationale`, `inputs-listed`,
+  `simpler-variant-discussed`, `number-dense-paragraph`,
+  `conclusion-repeats-results` and `pointer-holds-the-number`.
+- **`recheck`**: after a revision written with `substitute` or `humanize`, lists
+  the blocks no judge has read as they stand, and judges one over the text on disk.
+- **Coauthor rounds**: `revision_cycle coauthor-import <pdf>` reads a coauthor's
+  PDF annotations into a round, each with its page, the text it marks and the block
+  it falls in; `coauthor-set` records whether each one is done, declined or a
+  question, and the answer.
 - **Twenty-eight disqualifiers in the applied-AI contracts** (methods, set-up,
   results, related work, introduction, conclusions, abstract), from the same
   review: units of added terms, ranges, masks and blind spots of a score; a

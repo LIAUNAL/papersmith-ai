@@ -9072,7 +9072,8 @@ class NewlyCoveredSubjectRosterTests(unittest.TestCase):
         # manuscript to a chosen journal's template.
         # 32 -> 33: `translate`, the Spanish translation of the finished paper.
         # 33 -> 34: `reorder`, the canonical back-matter order (#184 item 4).
-        ("paper-writing", 34),
+        # 34 -> 35: `recheck`, the judgment a whole-paper revision owes.
+        ("paper-writing", 35),
     )
 
     def test_each_new_recipe_derives_a_real_nonempty_roster(self):
