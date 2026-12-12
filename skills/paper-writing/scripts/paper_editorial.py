@@ -33,6 +33,19 @@ In report order (`EDITORIAL_CHECKS`):
 - `citation-command-fits-style`: `\\citet` or another author-naming command
   under a reference style that prints no names, in the paper or in a venue it
   is adapted to. `venue build` refuses the same (`CITATION_COMMAND_UNPRINTABLE`).
+- `contribution-caveat`: a contribution item of the introduction carries a
+  concessive word (but, although, though, however, only, despite).
+- `abstract-names`: the abstract does not name the proposal (the first method
+  marked `"own": true`) or a declared dataset, by its name or an alias.
+- `constant-rationale`: a number fixed in a numbered equation of the methods or
+  the set-up has no sentence, there or in the supplement, that gives it with a
+  reason or a citation. The evidence lists every such number.
+- `inputs-listed`: a view `data-facts.json` measures is not named where the
+  data are described, or a printed figure shows only some of a dataset's views.
+- `simpler-variant-discussed`: an ablation or another arm that is not a
+  published method equals or beats the proposal in a results table, and no
+  later sentence names both. The evidence keeps every case and the sentences
+  that claim a joint gain, for the reviewer to judge.
 
 `run` is pure over its inputs; `gather` is the only disk read.
 """
@@ -54,11 +67,13 @@ from impl_refusals import Refused  # noqa: E402
 EDITORIAL_CHECKS: tuple[str, ...] = (
     "compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
     "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
-    "citation-command-fits-style",
+    "citation-command-fits-style", "contribution-caveat", "abstract-names", "constant-rationale", "inputs-listed",
+    "simpler-variant-discussed",
 )
 UNMEASURED_REASONS: tuple[str, ...] = (
     "NO_DECLARED_METHODS", "RESULTS_SECTION_ABSENT", "LIMITATIONS_SECTION_ABSENT", "NO_PRINTED_DIAGRAM",
-    "METHODS_SECTION_ABSENT", "NO_DECLARED_CONTRIBUTIONS", "TITLE_BLOCK_UNREAD", "CHECK_FAILED",
+    "METHODS_SECTION_ABSENT", "NO_DECLARED_CONTRIBUTIONS", "TITLE_BLOCK_UNREAD", "NO_CONTRIBUTION_ITEMS",
+    "NO_DECLARED_ENTITIES", "ABSTRACT_ABSENT", "NO_MEASURED_VIEWS", "NO_DECLARED_PROPOSAL", "CHECK_FAILED",
 )
 #: An overview diagram a reader can take in at once.
 MAX_ARROWS = MAX_BOXES = 15
@@ -522,6 +537,234 @@ def check_citation_command(segs, inputs: dict) -> dict:
     return _entry("citation-command-fits-style", findings, rule, evidence={"styles": styles})
 
 
+# ----------------------------------------------------------- contribution caveat
+
+_CAVEAT_RE = re.compile(r"\b(?:but|although|though|however|only|despite)\b", re.I)
+_NO_CAVEAT_RE = re.compile(r"\bnot only\b.{0,200}?\bbut(?: also)?\b|\b(?:read|write|append|text|image)-only\b|\ball but\b", re.I | re.S)
+_CONTRIBUTION_BLOCK_RE = re.compile(
+    r"^%% paper-writing block introduction\.block-4[ab]? begin\b.*?$(.*?)^%% paper-writing block introduction\.block-4[ab]? end\b",
+    re.S | re.M)
+_LIST_RE = re.compile(r"\\begin\{(itemize|enumerate)\}(.*?)\\end\{\1\}", re.S)
+
+
+def _contribution_items(segs, tex: str) -> list[str]:
+    """The contribution statements of the introduction: the items of its
+    contribution blocks, or of its last list when the file has no markers."""
+    blocks = "\n".join(paper_venue.strip_comments(m) for m in _CONTRIBUTION_BLOCK_RE.findall(tex))
+    if not blocks:
+        lists = [m.group(0) for s, t in segs if s == "introduction" for m in _LIST_RE.finditer(t)]
+        blocks = lists[-1] if lists else ""
+    parts = re.split(r"\\item\b(?:\s*\[[^\]]*\])?", blocks)
+    if len(parts) > 1:
+        return [re.sub(r"\\end\{(?:itemize|enumerate)\}.*", "", p, flags=re.S) for p in parts[1:]]
+    return paper_coherence.sentences(re.sub(r"\s+", " ", paper_coherence._prose(blocks)))
+
+
+def check_contribution_caveat(segs, inputs: dict) -> dict:
+    rule = ("a contribution item carries a concessive word (but, although, though, however, only, despite): state what the "
+            "contribution is, and leave its limit to the one place that states limits")
+    items = [re.sub(r"\s+", " ", paper_consistency._readable(i)).strip() for i in _contribution_items(segs, inputs.get("tex") or "")]
+    items = [i for i in items if i]
+    if not items:
+        return _entry("contribution-caveat", [], rule, reason="NO_CONTRIBUTION_ITEMS")
+    findings = [{"item": n, "words": sorted({w.lower() for w in words}), "text": paper_coherence._excerpt(item)}
+                for n, item in enumerate(items, start=1) if (words := _CAVEAT_RE.findall(_NO_CAVEAT_RE.sub(" ", item)))]
+    return _entry("contribution-caveat", findings, rule, evidence={"items": len(items)})
+
+
+# --------------------------------------------------------------- abstract names
+
+def check_abstract_names(segs, inputs: dict) -> dict:
+    rule = ("the abstract names the proposal (the first entities.methods entry marked own) and every declared dataset by "
+            "its declared name or one of its aliases")
+    proposal = _proposal(inputs)
+    wanted = ([("method", proposal)] if proposal else []) + [
+        ("dataset", e) for e in paper_consistency._entities(inputs, "datasets")]
+    if not wanted:
+        return _entry("abstract-names", [], rule, reason="NO_DECLARED_ENTITIES")
+    text = re.sub(r"\s+", " ", " ".join(paper_consistency._readable(t) for s, t in segs if s == "abstract"))
+    if not text.strip():
+        return _entry("abstract-names", [], rule, reason="ABSTRACT_ABSENT")
+    findings = [{"kind": kind, "name": entity["name"], "problem": "not named"} for kind, entity in wanted
+                if not _names(text, [entity["name"], *paper_consistency._aliases(entity)])]
+    return _entry("abstract-names", findings, rule)
+
+
+def _proposal(inputs: dict) -> dict | None:
+    return next((e for e in paper_consistency._entities(inputs, "methods") if e.get("own")), None)
+
+
+# ----------------------------------------------------------- constant rationale
+
+_NUMBERED_RE = re.compile(r"\\begin\{(equation|align|gather|multline|eqnarray)\}(.*?)\\end\{\1\}", re.S)
+#: What is written inside these is an index, an exponent, a size or a word, not a constant of the method.
+_SCRIPT_RE = re.compile(r"[_^]\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}|\\?\w+)")
+_NOT_A_VALUE_RE = re.compile(r"\\(?:label|tag|text|textrm|mathrm|operatorname|mathbf|bm|hspace|vspace|quad|qquad)\*?\{(?:[^{}]|\{[^{}]*\})*\}"
+                             r"|\\\\\[[^\]]*\]|\\(?:begin|end)\{[^}]*\}(?:\{[^}]*\})?")
+_POWER_RE = re.compile(r"(?:(\d+(?:\.\d+)?)\s*\\(?:times|cdot)\s*)?10\^\{?\s*(-?\d+)\s*\}?")
+_VALUE_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.]*\w)")
+_REASON_RE = re.compile(
+    r"\b(?:because|since|so that|so (?:the|an?|no|it|they|each)\b|thus|hence|keeps?|avoids?|prevents?|ensures?|guards?|"
+    r"which (?:makes|gives|matches|maps|bounds)|to (?:make|match|bound|limit|stay|balance|map|give|leave|exclude)|chosen|selected|"
+    r"follow(?:s|ing|ed)?|as in|taken from|default|tuned|search(?:ed)?|grid|sensitivity|fixed (?:before|in advance|a priori)|"
+    r"corresponds?|equals?|convention|standard|recommended|tertiles?|quantiles?|percentiles?|median)\b", re.I)
+
+
+def _constants(text: str) -> list[str]:
+    """The numbers an equation fixes, 0, 1 and 2 apart (identities, halves
+    and squares), and a power of ten as one value."""
+    text = _NOT_A_VALUE_RE.sub(" ", text)
+    found = [f"{m.group(1) + 'e' if m.group(1) else '1e'}{m.group(2)}" for m in _POWER_RE.finditer(text)]
+    rest = _SCRIPT_RE.sub(" ", _POWER_RE.sub(" ", text))
+    return list(dict.fromkeys(found + [v for v in _VALUE_RE.findall(rest) if float(v) not in (0, 1, 2)]))
+
+
+def check_constant_rationale(segs, inputs: dict) -> dict:
+    rule = ("a number fixed in a numbered equation of the methods has no sentence that gives its value with a reason or a "
+            "citation; say why this value, or where it comes from")
+    places = paper_coherence.METHODS_SECTIONS + ("experimental-setup",)
+    text = "\n".join(t for s, t in segs if s in places)
+    if not text.strip():
+        return _entry("constant-rationale", [], rule, reason="METHODS_SECTION_ABSENT")
+    fixed: dict[str, str] = {}
+    for match in _NUMBERED_RE.finditer(text):
+        label = re.search(r"\\label\{([^}]*)\}", match.group(2))
+        for value in _constants(match.group(2)):
+            fixed.setdefault(value, label.group(1) if label else "")
+    prose = _NUMBERED_RE.sub(" ", text) + "\n" + "\n".join((inputs.get("companions") or {}).values())
+    units = _units(prose)
+    findings = []
+    for value, label in fixed.items():
+        said = [u for u in units if value in _constants(u)]
+        if not any(_REASON_RE.search(u) or paper_consistency._CITE_KEYS_RE.search(u) for u in said):
+            findings.append({"value": value, "equation": label,
+                             "problem": "stated with no reason" if said else "never mentioned in the text",
+                             "text": paper_coherence._excerpt(said[0]) if said else ""})
+    return _entry("constant-rationale", findings, rule, evidence={"constants": [
+        {"value": v, "equation": l} for v, l in fixed.items()]})
+
+
+# --------------------------------------------------------------- inputs listed
+
+def _spoken(name: str) -> re.Pattern:
+    words = re.findall(r"[A-Za-z]+|\d+", name)
+    return re.compile(r"(?<![A-Za-z0-9])" + r"[\W_]*".join(map(re.escape, words)) + r"(?![A-Za-z0-9])", re.I)
+
+
+def check_inputs_listed(segs, inputs: dict) -> dict:
+    rule = ("a view datasets/<slug>/data-facts.json measures is not named where the data are described, or a printed figure "
+            "shows some of a dataset's views and leaves others out")
+    views = {}
+    for entity in paper_consistency._entities(inputs, "datasets"):
+        measured = ((inputs.get("facts") or {}).get(entity.get("slug")) or {}).get("views")
+        if isinstance(measured, dict) and measured:
+            views[entity["name"]] = {name: _spoken(name) for name in measured if re.search(r"[A-Za-z]", name)}
+    if not views:
+        return _entry("inputs-listed", [], rule, reason="NO_MEASURED_VIEWS")
+    data = " ".join(paper_consistency._readable(t) for s, t in segs if s not in _AFTER_RESULTS and s != "abstract")
+    data += " " + " ".join(paper_consistency._readable(t) for t in (inputs.get("companions") or {}).values())
+    findings = []
+    for dataset, names in views.items():
+        missing = [name for name, pattern in names.items() if not pattern.search(data)]
+        if missing:
+            findings.append({"dataset": dataset, "where": "text", "missing_views": missing})
+        others = [p for other, ps in views.items() if other != dataset for p in ps.values()]
+        for figure, text in sorted((inputs.get("figures") or {}).items()):
+            shown = [name for name, pattern in names.items() if pattern.search(text)]
+            if not _names(text, [dataset]) or len(shown) < 2 or len(shown) == len(names):
+                continue
+            findings.append({"dataset": dataset, "where": figure, "missing_views": [n for n in names if n not in shown]})
+    return _entry("inputs-listed", findings, rule, evidence={"views": {d: list(v) for d, v in views.items()}})
+
+
+# ------------------------------------------------------ simpler variant discussed
+
+_LOWER_RE = re.compile(r"\\downarrow|↓|\b(?:r?mse|mae|mape|errors?|loss|ece|nll|brier|ranks?|param(?:eter)?s?|time|latency|flops)\b", re.I)
+_HIGHER_RE = re.compile(r"\\uparrow|↑|\b(?:accuracy|acc|f1|(?:macro|micro)-?f1|auroc|auc|auprc|r2|kappa|qwk|precision|recall|sensitivity"
+                        r"|specificity|dice|iou|mcc)\b", re.I)
+_JOINT_RE = re.compile(r"\b(?:jointly|(?:with)?in (?:one|a single) (?:model|network|objective)|end[- ]to[- ]end)\b", re.I)
+_NESTED_RE = re.compile(r"\\begin\{tabular\}(?:\[[^\]]*\])?\{(?:[^{}]|\{[^{}]*\})*\}((?:(?!\\begin\{tabular\}|&).)*?)\\end\{tabular\}", re.S)
+_BOLD_RE = re.compile(r"\\(?:textbf|bfseries|mathbf|boldsymbol|bm)\b")
+
+
+def _result_tables(text: str) -> list[tuple[str, list[list[tuple[str, str]]]]]:
+    """Every table as (caption, rows of (raw cell, readable cell)), a stacked
+    header cell read as one."""
+    text = _NESTED_RE.sub(lambda m: m.group(1).replace("\\\\", " "), text)
+    out = []
+    for match in paper_consistency._TABULAR_RE.finditer(text):
+        start = max(text.rfind("\\begin{table", 0, match.start()), 0)
+        end = text.find("\\end{table", match.end())
+        caption = " ".join(c for _, _, c in paper_coherence.captions(text[start:end if end != -1 else match.end()]))
+        rows = [[(c, paper_consistency._readable(c).strip()) for c in re.split(r"(?<!\\)&", row)]
+                for row in re.split(r"\\\\", match.group(2))]
+        rows = [row for row in rows if len(row) > 1]
+        if len(rows) > 1:
+            out.append((paper_consistency._readable(caption), rows))
+    return out
+
+
+def _figure(cell: tuple[str, str]) -> float | None:
+    match = re.match(r"\W*?([-−]?\d+(?:\.\d+)?)", cell[1])
+    return float(match.group(1).replace("−", "-")) if match else None
+
+
+def _beaten_by(tables, proposal: list[str], published: list[str]) -> dict[str, list[str]]:
+    """`{arm: [where it equals or beats the proposal]}`, arms in rows or in
+    columns. The better direction is read from the measure's name or arrow in
+    the header, the row label or the caption; with neither, from the bold."""
+    found: dict[str, list[str]] = {}
+    for caption, rows in tables:
+        for grid in (rows, [list(column) for column in zip(*rows)] if len({len(r) for r in rows}) == 1 else []):
+            mine = next((row for row in grid[1:] if _names(row[0][1], proposal)), None)
+            if mine is None:
+                continue
+            for arm in grid[1:]:
+                if arm is mine or not arm[0][1] or _names(arm[0][1], published + proposal):
+                    continue
+                for head, ours, theirs in zip(grid[0][1:], mine[1:], arm[1:]):
+                    a, b = _figure(ours), _figure(theirs)
+                    if a is None or b is None:
+                        continue
+                    sign = next((1 if _HIGHER_RE.search(t) and not _LOWER_RE.search(t) else -1
+                                 for t in (head[0] + " " + head[1], caption)
+                                 if bool(_HIGHER_RE.search(t)) != bool(_LOWER_RE.search(t))), 0)
+                    bold = bool(_BOLD_RE.search(theirs[0]))
+                    if (b - a) * sign >= 0 if sign else bold:
+                        found.setdefault(arm[0][1], []).append(f"{head[1] or caption[:60]}: {b:g} against {a:g}")
+            break
+    return found
+
+
+def check_simpler_variant(segs, inputs: dict) -> dict:
+    rule = ("a simpler arm (an ablation, or a row no entities.methods entry marks as published) equals or beats the proposal "
+            "in a results table and no sentence of the results, the limitations or the conclusions names both: say what the "
+            "full method adds over it")
+    proposal = _proposal(inputs)
+    if not proposal:
+        return _entry("simpler-variant-discussed", [], rule, reason="NO_DECLARED_PROPOSAL")
+    results = "\n".join(t for s, t in segs if s in _RESULTS)
+    if not results.strip():
+        return _entry("simpler-variant-discussed", [], rule, reason="RESULTS_SECTION_ABSENT")
+    ours = [proposal["name"], *paper_consistency._aliases(proposal)]
+    methods = paper_consistency._entities(inputs, "methods")
+    published = [n for e in methods if not e.get("own") for n in (e["name"], *paper_consistency._aliases(e))]
+    said = [re.sub(r"\s+", " ", paper_consistency._readable(x)) for s, x in paper_coherence._section_sentences(segs)
+            if s in _RESULTS + ("limitations", "conclusions")]
+    beaten = _beaten_by(_result_tables(results), ours, published)
+    findings = []
+    for arm, where in beaten.items():
+        entity = next((e for e in methods if _names(arm, [e["name"], *paper_consistency._aliases(e)])), None)
+        names = [entity["name"], *paper_consistency._aliases(entity)] if entity else [re.sub(r"\s*\(.*", "", arm) or arm]
+        pattern = re.compile("|".join(_spoken(n).pattern for n in names), re.I)
+        if not any(pattern.search(x) and _names(x, ours) for x in said):
+            findings.append({"arm": arm, "where": where[:6]})
+    joint = [{"section": s, "sentence": paper_coherence._excerpt(x)} for s, x in paper_coherence._section_sentences(segs)
+             if s in ("abstract", "introduction", "conclusions") and _JOINT_RE.search(x)] if beaten else []
+    return _entry("simpler-variant-discussed", findings, rule, evidence={
+        "equalled_or_beaten_by": {arm: where[:6] for arm, where in beaten.items()}, "joint_claims": joint[:6]})
+
+
 # ------------------------------------------------------------------ assembling
 
 _FUNCTIONS = {
@@ -530,6 +773,9 @@ _FUNCTIONS = {
     "figure-load": check_figure_load, "definition-near-use": check_definition_near_use,
     "results-follow-contributions": check_results_follow_contributions, "author-names": check_author_names,
     "pipeline-voice": check_pipeline_voice, "citation-command-fits-style": check_citation_command,
+    "contribution-caveat": check_contribution_caveat, "abstract-names": check_abstract_names,
+    "constant-rationale": check_constant_rationale, "inputs-listed": check_inputs_listed,
+    "simpler-variant-discussed": check_simpler_variant,
 }
 
 

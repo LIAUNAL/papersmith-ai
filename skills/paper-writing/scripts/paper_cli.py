@@ -1943,7 +1943,7 @@ def _build_evidence_record(
         block_id=args.block, regime=_resolve_regime(args, "none"), claim=args.claim,
         cite_key=args.cite_key or "", identifier=args.identifier or "",
         resolver=args.resolver or "", metadata_digest=args.metadata_digest or "",
-        verdict=verdict, round=round_number,
+        verdict=verdict, round=round_number, scope=(args.scope or "").strip(),
     )
 
 
@@ -4442,6 +4442,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="the agent's own judgment for a located --quote; omit --quote/--source-md for insufficient",
     )
     p_validate.add_argument("--reason", default=None, help="why the record is insufficient")
+    p_validate.add_argument(
+        "--scope", default=None,
+        help="what the source measured (trials, crops, years, population); a claim wider than this is rejected",
+    )
     p_validate.add_argument("--cite-key", default=None, help="the \\cite{} key this record supports")
     p_validate.add_argument("--identifier", default=None, help="the resolved DOI/arXiv id")
     p_validate.add_argument("--resolver", default=None, help="which connector resolved --identifier")

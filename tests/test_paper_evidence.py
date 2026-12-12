@@ -261,6 +261,16 @@ class EvidenceRecordStoreTests(unittest.TestCase):
         self.assertTrue(stored[0]["locator"]["file_sha256"])
         self.assertEqual(stored[0]["claim"], "30 seeds were used")
 
+    def test_a_scope_is_stored_only_when_given(self) -> None:
+        base = dict(block_id="b", regime="none", claim="c", cite_key="k", identifier="", resolver="", metadata_digest="",
+                    verdict=paper_evidence.Verdict.insufficient("none"), round=1)
+        self.assertNotIn("scope", paper_evidence.EvidenceRecord.from_verdict(**base).to_json())
+        scoped = paper_evidence.EvidenceRecord.from_verdict(**base, scope="one maize trial, 2019")
+        paper_evidence.append_record(self.paper_dir, scoped)
+        stored = paper_evidence.read_records(self.paper_dir, "b")
+        self.assertEqual(stored[0]["scope"], "one maize trial, 2019")
+        self.assertEqual(paper_evidence.EvidenceRecord(**stored[0]), scoped)
+
     def test_a_spanless_record_carries_empty_span_fields(self) -> None:
         verdict = paper_evidence.Verdict.insufficient("no candidate source found")
         record = paper_evidence.EvidenceRecord.from_verdict(

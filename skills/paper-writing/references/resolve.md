@@ -210,12 +210,17 @@ every claim the block has evidence for holds:
 .venv/bin/python skills/paper-writing/scripts/paper_cli.py validate \
     --block intro.claim --claim "the dataset holds 12000 labeled examples" \
     --quote "holds 12,000 labeled examples" --source-md guidance/06-introduction/paper1.md \
-    --verdict holds --cite-key smith2024 --body body.tex
+    --verdict holds --cite-key smith2024 --scope "one labeled set, collected in 2019" --body body.tex
 ```
+
+`--scope` records what the source measured: how many trials, crops, years or
+subjects. It is optional and stored only when given; record it for every claim
+about the world rather than about the source itself, because the contract
+judge and the final judge reject a claim wider than it.
 
 | Verb | What it does | Refuses |
 | --- | --- | --- |
-| `validate --block <id> [--claim ... --quote ... --source-md ... --verdict holds\|does-not-hold] [--body <path\|->] [--sentence <json>] [--regime <r> \| --section-md <path>] [--guidance <dir>]` | Optionally records one evidence submission, then reports `pending`/`satisfied`/`written`, or refuses on exhaustion | `SPAN_NOT_IN_SOURCE`, `VALIDATE_VERDICT_REQUIRED`, `EVIDENCE_EXHAUSTED`, `CITATION_MULTI_CLAIM_SENTENCE`, `CITATION_NOUN_PHRASE`, `CITATION_NOT_AT_SENTENCE_END`, `CITATION_DETACHED_FROM_OBJECT`, `CITATION_UNDER_NONE_REGIME`, `CONTRACT_HEADER_ABSENT`, `SOURCE_STYLE_REFERENCE`, `SOURCE_NOT_EVIDENCE` |
+| `validate --block <id> [--claim ... --quote ... --source-md ... --verdict holds\|does-not-hold --scope ...] [--body <path\|->] [--sentence <json>] [--regime <r> \| --section-md <path>] [--guidance <dir>]` | Optionally records one evidence submission, then reports `pending`/`satisfied`/`written`, or refuses on exhaustion | `SPAN_NOT_IN_SOURCE`, `VALIDATE_VERDICT_REQUIRED`, `EVIDENCE_EXHAUSTED`, `CITATION_MULTI_CLAIM_SENTENCE`, `CITATION_NOUN_PHRASE`, `CITATION_NOT_AT_SENTENCE_END`, `CITATION_DETACHED_FROM_OBJECT`, `CITATION_UNDER_NONE_REGIME`, `CONTRACT_HEADER_ABSENT`, `SOURCE_STYLE_REFERENCE`, `SOURCE_NOT_EVIDENCE` |
 
 `--section-md <path>` reads `--block`'s `citations` regime straight from an
 already-headered `sections/*.md` file, instead of typing `--regime` by

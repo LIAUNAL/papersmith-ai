@@ -347,6 +347,134 @@ class DeclarationTests(unittest.TestCase):
         self.refused(entities={"methods": [{"name": "RGMVF", "own": "yes"}]})
 
 
+class ContributionCaveatTests(unittest.TestCase):
+    LIST = "\\begin{itemize}\\item %s\\item Plain weights.\\end{itemize}"
+
+    def entry(self, item: str) -> dict:
+        return check("contribution-caveat", doc(intro="However, sensors fail.\n" + self.LIST % item))
+
+    def test_a_concession_inside_an_item_is_reported(self) -> None:
+        entry = self.entry("Gated fusion, though it led only on one trial.")
+        self.assertEqual([(f["item"], f["words"]) for f in entry["findings"]], [(1, ["only", "though"])])
+
+    def test_prose_outside_the_items_and_not_only_but_also_pass(self) -> None:
+        for item in ("Gated fusion of every view.", "A score that ranks not only sensors but also whole views.",
+                     "A read-only audit."):
+            with self.subTest(item):
+                self.assertEqual(self.entry(item)["verdict"], "pass")
+
+    def test_the_contribution_blocks_decide_when_the_file_has_markers(self) -> None:
+        tex = ("\\begin{document}\n%% paper-writing block introduction.block-4b begin sha256=0\n"
+               "\\begin{enumerate}\\item Fusion, but slow.\\end{enumerate}\n%% paper-writing block introduction.block-4b end\n"
+               "%% paper-writing block introduction.block-5 begin sha256=0\n"
+               "\\begin{itemize}\\item However, this list is the outline.\\end{itemize}\n"
+               "%% paper-writing block introduction.block-5 end\n\\end{document}\n").encode()
+        entry = check("contribution-caveat", tex)
+        self.assertEqual([f["words"] for f in entry["findings"]], [["but"]])
+
+    def test_an_introduction_with_no_items_is_unmeasured(self) -> None:
+        self.assertEqual(check("contribution-caveat", doc(intro="Sensors fail."))["unmeasured_reason"],
+                         "NO_CONTRIBUTION_ITEMS")
+
+
+class AbstractNamesTests(unittest.TestCase):
+    ENTITIES = {"methods": [{"name": "TMC"}, {"name": "RGMVF", "own": True}, {"name": "late_avg", "own": True}],
+                "datasets": [{"name": "Forage"}, {"name": "WBMD", "aliases": ["Wheat Breeding Multimodal Dataset"]}]}
+
+    def entry(self, abstract: str, **inputs) -> dict:
+        tex = doc(head="").replace(b"\\section{Introduction}",
+                                   f"\\begin{{abstract}}\n{abstract}\n\\end{{abstract}}\n\\section{{Introduction}}".encode(), 1)
+        return check("abstract-names", tex, **{"entities": self.ENTITIES, **inputs})
+
+    def test_the_proposal_and_every_dataset_are_named(self) -> None:
+        entry = self.entry("A gate is tested on a grass trial and the Wheat Breeding Multimodal Dataset.")
+        self.assertEqual([(f["kind"], f["name"]) for f in entry["findings"]], [("method", "RGMVF"), ("dataset", "Forage")])
+
+    def test_a_declared_alias_counts(self) -> None:
+        self.assertEqual(self.entry("RGMVF is tested on Forage and the Wheat Breeding Multimodal Dataset.")["verdict"], "pass")
+
+    def test_without_names_or_without_an_abstract_it_is_unmeasured(self) -> None:
+        self.assertEqual(self.entry("RGMVF.", entities={})["unmeasured_reason"], "NO_DECLARED_ENTITIES")
+        self.assertEqual(check("abstract-names", doc(), entities=self.ENTITIES)["unmeasured_reason"], "ABSTRACT_ABSENT")
+
+
+class ConstantRationaleTests(unittest.TestCase):
+    EQUATION = "\\begin{equation}\\label{eq:z}z=\\max(-50,\\,0.5\\,x_{3}^{4})+\\tfrac{1}{2}\\end{equation}"
+
+    def entry(self, prose: str) -> dict:
+        return check("constant-rationale", doc(methods=self.EQUATION + "\n" + prose))
+
+    def test_a_number_the_text_never_explains_is_reported(self) -> None:
+        entry = self.entry("The slope is $0.5$.")
+        self.assertEqual([(f["value"], f["equation"], f["problem"]) for f in entry["findings"]],
+                         [("50", "eq:z", "never mentioned in the text"), ("0.5", "eq:z", "stated with no reason")])
+
+    def test_a_reason_or_a_citation_clears_it(self) -> None:
+        entry = self.entry("The floor $-50$ keeps the exponential finite, chosen so that it stays above underflow. "
+                           "The slope $0.5$ is that of the original loss~\\cite{han2021}.")
+        self.assertEqual((entry["verdict"], entry["findings"]), ("pass", []))
+
+    def test_indices_exponents_sizes_and_trivial_numbers_are_not_constants(self) -> None:
+        self.assertEqual([c["value"] for c in self.entry("x")["evidence"]["constants"]], ["50", "0.5"])
+
+    def test_a_power_of_ten_is_one_value(self) -> None:
+        tex = doc(methods="\\begin{equation}s=x+10^{-6}\\end{equation} The offset $10^{-6}$ avoids a division by zero.")
+        entry = check("constant-rationale", tex)
+        self.assertEqual((entry["verdict"], [c["value"] for c in entry["evidence"]["constants"]]), ("pass", ["1e-6"]))
+
+
+class InputsListedTests(unittest.TestCase):
+    INPUTS = {"entities": {"datasets": [{"name": "Forage", "slug": "forage"}]},
+              "facts": {"forage": {"views": {"RGB": 3, "excess_green": 4, "thermal": 2}}}}
+
+    def entry(self, setup: str, figures: dict | None = None) -> dict:
+        return check("inputs-listed", doc(setup=setup), **self.INPUTS, figures=figures or {})
+
+    def test_a_view_the_data_description_omits_is_reported(self) -> None:
+        entry = self.entry("Forage has an RGB view and an excess-green view.")
+        self.assertEqual([(f["where"], f["missing_views"]) for f in entry["findings"]], [("text", ["thermal"])])
+
+    def test_a_figure_that_shows_some_of_the_views_is_reported(self) -> None:
+        text = "Forage has RGB, excess green and thermal views."
+        entry = self.entry(text, {"Figures/data.pdf": "Forage RGB thermal", "Figures/bars.pdf": "Forage thermal"})
+        self.assertEqual([(f["where"], f["missing_views"]) for f in entry["findings"]],
+                         [("Figures/data.pdf", ["excess_green"])])
+
+    def test_without_measured_views_it_is_unmeasured(self) -> None:
+        self.assertEqual(check("inputs-listed", doc(), entities=self.INPUTS["entities"])["unmeasured_reason"],
+                         "NO_MEASURED_VIEWS")
+
+
+class SimplerVariantTests(unittest.TestCase):
+    ENTITIES = {"methods": [{"name": "RGMVF", "own": True}, {"name": "TMC"}]}
+    ROWS = ("\\begin{table}\\caption{Results on Forage.}\\begin{tabular}{lcc}Arm & Accuracy & Error $\\downarrow$ \\\\ "
+            "RGMVF & 0.80 & 0.20 \\\\ w/o gate & %s & %s \\\\ TMC & 0.90 & 0.10 \\\\\\end{tabular}\\end{table}")
+
+    def entry(self, results: str, **parts) -> dict:
+        return check("simpler-variant-discussed", doc(results=results, **parts), entities=self.ENTITIES)
+
+    def test_an_ablation_that_ties_or_wins_and_is_not_discussed_is_reported(self) -> None:
+        entry = self.entry(self.ROWS % ("0.80", "0.25"), intro="The parts are learned jointly.")
+        self.assertEqual([(f["arm"], f["where"]) for f in entry["findings"]], [("w/o gate", ["Accuracy: 0.8 against 0.8"])])
+        self.assertEqual([c["section"] for c in entry["evidence"]["joint_claims"]], ["introduction"])
+
+    def test_a_worse_ablation_and_a_published_rival_pass(self) -> None:
+        self.assertEqual(self.entry(self.ROWS % ("0.70", "0.25"))["verdict"], "pass")
+
+    def test_a_sentence_that_names_both_clears_it_and_the_evidence_stays(self) -> None:
+        entry = self.entry(self.ROWS % ("0.85", "0.15") + " RGMVF adds detection, which the arm w/o gate lacks.")
+        self.assertEqual((entry["verdict"], list(entry["evidence"]["equalled_or_beaten_by"])), ("pass", ["w/o gate"]))
+
+    def test_arms_in_columns_are_read_and_bold_decides_when_the_measure_is_unknown(self) -> None:
+        entry = self.entry("\\begin{table}\\caption{Scores.}\\begin{tabular}{lcc}Task & RGMVF & Linear \\\\ "
+                           "A & 0.8 & \\textbf{0.9} \\\\ B & \\textbf{0.8} & 0.7 \\\\\\end{tabular}\\end{table}")
+        self.assertEqual([(f["arm"], f["where"]) for f in entry["findings"]], [("Linear", ["A: 0.9 against 0.8"])])
+
+    def test_without_an_own_method_it_is_unmeasured(self) -> None:
+        self.assertEqual(check("simpler-variant-discussed", doc(results="x"), entities={})["unmeasured_reason"],
+                         "NO_DECLARED_PROPOSAL")
+
+
 class VerifyTests(unittest.TestCase):
     """Through the real `paper_cli.py verify`."""
 
@@ -385,7 +513,8 @@ class VerifyTests(unittest.TestCase):
         for name in ("compared-not-reviewed", "code-style-name", "spelling-variant", "missing-limitation", "figure-load",
                      "pipeline-voice"):
             self.assertEqual(verdicts[name], "warn", name)
-        self.assertEqual(report["editorial"][-1]["evidence"]["styles"]["venues/kbs"], "elsarticle-num")
+        self.assertEqual(next(
+            e for e in report["editorial"] if e["check"] == "citation-command-fits-style")["evidence"]["styles"]["venues/kbs"], "elsarticle-num")
         self.assertEqual((report["clean"], report["fails"]), (before["clean"], before["fails"]))
 
     def test_a_check_that_raises_reads_unmeasured(self) -> None:
