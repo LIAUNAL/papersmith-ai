@@ -794,6 +794,25 @@ def _collapse(text: str) -> str:
 _SIZE_COMMAND_RE = re.compile(r"^\\(?:Large|large|LARGE|huge|Huge|normalsize|bfseries|bf)\b\s*")
 
 
+#: `.bst` styles that print no author name for natbib's textual commands:
+#: `\\citet{key}` under them prints `(author?) [12]`. Closed on purpose: a
+#: style missing here is never judged.
+AUTHORLESS_STYLES = frozenset("""abbrv acm alpha elsarticle-num ieeetr IEEEtran plain siam splncs03 splncs04 spmpsci
+    spphys unsrt vancouver""".split())
+_AUTHOR_CITE_RE = re.compile(r"\\((?:[cC]ite(?:t|alt|author|year|yearpar))\*?)\s*(?:\[[^\]]*\]\s*)*\{([^}]*)\}")
+
+
+def author_citations(tex: str, bst: str | None) -> list:
+    """`[{command, keys}]` for every textual citation command in `tex` the
+    reference style `bst` cannot print. A command the document defines itself
+    is its own business."""
+    if bst not in AUTHORLESS_STYLES:
+        return []
+    tex = strip_comments(tex)
+    return [{"command": "\\" + m.group(1), "keys": _collapse(m.group(2))} for m in _AUTHOR_CITE_RE.finditer(tex)
+            if not re.search(r"\\(?:re)?newcommand\*?\{?\\" + re.escape(m.group(1).rstrip("*")) + r"(?![A-Za-z])", tex)]
+
+
 def read_title(tex: str) -> str | None:
     """The `\\title{...}` argument with size commands and one outer
     `\\textbf{...}` unwrapped."""
@@ -2213,6 +2232,14 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
         "\\end{document}\n",
     ]
     output = "".join(document)
+    unprintable = author_citations(output, bst)
+    if unprintable:
+        named = ", ".join(dict.fromkeys(f"{c['command']}{{{c['keys']}}}" for c in unprintable))
+        raise Refused(
+            "CITATION_COMMAND_UNPRINTABLE",
+            f"the reference style {bst!r} prints no author names, so {named} would print as `(author?)`; write the "
+            "name in the sentence and cite with \\cite, or ask for a style that carries names",
+        )
     encoded = output.encode("utf-8")
 
     # the venue file must parse and carry every canonical block byte for byte,

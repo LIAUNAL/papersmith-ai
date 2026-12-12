@@ -31,6 +31,8 @@ number is `0`, breaking changes can still arrive without a major bump.
 - **`couplings.json` `entities`**: the display name, forbidden aliases, dataset
   folder and order of every dataset, method and metric. Without it the two checks
   that need it read `unmeasured`.
+- **`venue build` refuses `CITATION_COMMAND_UNPRINTABLE`**: `\citet` and its kin
+  under a reference style that prints no author names came out as `(author?)`.
 - **`/datasets facts`** and `prepare --views`: `datasets/<slug>/data-facts.json`
   holds the counts a paper may quote, measured from the prepared file.
 

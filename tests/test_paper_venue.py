@@ -1260,6 +1260,22 @@ class BuildTests(VenueCase):
         approval.write_text(json.dumps(record))
         self.refused("build", "PLAN_NOT_APPROVED", "--slug", "eswa")
 
+    def test_build_refuses_an_author_citation_its_style_cannot_print(self) -> None:
+        self.approved_build_ready(abstract_words=260, related=True, results_extra="\\citet{ref1} agree.\n")
+        path = self.venue_dir() / "requirements.json"
+        style = json.loads(path.read_text())["reference_style"]["bst"]
+        self.assertIn(style, paper_venue.AUTHORLESS_STYLES)
+        payload = self.refused("build", "CITATION_COMMAND_UNPRINTABLE", "--slug", "eswa")
+        self.assertIn("\\citet{ref1}", payload["detail"])
+        self.assertFalse((self.venue_dir() / "main.tex").exists())
+
+    def test_a_citation_command_the_paper_defines_or_comments_out_is_built(self) -> None:
+        for text in ("\\newcommand{\\citet}[1]{Lee~\\cite{#1}}\\citet{ref1} agree.\n", "% \\citet{ref1}\nWe agree.\n"):
+            with self.subTest(text):
+                self.assertEqual(paper_venue.author_citations(text, "elsarticle-num"), [])
+        self.approved_build_ready(abstract_words=260, related=True, results_extra="% \\citet{ref1}\nWe agree.\n")
+        self.ok("build", "--slug", "eswa")
+
     def test_build_refuses_a_stale_audit(self) -> None:
         self.approved_build_ready(abstract_words=260)
         self.write_canonical(canonical_tex(abstract_words=240))

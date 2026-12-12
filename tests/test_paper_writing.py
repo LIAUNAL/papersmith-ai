@@ -9021,8 +9021,12 @@ class RefusalRosterTests(unittest.TestCase):
         itemize (HIGHLIGHTS_UNPARSEABLE).
 
         248 -> 249 (manuscript-consistency-checks): `write` refuses a draft
-        sentence copied from the source it cites (CITED_SOURCE_OVERLAP)."""
-        self.assertEqual(len(reachable_paper_refusal_codes()), 249)
+        sentence copied from the source it cites (CITED_SOURCE_OVERLAP).
+
+        249 -> 250 (manuscript-consistency-checks): `venue build` refuses a
+        citation command its reference style cannot print
+        (CITATION_COMMAND_UNPRINTABLE)."""
+        self.assertEqual(len(reachable_paper_refusal_codes()), 250)
 
 
 class ObjectiveNorthTests(unittest.TestCase):
