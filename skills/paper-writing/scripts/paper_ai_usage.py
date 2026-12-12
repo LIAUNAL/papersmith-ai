@@ -15,7 +15,8 @@ Three sources, each read through its owner:
   route a block body gets written), with its write-attempt ledger and
   evidence ledger when they exist;
 * the workspace -- `.papersmith/version`: the papersmith release that ran
-  the pipeline, cited with its repository URL;
+  the pipeline, cited with its repository URL and its paper
+  (`paper_framework.REFERENCE`, arXiv:2612.04686);
 * the selected venues -- `paper_venue.back_matter_placement`: where each
   venue's publisher puts the AI-use declaration and the funding statement.
 
@@ -31,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_evidence  # noqa: E402
+import paper_framework  # noqa: E402
 import paper_venue  # noqa: E402
 import paper_write  # noqa: E402
 
@@ -57,8 +59,8 @@ _CORE = Path(__file__).resolve().parents[2] / "_core"
 
 #: The framework that ran the pipeline. The declaration cites its repository
 #: so a reader can find the workflow that produced the paper.
-FRAMEWORK_NAME = "papersmith"
-FRAMEWORK_URL = "https://github.com/LIAUNAL/papersmith-ai"
+FRAMEWORK_NAME = paper_framework.FRAMEWORK_NAME
+FRAMEWORK_URL = paper_framework.FRAMEWORK_URL
 
 
 def _framework(workspace: Path) -> dict:
@@ -68,7 +70,8 @@ def _framework(workspace: Path) -> dict:
         version = (workspace / ".papersmith" / "version").read_text(encoding="utf-8").strip() or None
     except OSError:
         version = None
-    return {"name": FRAMEWORK_NAME, "url": FRAMEWORK_URL, "version": version}
+    return {"name": FRAMEWORK_NAME, "url": FRAMEWORK_URL, "version": version,
+            "reference": paper_framework.reference()}
 
 
 def _pipeline(workspace: Path, sessions) -> dict:
@@ -127,7 +130,7 @@ def declarable(record: dict) -> tuple:
     (`build`'s own shape), as the `(components, extra)` pair
     `paper_bindings.check_declarations` judges it against. `components` --
     at least one of which the sentence must print verbatim -- are the
-    framework's name, repository URL and release, every tool id and printed
+    framework's name, repository URL, release and paper cite key, every tool id and printed
     name, every phase's label and agent, the drafting and auditing agents and
     the drafted sections. `extra` adds the phase counts (sessions,
     approvals, ...), which a sentence may state but which are too bare to
@@ -141,6 +144,7 @@ def declarable(record: dict) -> tuple:
     framework = record.get("framework") or {}
     for key in ("name", "url", "version"):
         add(framework.get(key))
+    add((framework.get("reference") or {}).get("cite_key"))
     for tool in record.get("tools") or []:
         add(tool)
     for name in record.get("tool_names") or []:

@@ -258,6 +258,11 @@ def _optional_block_absence_reason(evidence, block_ids, optional_block_ids) -> s
     return None
 
 
+#: The `resolver` of the reference record the kit ships for the papersmith
+#: paper (`paper_framework.FRAMEWORK_RESOLVER`; this module imports only `re`).
+KIT_RESOLVER = "papersmith"
+
+
 def _cite_keys(body: bytes) -> set:
     keys = set()
     for match in _CITE_RE.finditer(body):
@@ -895,8 +900,11 @@ def check_references(evidence, *, optional_block_ids: frozenset = frozenset(),
     missing = [key for key in cited if statuses.get(key) not in _REFERENCE_STATUSES]
     not_found = [key for key in cited if statuses.get(key) == "not_found"]
     unreachable = [key for key in cited if statuses.get(key) == "unreachable"]
+    # The kit's own record (`resolver == "papersmith"`, the papersmith paper
+    # every AI-use declaration cites) carries no abstract by design.
     without_abstract = [key for key in cited if statuses.get(key) == "resolved"
-                        and not records[key].get("abstract")]
+                        and not records[key].get("abstract")
+                        and records[key].get("resolver") != KIT_RESOLVER]
     # Ai2's terms ask that work done with Asta acknowledge it: a note, never a
     # verdict (literature-search, Requirement: Asta's Use Is Acknowledged).
     via_asta = [key for key in cited if statuses.get(key) == "resolved"
@@ -1460,7 +1468,7 @@ def attach_citation_warnings(report: dict, main_tex_bytes: bytes, record: dict,
         off_field = []
         for key in sorted(set(occurrences)):
             source = (references or {}).get(key)
-            if not isinstance(source, dict):
+            if not isinstance(source, dict) or source.get("resolver") == KIT_RESOLVER:
                 continue
             source_terms = _terms(f"{source.get('title') or ''} {source.get('abstract') or ''}")
             if source_terms and not source_terms & paper_terms:

@@ -1064,6 +1064,9 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: disqualifiers carry a leading `[block: <id>]` marker; no rule was reworded.
 #: 01, 02, 03, 05, 06, 07 and 08 re-captured (manuscript-consistency-checks, S11): new disqualifiers appended from a
 #: coauthor's review; no existing one was reworded.
+#: 10 re-captured (framework-citation): the AI-use declaration always carries the
+#: papersmith framework sentence with `\cite{perezrosero2026papersmith}`, the release
+#: and the repository URL, in every venue wording.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "01-materials-and-methods.md": "345ae46710dda9997a57ad20782d3e41b90c07678b799e586fa2e40735bc2a7f",
     "02-experimental-setup.md": "7fe1ffeeb0eafc8ed4f9c489e8837bc77009aa1c0f064b26e4b7608c626480bc",
@@ -1074,7 +1077,7 @@ PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "07-conclusions.md": "5ff54e752afd73e530a06c792c6da088c11ff8b0ae6491e13e5be135b82d670c",
     "08-abstract.md": "415e42724f838b2c40abcde1e5c1ebd44763547fdfeb9e009ea9c090d4e0d179",
     "09-title-and-keywords.md": "73a0707e57a802d1948a596db9943463a0342b01d271c7dade27078991e44662",
-    "10-back-matter.md": "b33d99493d781fbc8513a8487be052cebd328311fe4424c78437b46e5d72674d",
+    "10-back-matter.md": "4c9a7e77c601757fd16679edd1aefcecff60d612ade19eaef01e79bfb67c64aa",
 }
 
 

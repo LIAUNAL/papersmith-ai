@@ -257,7 +257,7 @@ after `resolve_bindings` and `type_structural`, in this order:
    each `;`- or newline-separated part of the rest
    (`"https://x/y; commit 06faa71; checked 2026-11-13"` -> `https://x/y`,
    `commit 06faa71`, `checked 2026-11-13`); for `ai-usage` they are the
-   framework's name, URL and release, the tool ids and printed names, the
+   framework's name, URL, release and cite key, the tool ids and printed names, the
    phase labels and agents, the drafting and auditing agents and the drafted
    sections (`paper_ai_usage.declarable`). The comparison reads printed
    text: accent macros (`m\'aquina`), `\url{}`/`\href{}{}`, TeX dashes and

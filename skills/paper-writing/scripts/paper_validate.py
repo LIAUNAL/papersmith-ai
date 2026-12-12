@@ -36,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_block  # noqa: E402
 import paper_contract  # noqa: E402
+import paper_framework  # noqa: E402
 import paper_vocabulary  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
@@ -213,11 +214,19 @@ def _validate_resolution(sentence: Sentence) -> dict:
     return {"regime": "resolution", "sentence": sentence.text, "result": "pass"}
 
 
-def _validate_none(sentence: Sentence) -> dict:
-    if sentence.citations:
+def _framework_citation(citation: Citation) -> bool:
+    """The one citation the AI-use declaration may carry under `none`: the
+    papersmith paper, whose record the kit ships (`paper_framework`)."""
+    return citation.text.strip() == f"\\cite{{{paper_framework.CITE_KEY}}}"
+
+
+def _validate_none(sentence: Sentence, block_id: str | None = None) -> dict:
+    allowed = (block_id or "").rsplit(".", 1)[-1] == paper_framework.AI_USE_BLOCK_ID
+    foreign = [c.text for c in sentence.citations if not (allowed and _framework_citation(c))]
+    if foreign:
         raise Refused(
             "CITATION_UNDER_NONE_REGIME",
-            f"{sentence.text!r}: a citations:none block cites {[c.text for c in sentence.citations]}",
+            f"{sentence.text!r}: a citations:none block cites {foreign}",
         )
     return {"regime": "none", "sentence": sentence.text, "result": "pass"}
 
@@ -231,8 +240,12 @@ _PLACEMENT_RULES = {
 }
 
 
-def validate_placement(regime: str, sentence: Sentence) -> dict:
+def validate_placement(regime: str, sentence: Sentence, *, block_id: str | None = None) -> dict:
+    """`block_id` only widens `none`: the AI-use declaration may cite the
+    framework paper, and nothing else."""
     paper_vocabulary.validate_citations(regime)
+    if regime == "none":
+        return _validate_none(sentence, block_id)
     return _PLACEMENT_RULES[regime](sentence)
 
 
