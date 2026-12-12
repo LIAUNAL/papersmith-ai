@@ -34,10 +34,10 @@ In report order (`EDITORIAL_CHECKS`):
   under a reference style that prints no names, in the paper or in a venue it
   is adapted to. `venue build` refuses the same (`CITATION_COMMAND_UNPRINTABLE`).
 - `contribution-caveat`: a contribution item of the introduction carries a
-  concessive word (but, although, though, however, only, despite).
+  concessive word (but, although, though, however, yet, despite).
 - `abstract-names`: the abstract does not name the proposal (the first method
   marked `"own": true`) or a declared dataset, by its name or an alias.
-- `constant-rationale`: a number fixed in a numbered equation of the methods or
+- `constant-rationale`: a number fixed in a displayed equation of the methods or
   the set-up has no sentence, there or in the supplement, that gives it with a
   reason or a citation. The evidence lists every such number.
 - `inputs-listed`: a view `data-facts.json` measures is not named where the
@@ -539,8 +539,10 @@ def check_citation_command(segs, inputs: dict) -> dict:
 
 # ----------------------------------------------------------- contribution caveat
 
-_CAVEAT_RE = re.compile(r"\b(?:but|although|though|however|only|despite)\b", re.I)
-_NO_CAVEAT_RE = re.compile(r"\bnot only\b.{0,200}?\bbut(?: also)?\b|\b(?:read|write|append|text|image)-only\b|\ball but\b", re.I | re.S)
+#: `only` is left out: in a contribution it states a scope (`only on synthetic data`) more often than a concession.
+_CAVEAT_RE = re.compile(r"\b(?:but|although|though|however|yet|despite)\b", re.I)
+_NO_CAVEAT_RE = re.compile(r"\bnot only\b.{0,200}?\bbut(?: also)?\b|\ball but\b|\b(?:not|as) yet\b", re.I | re.S)
+_ENUMERATOR_RE = re.compile(r"\((?:i{1,3}|iv|v|[1-9]|[a-e])\)")
 _CONTRIBUTION_BLOCK_RE = re.compile(
     r"^%% paper-writing block introduction\.block-4[ab]? begin\b.*?$(.*?)^%% paper-writing block introduction\.block-4[ab]? end\b",
     re.S | re.M)
@@ -549,19 +551,26 @@ _LIST_RE = re.compile(r"\\begin\{(itemize|enumerate)\}(.*?)\\end\{\1\}", re.S)
 
 def _contribution_items(segs, tex: str) -> list[str]:
     """The contribution statements of the introduction: the items of its
-    contribution blocks, or of its last list when the file has no markers."""
+    contribution blocks; with no markers, of the list its contributions
+    announce (else its last one), or of an inline `(i) ... (ii)`."""
     blocks = "\n".join(paper_venue.strip_comments(m) for m in _CONTRIBUTION_BLOCK_RE.findall(tex))
     if not blocks:
-        lists = [m.group(0) for s, t in segs if s == "introduction" for m in _LIST_RE.finditer(t)]
-        blocks = lists[-1] if lists else ""
+        intro = "\n".join(t for s, t in segs if s == "introduction")
+        lists = list(_LIST_RE.finditer(intro))
+        announced = [m for m in lists if re.search(r"contribut", intro[max(0, m.start() - 400):m.start()], re.I)]
+        inline = [x for x in paper_coherence.sentences(re.sub(r"\s+", " ", paper_coherence._prose(intro)))
+                  if len(_ENUMERATOR_RE.findall(x)) > 1]
+        blocks = (announced or lists[-1:])[0].group(0) if lists else inline[-1] if inline else ""
     parts = re.split(r"\\item\b(?:\s*\[[^\]]*\])?", blocks)
     if len(parts) > 1:
         return [re.sub(r"\\end\{(?:itemize|enumerate)\}.*", "", p, flags=re.S) for p in parts[1:]]
+    if len(_ENUMERATOR_RE.findall(blocks)) > 1:
+        return _ENUMERATOR_RE.split(blocks)[1:]
     return paper_coherence.sentences(re.sub(r"\s+", " ", paper_coherence._prose(blocks)))
 
 
 def check_contribution_caveat(segs, inputs: dict) -> dict:
-    rule = ("a contribution item carries a concessive word (but, although, though, however, only, despite): state what the "
+    rule = ("a contribution item carries a concessive word (but, although, though, however, yet, despite): state what the "
             "contribution is, and leave its limit to the one place that states limits")
     items = [re.sub(r"\s+", " ", paper_consistency._readable(i)).strip() for i in _contribution_items(segs, inputs.get("tex") or "")]
     items = [i for i in items if i]
@@ -596,46 +605,48 @@ def _proposal(inputs: dict) -> dict | None:
 
 # ----------------------------------------------------------- constant rationale
 
-_NUMBERED_RE = re.compile(r"\\begin\{(equation|align|gather|multline|eqnarray)\}(.*?)\\end\{\1\}", re.S)
+_DISPLAY_RE = re.compile(r"\\begin\{((?:equation|align|gather|multline|eqnarray)\*?)\}(.*?)\\end\{\1\}|\\\[(.*?)\\\]", re.S)
 #: What is written inside these is an index, an exponent, a size or a word, not a constant of the method.
 _SCRIPT_RE = re.compile(r"[_^]\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}|\\?\w+)")
 _NOT_A_VALUE_RE = re.compile(r"\\(?:label|tag|text|textrm|mathrm|operatorname|mathbf|bm|hspace|vspace|quad|qquad)\*?\{(?:[^{}]|\{[^{}]*\})*\}"
                              r"|\\\\\[[^\]]*\]|\\(?:begin|end)\{[^}]*\}(?:\{[^}]*\})?")
 _POWER_RE = re.compile(r"(?:(\d+(?:\.\d+)?)\s*\\(?:times|cdot)\s*)?10\^\{?\s*(-?\d+)\s*\}?")
-_VALUE_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.]*\w)")
+_VALUE_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?!\.?\d)")
+_THOUSANDS_RE = re.compile(r"(?<=\d)(?:\{,\}|\\,|,)(?=\d{3}(?!\d))")
 _REASON_RE = re.compile(
-    r"\b(?:because|since|so that|so (?:the|an?|no|it|they|each)\b|thus|hence|keeps?|avoids?|prevents?|ensures?|guards?|"
+    r"\b(?:because|since(?! (?:19|20)\d\d)|so that|so (?:the|an?|no|it|they|each)\b|thus|hence|keeps?|avoids?|prevents?|ensures?|guards?|"
     r"which (?:makes|gives|matches|maps|bounds)|to (?:make|match|bound|limit|stay|balance|map|give|leave|exclude)|chosen|selected|"
-    r"follow(?:s|ing|ed)?|as in|taken from|default|tuned|search(?:ed)?|grid|sensitivity|fixed (?:before|in advance|a priori)|"
+    r"follow(?:s|ing|ed)?|as in|taken from|default (?:of|in|value|setting)|tuned|search(?:ed)?|grid|sensitivity|fixed (?:before|in advance|a priori)|"
     r"corresponds?|equals?|convention|standard|recommended|tertiles?|quantiles?|percentiles?|median)\b", re.I)
 
 
 def _constants(text: str) -> list[str]:
     """The numbers an equation fixes, 0, 1 and 2 apart (identities, halves
     and squares), and a power of ten as one value."""
-    text = _NOT_A_VALUE_RE.sub(" ", text)
+    text = _THOUSANDS_RE.sub("", re.sub(r"\\sqrt\s*\[[^\]]*\]", " ", _NOT_A_VALUE_RE.sub(" ", text)))
     found = [f"{m.group(1) + 'e' if m.group(1) else '1e'}{m.group(2)}" for m in _POWER_RE.finditer(text)]
     rest = _SCRIPT_RE.sub(" ", _POWER_RE.sub(" ", text))
     return list(dict.fromkeys(found + [v for v in _VALUE_RE.findall(rest) if float(v) not in (0, 1, 2)]))
 
 
 def check_constant_rationale(segs, inputs: dict) -> dict:
-    rule = ("a number fixed in a numbered equation of the methods has no sentence that gives its value with a reason or a "
+    rule = ("a number fixed in a displayed equation of the methods or the set-up has no sentence that gives its value with a reason or a "
             "citation; say why this value, or where it comes from")
     places = paper_coherence.METHODS_SECTIONS + ("experimental-setup",)
     text = "\n".join(t for s, t in segs if s in places)
     if not text.strip():
         return _entry("constant-rationale", [], rule, reason="METHODS_SECTION_ABSENT")
     fixed: dict[str, str] = {}
-    for match in _NUMBERED_RE.finditer(text):
-        label = re.search(r"\\label\{([^}]*)\}", match.group(2))
-        for value in _constants(match.group(2)):
+    for match in _DISPLAY_RE.finditer(text):
+        body = match.group(2) or match.group(3) or ""
+        label = re.search(r"\\label\{([^}]*)\}", body)
+        for value in _constants(body):
             fixed.setdefault(value, label.group(1) if label else "")
-    prose = _NUMBERED_RE.sub(" ", text) + "\n" + "\n".join((inputs.get("companions") or {}).values())
+    prose = _DISPLAY_RE.sub(" ", text) + "\n" + "\n".join((inputs.get("companions") or {}).values())
     units = _units(prose)
     findings = []
     for value, label in fixed.items():
-        said = [u for u in units if value in _constants(u)]
+        said = [u for u in units if float(value) in map(float, _constants(u))]
         if not any(_REASON_RE.search(u) or paper_consistency._CITE_KEYS_RE.search(u) for u in said):
             findings.append({"value": value, "equation": label,
                              "problem": "stated with no reason" if said else "never mentioned in the text",
@@ -705,8 +716,26 @@ def _result_tables(text: str) -> list[tuple[str, list[list[tuple[str, str]]]]]:
 
 
 def _figure(cell: tuple[str, str]) -> float | None:
-    match = re.match(r"\W*?([-−]?\d+(?:\.\d+)?)", cell[1])
+    """The cell's leading number; a range (`0.9--0.95`) has no single one."""
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", cell[1])
+    match = re.match(r"\W*?([-−]?\d+(?:\.\d+)?)(?!\s*(?:--|–)\s*\d)(?![\d.]*\d)", text)
     return float(match.group(1).replace("−", "-")) if match else None
+
+
+def _is_proposal(label: str, proposal: list[str]) -> bool:
+    """`RGMVF`, `RGMVF (ours)`: the proposal's own row, not a variant named after it."""
+    bare = re.sub(r"\s*\([^)]*\)|[*†‡]", "", label).strip().lower()
+    return bare in [p.lower() for p in proposal]
+
+
+def _discusses(arm: str, names: list[str], ours: list[str]) -> re.Pattern:
+    """What a sentence about `arm` says: its name, or for an ablation named
+    by what it removes (`RGMVF w/o gate`), the removal in plain words."""
+    patterns = [_spoken(n).pattern for n in names]
+    removed = re.search(r"(?:\bw/o|\bwithout|\bno|\bminus|[-−–])\s*([A-Za-z][\w -]*)", arm)
+    if removed and not any(arm.lower() == o.lower() for o in ours):
+        patterns.append(r"\b(?:without|w/o|no|remov\w+|dropp\w+|ablat\w+|minus)\b[^.]{0,40}?" + _spoken(removed.group(1)).pattern)
+    return re.compile("|".join(patterns), re.I)
 
 
 def _beaten_by(tables, proposal: list[str], published: list[str]) -> dict[str, list[str]]:
@@ -716,11 +745,11 @@ def _beaten_by(tables, proposal: list[str], published: list[str]) -> dict[str, l
     found: dict[str, list[str]] = {}
     for caption, rows in tables:
         for grid in (rows, [list(column) for column in zip(*rows)] if len({len(r) for r in rows}) == 1 else []):
-            mine = next((row for row in grid[1:] if _names(row[0][1], proposal)), None)
+            mine = next((row for row in grid[1:] if _is_proposal(row[0][1], proposal)), None)
             if mine is None:
                 continue
             for arm in grid[1:]:
-                if arm is mine or not arm[0][1] or _names(arm[0][1], published + proposal):
+                if arm is mine or not arm[0][1] or _is_proposal(arm[0][1], proposal) or _names(arm[0][1], published):
                     continue
                 for head, ours, theirs in zip(grid[0][1:], mine[1:], arm[1:]):
                     a, b = _figure(ours), _figure(theirs)
@@ -754,9 +783,9 @@ def check_simpler_variant(segs, inputs: dict) -> dict:
     beaten = _beaten_by(_result_tables(results), ours, published)
     findings = []
     for arm, where in beaten.items():
-        entity = next((e for e in methods if _names(arm, [e["name"], *paper_consistency._aliases(e)])), None)
+        entity = next((e for e in methods if _is_proposal(arm, [e["name"], *paper_consistency._aliases(e)])), None)
         names = [entity["name"], *paper_consistency._aliases(entity)] if entity else [re.sub(r"\s*\(.*", "", arm) or arm]
-        pattern = re.compile("|".join(_spoken(n).pattern for n in names), re.I)
+        pattern = _discusses(arm, names, ours)
         if not any(pattern.search(x) and _names(x, ours) for x in said):
             findings.append({"arm": arm, "where": where[:6]})
     joint = [{"section": s, "sentence": paper_coherence._excerpt(x)} for s, x in paper_coherence._section_sentences(segs)

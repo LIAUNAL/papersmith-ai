@@ -355,11 +355,11 @@ class ContributionCaveatTests(unittest.TestCase):
 
     def test_a_concession_inside_an_item_is_reported(self) -> None:
         entry = self.entry("Gated fusion, though it led only on one trial.")
-        self.assertEqual([(f["item"], f["words"]) for f in entry["findings"]], [(1, ["only", "though"])])
+        self.assertEqual([(f["item"], f["words"]) for f in entry["findings"]], [(1, ["though"])])
 
     def test_prose_outside_the_items_and_not_only_but_also_pass(self) -> None:
         for item in ("Gated fusion of every view.", "A score that ranks not only sensors but also whole views.",
-                     "A read-only audit."):
+                     "A score shown only on synthetic data.", "A rule not yet used elsewhere."):
             with self.subTest(item):
                 self.assertEqual(self.entry(item)["verdict"], "pass")
 
@@ -371,6 +371,13 @@ class ContributionCaveatTests(unittest.TestCase):
                "%% paper-writing block introduction.block-5 end\n\\end{document}\n").encode()
         entry = check("contribution-caveat", tex)
         self.assertEqual([f["words"] for f in entry["findings"]], [["but"]])
+
+    def test_inline_items_and_the_list_the_contributions_announce_are_read(self) -> None:
+        inline = check("contribution-caveat", doc(intro="Our contributions are: (i) a gate; (ii) a score, although slow."))
+        self.assertEqual([(f["item"], f["words"]) for f in inline["findings"]], [(2, ["although"])])
+        listed = ("The contributions follow. \\begin{itemize}\\item A gate, but slow.\\end{itemize} "
+                  + "The paper is organized as follows. " * 20 + "\\begin{itemize}\\item Section 2.\\end{itemize}")
+        self.assertEqual([f["words"] for f in check("contribution-caveat", doc(intro=listed))["findings"]], [["but"]])
 
     def test_an_introduction_with_no_items_is_unmeasured(self) -> None:
         self.assertEqual(check("contribution-caveat", doc(intro="Sensors fail."))["unmeasured_reason"],
@@ -416,6 +423,16 @@ class ConstantRationaleTests(unittest.TestCase):
 
     def test_indices_exponents_sizes_and_trivial_numbers_are_not_constants(self) -> None:
         self.assertEqual([c["value"] for c in self.entry("x")["evidence"]["constants"]], ["50", "0.5"])
+
+    def test_the_same_number_in_another_form_is_the_same_constant(self) -> None:
+        tex = doc(methods="\\begin{equation*}s=0.7b+10{,}000+\\sqrt[3]{c}+10^{-3}\\end{equation*} The slope 0.70, the cap "
+                          "10,000 and the offset 0.001 were chosen on the development split.")
+        entry = check("constant-rationale", tex)
+        self.assertEqual((entry["verdict"], [c["value"] for c in entry["evidence"]["constants"]]),
+                         ("pass", ["1e-3", "0.7", "10000"]))
+
+    def test_a_date_is_not_a_reason(self) -> None:
+        self.assertEqual(self.entry("Since 2019 the slope $0.5$ has served.")["findings"][1]["problem"], "stated with no reason")
 
     def test_a_power_of_ten_is_one_value(self) -> None:
         tex = doc(methods="\\begin{equation}s=x+10^{-6}\\end{equation} The offset $10^{-6}$ avoids a division by zero.")
@@ -469,6 +486,24 @@ class SimplerVariantTests(unittest.TestCase):
         entry = self.entry("\\begin{table}\\caption{Scores.}\\begin{tabular}{lcc}Task & RGMVF & Linear \\\\ "
                            "A & 0.8 & \\textbf{0.9} \\\\ B & \\textbf{0.8} & 0.7 \\\\\\end{tabular}\\end{table}")
         self.assertEqual([(f["arm"], f["where"]) for f in entry["findings"]], [("Linear", ["A: 0.9 against 0.8"])])
+
+    def test_an_ablation_named_after_the_proposal_is_an_arm(self) -> None:
+        rows = ("\\begin{tabular}{lc}Arm & Accuracy \\\\ RGMVF (ours) & 0.80 \\\\ RGMVF w/o gate & 0.85 \\\\\\end{tabular} "
+                "RGMVF ranks views.")
+        self.assertEqual([f["arm"] for f in self.entry(rows)["findings"]], ["RGMVF w/o gate"])
+        for said in ("RGMVF without the gate scored higher.", "Removing the gate raised accuracy, and RGMVF adds detection."):
+            with self.subTest(said):
+                self.assertEqual(self.entry(rows + said)["verdict"], "pass")
+
+    def test_a_row_that_compares_two_arms_is_not_an_arm(self) -> None:
+        entry = self.entry("\\begin{tabular}{lc}Comparison & Accuracy gain \\\\ RGMVF vs. Linear & 0.01 \\\\ "
+                           "RGMVF vs. Deep & 0.02 \\\\\\end{tabular}")
+        self.assertEqual(entry["verdict"], "pass")
+
+    def test_thousands_and_ranges_are_not_read_as_their_first_digits(self) -> None:
+        entry = self.entry("\\begin{tabular}{lcc}Arm & Params & Accuracy \\\\ RGMVF & 1,200 & 0.90 \\\\ "
+                           "Linear & 1,900 & 0.9--0.95 \\\\\\end{tabular}")
+        self.assertEqual(entry["evidence"]["equalled_or_beaten_by"], {})
 
     def test_without_an_own_method_it_is_unmeasured(self) -> None:
         self.assertEqual(check("simpler-variant-discussed", doc(results="x"), entities={})["unmeasured_reason"],
