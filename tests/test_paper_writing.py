@@ -9018,8 +9018,11 @@ class RefusalRosterTests(unittest.TestCase):
         246 -> 248 (paper-frame-venue-front-matter S3): `venue build` refuses a
         title block it cannot map into the class's author commands
         (TITLE_BLOCK_UNPARSEABLE) and an elsarticle highlights block with no
-        itemize (HIGHLIGHTS_UNPARSEABLE)."""
-        self.assertEqual(len(reachable_paper_refusal_codes()), 248)
+        itemize (HIGHLIGHTS_UNPARSEABLE).
+
+        248 -> 249 (manuscript-consistency-checks): `write` refuses a draft
+        sentence copied from the source it cites (CITED_SOURCE_OVERLAP)."""
+        self.assertEqual(len(reachable_paper_refusal_codes()), 249)
 
 
 class ObjectiveNorthTests(unittest.TestCase):

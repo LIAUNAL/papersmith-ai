@@ -1509,6 +1509,30 @@ def attach_study(report: dict, study: list) -> dict:
     return {**report, "study": list(study), "clean": report.get("clean", False) and hard["verdict"] != "fail"}
 
 
+#: The consistency checks `paper_consistency.run` computes one level up in
+#: `cmd_verify` (it reads the disk; this module never does), reported under
+#: their own `consistency` key. The first is hard: a `fail` makes `clean`
+#: false. The other three are warnings. `tests/test_paper_consistency.py`
+#: holds this roster equal to the module's own.
+CONSISTENCY_CHECKS: tuple[str, ...] = ("cited-source-overlap", "data-facts", "entity-registry", "symbol-clash")
+
+
+def attach_consistency(report: dict, consistency: list) -> dict:
+    """`report` plus `consistency`, one entry per `CONSISTENCY_CHECKS` member;
+    only a failing hard check touches `clean`. A malformed list is a
+    programming error, raised rather than shipped."""
+    if [entry.get("check") for entry in consistency] != list(CONSISTENCY_CHECKS):
+        raise AssertionError("consistency entries must follow CONSISTENCY_CHECKS exactly")
+    hard, advisory = consistency[0], consistency[1:]
+    if hard.get("severity") != "error" or hard.get("verdict") not in _VERDICTS:
+        raise AssertionError("cited-source-overlap is a hard check: severity error, verdict pass|fail|unmeasured")
+    for entry in advisory:
+        if entry.get("verdict") not in _COHERENCE_VERDICTS or entry.get("severity") != "warning":
+            raise AssertionError(f"consistency entry {entry.get('check')!r} is not an advisory warning")
+    return {**report, "consistency": list(consistency),
+            "clean": report.get("clean", False) and hard["verdict"] != "fail"}
+
+
 #: The qualitative check (S8, decision K3): every participant quote of the
 #: paper (`\\pquote{<code>}{<text>}`) is found verbatim in a registered,
 #: current transcript of that participant (`skills/_core/qualitative/

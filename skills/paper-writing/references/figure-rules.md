@@ -29,5 +29,14 @@ scatter by label, from coordinates the run computed),
 `confusion_matrix_plot` and `roc_plot`, and `place` puts the PDFs in the
 paper.
 
+**Names and order come from one place.** A plotting script takes the display
+name and the order of every dataset, method and metric from one list, the same
+`couplings.json` `entities` the text follows, and derives tick labels, legends
+and panel titles from it. A label typed by hand beside an axis keeps its old
+place when the order changes, and the figure then names the wrong row.
+`verify`'s `entity-registry` reads the printed names and their order in each
+figure; it cannot see a right name on a wrong row, so check the values after
+reordering.
+
 **Captions are short.** "A figure or table caption is at most four lines: a title that says what the float shows, plus the one definition a reader needs to read it. Notation and further definitions go in a table note below the table or in the text." `verify` counts the words of every caption
 (`caption-length`): at most four lines (checked as at most 70 words).

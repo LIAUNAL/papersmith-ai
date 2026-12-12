@@ -75,6 +75,9 @@ def validate_couplings_shape(record: dict) -> None:
     - `future_work.directions`, when present: an array of objects, each
       carrying string `id`/`limitation`/`cite_key`
       (`paper_verify.check_future_work`)
+    - `entities`, when present: `datasets`, `methods` and `metrics` arrays of
+      objects with a string `name`, and optional `aliases` (strings) and
+      `slug` (`paper_consistency`)
 
     Every other field a caller adds is passed through unchecked -- this is
     a floor, not a schema lock; `paper_verify.py`'s own checks already
@@ -134,6 +137,24 @@ def validate_couplings_shape(record: dict) -> None:
                             "COUPLINGS_RECORD_MALFORMED",
                             f"each 'future_work.directions[*]' needs a string {key!r}",
                         )
+    if "entities" in record:
+        # The names, forbidden variants and dataset order `paper_consistency` reads.
+        entities = _require_dict(record["entities"], "entities")
+        unknown = sorted(set(entities) - {"datasets", "methods", "metrics"})
+        if unknown:
+            raise Refused("COUPLINGS_RECORD_MALFORMED",
+                          f"'entities' holds datasets, methods and metrics only, not {unknown}")
+        for kind, items in entities.items():
+            if not isinstance(items, list):
+                raise Refused("COUPLINGS_RECORD_MALFORMED", f"'entities.{kind}' must be a JSON array")
+            for item in items:
+                entity = _require_dict(item, f"entities.{kind}[*]")
+                if not isinstance(entity.get("name"), str) or not entity["name"].strip():
+                    raise Refused("COUPLINGS_RECORD_MALFORMED", f"each 'entities.{kind}[*]' needs a string 'name'")
+                if "aliases" in entity:
+                    _require_list_of_str(entity["aliases"], f"entities.{kind}[*].aliases")
+                if "slug" in entity and not isinstance(entity["slug"], str):
+                    raise Refused("COUPLINGS_RECORD_MALFORMED", f"'entities.{kind}[*].slug' must be a string")
     if "citation_policy" in record:
         # #182: the opt-in cite-once policy `verify` reads (CITED_MORE_THAN_ONCE).
         policy = _require_dict(record["citation_policy"], "citation_policy")

@@ -66,7 +66,8 @@ read-only, untracked like `main.tex` itself.** `couplings` is its producer:
 "chain": {"links": [{"word": ...}, ...]}, "artefacts": {"setup_cells":
 [...], "results_artefacts": [...]}, "future_work": {"directions": [{"id":
 ..., "limitation": ..., "cite_key": ...}, ...]}, "citation_policy":
-{"cite_once": true}}` — every field but `blocks` optional (`citation_policy`
+{"cite_once": true}, "entities": {"datasets": [...], "methods": [...], "metrics":
+[...]}}` — every field but `blocks` optional (`citation_policy`
 is the opt-in rule that each source is cited once and cross-referenced
 afterwards), `paper_couplings.validate_couplings_shape` checked
 BEFORE a byte is written, so a malformed shape is diagnosed at write time
@@ -107,6 +108,25 @@ named booleans — evidence a human can act on without making the reading
 themselves.
 
 **Coherence warnings (#180, #183).** `verify` also reports, under its own `coherence` key, eleven advisory checks computed by `paper_coherence.py`: `caption-results`, `caption-interpretation`, `caption-duplicates`, `caption-identifiers` (a caption states what the artefact is and decodes its key: no result values, interpretive verbs, sentences repeated from the body, or identifier codes such as `K1`, `r0h0`, `subject-v300`), `overclaiming` and `claims-findings` (abstract and introduction claims need a results sentence sharing a number or two key terms), `not-performed` (excluded or not-run work outside the limitations), `symbol-redefinition` (the methods' `$x$ denotes ...` table against later definitions) `naming-consistency` (variants of the declared contribution and chain names), `iteration-history` (a sentence narrating the rounds, attempts, pilot runs or proof of concept behind the final experiments, in any section) and `future-work-uncited` (a future-work sentence in the conclusions with no `\cite`). Each entry is `severity: warning` with verdict `pass`, `warn` or `unmeasured`, its findings and its rule; none counts toward `holds`/`fails`/`unmeasured` or changes `clean`.
+
+**Consistency checks.** `verify` also reports, under its own `consistency` key, four checks computed by `paper_consistency.py`, which compare the manuscript with what it should agree with:
+
+- `cited-source-overlap` (`severity: error`): a sentence shares seven or more consecutive words with the ingested Markdown (`guidance/**/<key>/<key>.md`) of a source it cites. A `fail` makes `clean` false, and `write` and `write --precheck` refuse the same draft as `CITED_SOURCE_OVERLAP`. Quoted text, the source's own title, the names declared under `entities` and the back matter do not count; a cited source that is not ingested is listed in `evidence.not_ingested`. Restate the idea, or quote it.
+- `data-facts` (warning): a count of samples, views, features or classes written beside one declared dataset differs from `datasets/<slug>/data-facts.json`, measured by `/datasets prepare` or `/datasets facts`. A quantity measured as `null` is never judged.
+- `entity-registry` (warning): a declared dataset, method or metric appears under one of its `aliases` or respelled, or a list, table or figure names every dataset in another order than the declared one. It reads `main.tex`, the `.tex` files of `paper/supplementary/` and, with `pdftotext` installed, the text of the figures the paper prints.
+- `symbol-clash` (warning): inside the methods, an index letter or its bound (`q=1,\dots,Q`) also names a quantity (`\mathbf{q}`, `\mathcal{Q}`), or one symbol is defined twice with meanings that share no word. Two definitions of one idea under two symbols are not seen.
+
+`data-facts` and `entity-registry` need the paper's names, declared once in `couplings.json`; without them they read `unmeasured`:
+
+```json
+"entities": {
+  "datasets": [{"name": "Forage", "slug": "forage-grasses-drought", "aliases": ["Forage grasses"]}],
+  "methods": [{"name": "Consensus", "aliases": ["consensus_mreg"]}],
+  "metrics": [{"name": "AUROC"}]
+}
+```
+
+`name` is what the reader sees, `aliases` are forbidden in print (code names, earlier names), `slug` is the dataset's folder under `datasets/`, and the order of `datasets` is the order every list, table and figure follows.
 
 **Study checks (S7).** In a workspace with a study protocol (a managed revision under `protocol/`, `study/protocol.lock.json` or `analysis/log.jsonl`), `verify` also reports, under its own `study` key, four checks computed by `paper_coherence.run_study` from the manuscript, its `outcomes` fact and the disk read of `skills/_core/empirical/analysis_log.py` (`manuscript_inputs`). An applied-AI or review workspace has none of these files and gets no `study` key: its report is unchanged. In a study workspace whose kit does not ship that module, or whose module fails, the four checks are still reported, `unmeasured` (`CHECK_FAILED`) with the reason under `evidence.unavailable`, so the hard check never disappears silently.
 

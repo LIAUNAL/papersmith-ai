@@ -136,6 +136,7 @@ import paper_review  # noqa: E402 -- the final judge's rounds, read by the dashb
 import paper_reorder  # noqa: E402 -- daprosero-backlog S6.4 (#184 item 4): `reorder` moves canonical back-matter blocks into the order `verify`'s back-matter-order check expects
 import paper_frame  # noqa: E402 -- paper-frame-venue-front-matter S2: `skeleton --frame` writes the canonical document frame around the blocks; `write` reuses its heading check (`DRAFT_SECTION_HEADING`)
 import paper_coherence  # noqa: E402 -- daprosero-backlog T5: `verify`'s caption and coherence checks; imported for the roster derivation and ModuleCompletenessTests
+import paper_consistency  # noqa: E402 -- `verify`'s data, source, name and symbol checks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
 from impl_refusals import Refused  # noqa: E402
@@ -438,6 +439,8 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "DRAFT_BOLD_LEAD_IN": WORK_STATE,
     # --- the eight-token tripwire (paper_leak.py; WU2) ---------------------
     "STYLE_OVERLAP": WORK_STATE,
+    # --- a drafted sentence copying the source it cites (paper_consistency.py)
+    "CITED_SOURCE_OVERLAP": WORK_STATE,
     # --- a-diagram-that-compiles-or-says-why: `render`/`place`, the sole
     # subprocess seam (paper_latex.py), source/manifest layout and the
     # repair ledger (paper_figure.py), and the obligation checks
@@ -3406,6 +3409,9 @@ def cmd_verify(args: argparse.Namespace) -> dict:
     # #180, #183: advisory caption and coherence warnings, never counted.
     report = paper_verify.attach_coherence(
         report, paper_coherence.run_guarded(evidence.main_tex_bytes, evidence.record))
+    # The manuscript against its data, cited sources, declared names and symbols.
+    report = paper_verify.attach_consistency(
+        report, paper_consistency.run(evidence.main_tex_bytes, paper_consistency.gather(paper_dir)))
     # S7, D9: a study workspace's manuscript diffed against its locked protocol and analysis log.
     study = _study_inputs(paper_dir)
     report = paper_verify.attach_study(report, paper_coherence.run_study_guarded(
