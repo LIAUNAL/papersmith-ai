@@ -11,6 +11,18 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.4
+
+### Fixed
+
+- **`venue build` accepts a section folded into another one.** When the
+  operator retires a section for a venue that does not list it (its block
+  bodies emptied through `substitute`, its heading line removed), the build
+  dropped that section and then refused `BLOCK_HAND_EDITED`, because the
+  venue file no longer carried the empty blocks. Such a section now prints no
+  heading, and its empty block pairs travel byte for byte before the back
+  matter.
+
 ## 0.92.3
 
 ### Fixed
