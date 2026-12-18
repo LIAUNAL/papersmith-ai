@@ -15,8 +15,9 @@ browse the paper's state without installing anything.
 ## What the page is
 
 - A **snapshot**: every read-only answer the dashboard shows (pipeline, idea,
-  paper type, the line's own tab — Study or Review —, model, experiments,
-  citations, novelty, atlas, revisions, the PDF preview) written as files on
+  paper type, the line's own tab — Study or Review —, model and its findings,
+  experiments, citations, novelty, atlas, revisions, the PDF preview and its
+  final-judge rounds) written as files on
   the date it was published. It does not change until it is published again.
 - **Nothing runs.** There is no backend: buttons that type a slash command,
   launch a phase, open the terminal or write a file are hidden or refused

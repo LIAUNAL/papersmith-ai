@@ -46,7 +46,7 @@ STATIC_ROUTES = (
     "/api/atlas/manuscript", "/api/atlas/coverage", "/api/candidates", "/api/atlas/cited-papers",
     "/api/paper/qa", "/api/journals", "/api/venues", "/api/flow", "/api/atlas/view",
     "/api/atlas/manuscript-graph/view", "/api/atlas/candidates/view", "/api/atlas/novelty/view",
-    "/api/pdf",
+    "/api/pdf", "/api/paper/review", "/api/model/findings",
 )
 
 #: Read-only routes of the tabs every line shows (Idea, Paper Type, Revisions,
