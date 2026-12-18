@@ -609,7 +609,7 @@ def _with_locators(paper_dir: Path, entry: dict) -> dict:
     if doi not in named or not any(record.get(field) for field in _LOCATORS):
         return entry
     return {**entry, **{field: record.get(field) for field in _LOCATORS},
-            "locators_from": f"references.json ({record.get('resolver') or 'unknown'})"}
+            "locators_from": f"references.json ({record.get('locators_resolver') or record.get('resolver') or 'unknown'})"}
 
 
 def _prefer_published(paper_dir: Path, entry: dict) -> tuple[dict, str | None]:
@@ -986,8 +986,29 @@ def _reference_record(status: str, retrieved: str, identifier: str | None, resul
         "retrieved": retrieved,
         # The locators only when the connector answered one, so a record of a
         # work without them keeps the sidecar's earlier shape.
-        **{field: found[field] for field in ("volume", "issue", "pages") if found.get(field)},
+        **{field: found[field] for field in ("volume", "issue", "pages", "locators_resolver")
+           if found.get(field)},
     }
+
+
+def _crossref_locators(result: dict, *, connectors: list, role: str, config: dict, down: dict) -> dict:
+    """A resolved record with a DOI and no volume, issue or pages asks Crossref
+    once for those three only, when the role lists Crossref and it was not set
+    aside: some connectors (Asta) name the journal without them. The rest of
+    the record stays the first connector's own; what Crossref answered is
+    marked with `locators_resolver`. No answer leaves the record as it was."""
+    doi = _bare_doi(result.get("doi")) or _bare_doi(result.get("identifier"))
+    if (any(result.get(field) for field in _LOCATORS) or not doi.lower().startswith("10.")
+            or result.get("resolver") == "crossref" or "crossref" not in connectors
+            or ("crossref", "identifier") in down):
+        return result
+    answer, failure = _ask(lambda: paper_resolve.resolve_identifier(
+        doi, resolver="crossref", role=role, config=config))
+    if failure:
+        _set_aside(down, "crossref", "identifier", failure)
+    if not answer or not any(answer.get(field) for field in _LOCATORS):
+        return result
+    return {**result, **{field: answer.get(field) for field in _LOCATORS}, "locators_resolver": "crossref"}
 
 
 def _ask(call) -> tuple[object, str | None]:
@@ -1126,6 +1147,8 @@ def resolve_references(paper_dir: Path, main_tex_bytes: bytes, refs_bib_bytes: b
             status, result = _resolve_reference(entry, connectors=connectors, role=role, config=config,
                                                 down=down)
             streak = streak + 1 if status == "unreachable" else 0
+            if status == "resolved":
+                result = _crossref_locators(result, connectors=connectors, role=role, config=config, down=down)
         if status != "resolved" and kept is not None:
             records[key] = kept
             continue

@@ -109,7 +109,9 @@ class ResolveReferencesTests(unittest.TestCase):
         self.assertEqual(set(record), {"status", "resolver", "identifier", "title", "abstract", "year",
                                        "venue", "link", "digest", "retrieved"})
         self.assertEqual(len(record["digest"]), 64)
-        self.assertEqual(len(transport.urls), 1)
+        # The work carries no volume or pages, so Crossref is asked once for them.
+        self.assertEqual(len(transport.urls), 2)
+        self.assertIn("api.crossref.org", transport.urls[1])
 
     def test_a_doi_openalex_does_not_know_falls_to_crossref(self) -> None:
         self.workspace("\\cite{a}", "@article{a, doi={10.1/a}}\n")
@@ -304,7 +306,8 @@ class ResolveReferencesTests(unittest.TestCase):
         with mock.patch.object(paper_resolve.time, "sleep") as sleep, \
                 mock.patch.object(paper_resolve, "_REQUEST_PAUSE_SECONDS", 0.25):
             self.run_cli(Transport({"10.1/": js(work("T", abstract="Words"))}))
-        self.assertEqual(sleep.call_count, 2)
+        # Two keys, each resolved and then asked of Crossref for its locators.
+        self.assertEqual(sleep.call_count, 4)
         sleep.assert_called_with(0.25)
 
 

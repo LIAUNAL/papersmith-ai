@@ -156,6 +156,45 @@ class SidecarTests(unittest.TestCase):
         record = paper_bib.read_references(paper_dir)["smith2019"]
         self.assertEqual((record["volume"], record["issue"], record["pages"]), ("99", "6", "064401"))
 
+    def _resolve(self, answers: dict, connectors=("asta", "crossref")) -> tuple[dict, list]:
+        root = Path(tempfile.mkdtemp(prefix="paper-bib-locators-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        paper_dir = root / "paper"
+        paper_dir.mkdir()
+        calls = []
+
+        def resolve_identifier(identifier, *, resolver, role, config):
+            calls.append(resolver)
+            return answers[resolver]
+
+        bib = f"@article{{smith2019,\n  title = {{Skyrmions in nanodisks}},\n  doi = {{{DOI}}},\n}}\n"
+        with mock.patch.object(paper_resolve, "active_connectors", return_value=list(connectors)), \
+                mock.patch.object(paper_resolve, "pause"), \
+                mock.patch.object(paper_resolve, "resolve_identifier", side_effect=resolve_identifier):
+            paper_bib.resolve_references(paper_dir, b"\\cite{smith2019}", bib.encode(), config={})
+        return paper_bib.read_references(paper_dir)["smith2019"], calls
+
+    def _asta(self) -> dict:
+        return {"identifier": DOI, "resolver": "asta", "metadata_digest": _digest(10),
+                "title": "Skyrmions in nanodisks", "doi": DOI, "year": 2019, "authors": [],
+                "venue": "Physical Review B", "abstract": "An abstract.", "full_text_url": None,
+                "volume": None, "issue": None, "pages": None}
+
+    def test_a_record_without_locators_takes_them_from_crossref(self) -> None:
+        crossref = {**self._asta(), "resolver": "crossref", "abstract": None, "metadata_digest": _digest(11),
+                    "volume": "99", "issue": "6", "pages": "064401"}
+        record, calls = self._resolve({"asta": self._asta(), "crossref": crossref})
+        self.assertEqual(calls, ["asta", "crossref"])
+        self.assertEqual((record["resolver"], record["abstract"], record["digest"]), ("asta", "An abstract.", _digest(10)))
+        self.assertEqual((record["volume"], record["issue"], record["pages"], record["locators_resolver"]),
+                         ("99", "6", "064401", "crossref"))
+
+    def test_without_crossref_in_the_role_nothing_more_is_asked(self) -> None:
+        record, calls = self._resolve({"asta": self._asta()}, connectors=("asta",))
+        self.assertEqual(calls, ["asta"])
+        self.assertNotIn("volume", record)
+        self.assertNotIn("locators_resolver", record)
+
 
 if __name__ == "__main__":
     unittest.main()
