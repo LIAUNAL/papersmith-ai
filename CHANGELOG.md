@@ -11,6 +11,19 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.6
+
+### Fixed
+
+- **A Springer Nature venue build keeps the abstract's first letter.**
+  Springer Nature's `sn-jnl` class defines `\abstract` as a command that
+  takes the abstract as its argument, so the `\begin{abstract}` that
+  `venue build` emitted handed it only the abstract's first letter ("agnetic
+  skyrmions" for "Magnetic skyrmions"). `sn-jnl` is now a mapped class
+  family: the build sets `\title`, `\author*[n]{...}`, `\email`,
+  `\affil[n]{...}`, `\abstract{...}` and `\keywords{...}` before
+  `\maketitle`.
+
 ## 0.92.5
 
 ### Fixed
