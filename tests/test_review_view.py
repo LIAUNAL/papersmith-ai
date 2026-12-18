@@ -429,7 +429,7 @@ class ExperimentalWorkspaceTests(ReviewViewCase):
                 self.assertEqual(characterization.undeclared(name, golden, characterization.status(lang)), [])
         experimental = re.findall(r"onclick=\"navigateTab\('([a-z]+)'\)\"[^>]*data-kinds=\"experimental\"", PAGE)
         self.assertEqual(experimental, ["modelo", "experiments", "novelty"])
-        self.assertIn('body[data-paper-kind="review"] [data-kinds="experimental"] { display: none !important; }', PAGE)
+        self.assertIn('body[data-paper-kind="review"] [data-kinds="experimental"]:not(.view-available) { display: none !important; }', PAGE)
 
 
 class ReviewTabMarkupTests(unittest.TestCase):

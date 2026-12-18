@@ -3532,8 +3532,10 @@
     border-radius: 6px; padding: 4px 10px; cursor: pointer; font: 12px system-ui, sans-serif; }
   /* A review workspace (paper_kind "review") has no concept map, experiments,
      novelty gate or SOTA constellation: the views only the experimental line
-     uses carry data-kinds="experimental" and are hidden for it. */
-  body[data-paper-kind="review"] [data-kinds="experimental"] { display: none !important; }
+     uses carry data-kinds="experimental" and are hidden for it, unless the
+     workspace holds their data (/api/status experimental_views marks each
+     such view .view-available, under any line). */
+  body[data-paper-kind="review"] [data-kinds="experimental"]:not(.view-available) { display: none !important; }
   /* The Review tab (review-panel.js) is the review line's own: hidden in an
      experimental workspace and until the page knows the workspace's line. */
   body:not([data-paper-kind="review"]) [data-kinds="review"] { display: none !important; }
@@ -3543,7 +3545,7 @@
   body:not([data-paper-kind]) [data-kinds]:not([data-kinds~="experimental"]) { display: none !important; }
   /* The same rule, static, for the first two lines (another line's views, such
      as the Study tab of the empirical lines, never show under them). */
-  body[data-paper-kind="experimental"] [data-kinds]:not([data-kinds~="experimental"]), body[data-paper-kind="review"] [data-kinds]:not([data-kinds~="review"]) { display: none !important; }
+  body[data-paper-kind="experimental"] [data-kinds]:not([data-kinds~="experimental"]), body[data-paper-kind="review"] [data-kinds]:not([data-kinds~="review"]):not(.view-available) { display: none !important; }
   /* A line with no board (lines.py) shows the experimental board under this notice. */
   .board-notice { margin: 0 1rem 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--warn);
     border-radius: 6px; background: var(--warn-dim); font-size: 0.85rem; }
@@ -3607,9 +3609,9 @@
     <button class="tab-nav__btn" onclick="navigateTab('study')" data-kinds="observational-measurement experiment-intervention qualitative-participatory hardware lab-simulation data-resource restructured-draft" data-i18n="nav.study">🔬 Study</button>
     <button class="tab-nav__btn" onclick="navigateTab('idea')" data-i18n="nav.idea">💡 Idea</button>
     <button class="tab-nav__btn" onclick="navigateTab('papertype')" data-i18n="nav.paperType">🧭 Paper Type</button>
-    <button class="tab-nav__btn" onclick="navigateTab('modelo')" data-kinds="experimental" data-i18n="nav.model">🧠 Concept Map &amp; Model</button>
-    <button class="tab-nav__btn" onclick="navigateTab('experiments')" data-kinds="experimental" data-i18n="nav.experiments">🧪 Experiments</button>
-    <button class="tab-nav__btn" onclick="navigateTab('novelty')" data-kinds="experimental" data-i18n="nav.novelty">✨ Novelty &amp; Findings</button>
+    <button class="tab-nav__btn" onclick="navigateTab('modelo')" data-kinds="experimental" data-view="modelo" data-i18n="nav.model">🧠 Concept Map &amp; Model</button>
+    <button class="tab-nav__btn" onclick="navigateTab('experiments')" data-kinds="experimental" data-view="experiments" data-i18n="nav.experiments">🧪 Experiments</button>
+    <button class="tab-nav__btn" onclick="navigateTab('novelty')" data-kinds="experimental" data-view="novelty" data-i18n="nav.novelty">✨ Novelty &amp; Findings</button>
     <button class="tab-nav__btn" onclick="navigateTab('office')" data-i18n="nav.office">🏢 Agents Office</button>
     <button class="tab-nav__btn" onclick="navigateTab('sections')" data-i18n="nav.sections">Paper Sections</button>
     <button class="tab-nav__btn" onclick="navigateTab('atlas')" data-i18n="nav.atlas">Graph Atlas</button>
@@ -4074,13 +4076,13 @@
             <span id="atlasPanelTitle" data-i18n="atlas.title.atlas">🌌 3D SOTA Constellation — Literature and Plausibility Atlas</span>
           </div>
           <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <button id="btnGraphAtlas" class="btn btn--primary" onclick="switchGraph('atlas')" data-kinds="experimental" data-i18n="atlas.btn.atlas">🌌 3D Constellation (Solar Atlas)</button>
-            <button id="btnGraphNovelty" class="btn" onclick="switchGraph('novelty')" data-kinds="experimental" data-i18n="atlas.btn.novelty">🕸️ 3D Novelty Graph of the Manuscript</button>
+            <button id="btnGraphAtlas" class="btn btn--primary" onclick="switchGraph('atlas')" data-kinds="experimental" data-view="atlas" data-i18n="atlas.btn.atlas">🌌 3D Constellation (Solar Atlas)</button>
+            <button id="btnGraphNovelty" class="btn" onclick="switchGraph('novelty')" data-kinds="experimental" data-view="novelty-graph" data-i18n="atlas.btn.novelty">🕸️ 3D Novelty Graph of the Manuscript</button>
             <button id="btnGraphPapers" class="btn" onclick="switchGraph('papers')" data-i18n="atlas.btn.papers">📊 Candidate Matrix</button>
             <button id="btnGraphCited" class="btn" onclick="switchGraph('cited')" title="Search every paper the manuscript cites, by title, author, year, journal, section or abstract" data-i18n-attr="title:explorer.btnTitle" data-i18n="explorer.btn">🔎 Cited papers</button>
-            <button id="btnBuildGraph" class="btn" onclick="triggerBuildAtlas()" data-kinds="experimental" title="Regenerates the SOTA constellation from sota-pool/atlas.json (checker + renderer; also: smith atlas build)" data-i18n-attr="title:atlas.buildTitle" data-i18n="atlas.build">⚡ Regenerate graph</button>
-            <button id="btnGroupLayout" class="btn" onclick="toggleAtlasGroupLayout()" data-kinds="experimental" title="Rearranges the systems by cluster (family); press it again to return to the original layout" data-i18n-attr="title:atlas.groupTitle" data-i18n="atlas.group">🧩 Group layout</button>
-            <button id="btnAtlasManuscript" class="btn" onclick="toggleAtlasManuscript()" data-kinds="experimental" title="Shows which SOTA systems the manuscript cites (sota-pool/atlas.manuscript.json)" data-i18n-attr="title:atlas.manuscript.btnTitle" data-i18n="atlas.manuscript.btn">📚 Cited in manuscript</button>
+            <button id="btnBuildGraph" class="btn" onclick="triggerBuildAtlas()" data-kinds="experimental" data-view="atlas" title="Regenerates the SOTA constellation from sota-pool/atlas.json (checker + renderer; also: smith atlas build)" data-i18n-attr="title:atlas.buildTitle" data-i18n="atlas.build">⚡ Regenerate graph</button>
+            <button id="btnGroupLayout" class="btn" onclick="toggleAtlasGroupLayout()" data-kinds="experimental" data-view="atlas" title="Rearranges the systems by cluster (family); press it again to return to the original layout" data-i18n-attr="title:atlas.groupTitle" data-i18n="atlas.group">🧩 Group layout</button>
+            <button id="btnAtlasManuscript" class="btn" onclick="toggleAtlasManuscript()" data-kinds="experimental" data-view="atlas" title="Shows which SOTA systems the manuscript cites (sota-pool/atlas.manuscript.json)" data-i18n-attr="title:atlas.manuscript.btnTitle" data-i18n="atlas.manuscript.btn">📚 Cited in manuscript</button>
             <a id="linkOpenGraph" href="/api/atlas/view" target="_blank" class="btn" data-i18n="common.openInNewTab">Open in a new tab ↗</a>
           </div>
         </div>
@@ -4870,14 +4872,32 @@
       const kind = document.body.dataset.paperKind;
       const btn = Array.from(document.querySelectorAll('.tab-nav__btn')).find(b => b.getAttribute('onclick')?.includes(`'${tabId}'`));
       const kinds = btn?.dataset.kinds;
+      if (btn && btn.classList.contains('view-available')) return tabId;
       return kind && kinds && !kinds.split(/\s+/).includes(kind) ? 'pipeline' : tabId;
     }
 
     // The views only the experimental line uses (the SOTA constellation, the
-    // novelty graph) are hidden under any other line's board.
-    function experimentalViewsHidden() {
+    // novelty graph) are hidden under any other line's board, unless the
+    // workspace holds their data (/api/status experimental_views).
+    function experimentalViewsHidden(view) {
       const line = document.body.dataset.paperKind;
-      return Boolean(line) && line !== 'experimental';
+      if (!line || line === 'experimental') return false;
+      return !(view && availableViews().includes(view));
+    }
+
+    // The experimental board's views (data-view) whose data the workspace
+    // holds, from /api/status experimental_views: shown under any line.
+    function availableViews() {
+      const views = window.currentStatus && window.currentStatus.experimental_views;
+      return Array.isArray(views) ? views : [];
+    }
+
+    function markAvailableViews() {
+      const views = availableViews();
+      document.querySelectorAll('[data-view]').forEach((el) => {
+        el.classList.toggle('view-available', views.includes(el.dataset.view));
+      });
+      return views.join(' ');
     }
 
     // Hides, under the board in view, every view whose data-kinds does not
@@ -4890,7 +4910,7 @@
           document.adoptedStyleSheets = [...document.adoptedStyleSheets, paperKindSheet];
         }
         const name = CSS.escape(line);
-        paperKindSheet.replaceSync(`body[data-paper-kind="${name}"] [data-kinds]:not([data-kinds~="${name}"]) { display: none !important; }`);
+        paperKindSheet.replaceSync(`body[data-paper-kind="${name}"] [data-kinds]:not([data-kinds~="${name}"]):not(.view-available) { display: none !important; }`);
       } catch (_) { /* the static rules still cover the experimental and review lines */ }
     }
 
@@ -4898,12 +4918,19 @@
     // poll: `smith kind set` can change it while the dashboard runs. The page
     // shows the line's board: board_kind when the line has none of its own
     // (the experimental one, under a notice).
+    // The graph of the SOTA tab that belongs to an experimental view, if any.
+    function graphView(kind) {
+      return { atlas: 'atlas', novelty: 'novelty-graph' }[kind] || null;
+    }
+
     function applyPaperKind(kind) {
       const line = (window.currentStatus && window.currentStatus.board_kind) || kind || 'experimental';
-      if (document.body.dataset.paperKind === line) return;
+      const views = markAvailableViews();
+      if (document.body.dataset.paperKind === line && document.body.dataset.views === views) return;
       document.body.dataset.paperKind = line;
+      document.body.dataset.views = views;
       applyPaperKindRule(line);
-      if (experimentalViewsHidden() && (currentGraphKind === 'atlas' || currentGraphKind === 'novelty')) {
+      if (graphView(currentGraphKind) && experimentalViewsHidden(graphView(currentGraphKind))) {
         if (graphFramePath() === 'blank') currentGraphKind = 'cited';
         else switchGraph('cited');
       }
@@ -5240,7 +5267,7 @@
 
     function switchGraph(kind) {
       // The SOTA constellation and the novelty graph belong to the experimental line.
-      if (experimentalViewsHidden() && (kind === 'atlas' || kind === 'novelty')) kind = 'cited';
+      if (graphView(kind) && experimentalViewsHidden(graphView(kind))) kind = 'cited';
       currentGraphKind = kind;
       clearAtlasSelection();
       const btnAtlas = document.getElementById('btnGraphAtlas');

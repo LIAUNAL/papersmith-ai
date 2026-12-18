@@ -194,3 +194,25 @@ __all__ = ["BASE", "BOARDS", "Board", "EXPERIMENTAL", "REVIEW", "board", "for_wo
 # The empirical lines register their boards (one per line table) when their
 # module is imported; it imports this one, so it is imported last.
 from . import empirical_board  # noqa: E402,F401
+
+
+#: The experimental board's own views (``data-view`` in ``static/index.html``)
+#: and the workspace files that hold each one's data, as globs from the root.
+EXPERIMENTAL_VIEW_DATA: dict[str, tuple[str, ...]] = {
+    "modelo": (".papersmith/model_spec.json", "proposals/*.md"),
+    "experiments": ("experiments/experiments-*.md",),
+    "novelty": (".papersmith/novelty_gate.json",),
+    "atlas": ("sota-pool/atlas.json",),
+    "novelty-graph": (".papersmith/novelty_graph.json",),
+}
+
+
+def experimental_views(root: Path | str) -> list[str]:
+    """The experimental board's views whose data the workspace holds, in
+    :data:`EXPERIMENTAL_VIEW_DATA` order. A workspace moved to another line
+    (``smith kind set``) keeps its concept map, experiments, novelty gate and
+    graphs; the page shows these views under any line (``/api/status``
+    ``experimental_views``) and hides the ones with no data."""
+    root = Path(root)
+    return [view for view, patterns in EXPERIMENTAL_VIEW_DATA.items()
+            if any(path.is_file() for pattern in patterns for path in root.glob(pattern))]

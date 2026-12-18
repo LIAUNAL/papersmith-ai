@@ -895,7 +895,14 @@ calls them Archify Flow, Pipeline and Progress, Idea, Paper Type, Concept Map &
 Model, Experiments, Novelty & Findings, Agents Office, Paper Sections, Graph
 Atlas, PDF Preview, Artifacts, AI History, Telemetry and Costs, and Smith
 Doctor. A review workspace shows *Revisión* after *Pipeline y Avance* and an
-empirical one *Estudio*, in place of the three experimental tabs.
+empirical one *Estudio*, in place of the three experimental tabs. A workspace
+moved to another line (`smith kind set`) that still holds the experimental
+tabs' data keeps them: `/api/status` lists in `experimental_views` each of
+`modelo` (`.papersmith/model_spec.json` or a proposal), `experiments` (an
+`experiments/experiments-*.md` protocol), `novelty`
+(`.papersmith/novelty_gate.json`), `atlas` (`sota-pool/atlas.json`) and
+`novelty-graph` (`.papersmith/novelty_graph.json`) whose file is on disk, and
+the page shows those tabs and graph buttons under any line.
 
 **The Idea tab.** *Idea* is the optional idea-shaping phase before
 `/plausibility` (lane 2a; [`smith idea`](#smith-idea-verb-dir) is its terminal

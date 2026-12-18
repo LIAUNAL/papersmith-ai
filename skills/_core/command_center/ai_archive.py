@@ -247,16 +247,56 @@ def _latex_escapes(term: str) -> list[str]:
     return [braced, bare]
 
 
+#: A declared author that names nobody: the model specification's default and
+#: the usual stand-ins. Matched on the whole value, any case.
+_PLACEHOLDER_AUTHOR = re.compile(
+    r"\s*(?:no\s+authors?(?:\s+(?:assigned|yet|declared))?|none|n/?a|tbd|tba|unknown|anonymous|"
+    r"unassigned|authors?(?:\s+names?)?|to\s+be\s+(?:assigned|determined|announced)|"
+    r"\[\s*(?:authors?|names?|members?|user)\b[^\]]*\])\s*",
+    re.IGNORECASE)
+
+
+def _braced_argument(source: str, start: int, limit: int = 4000) -> str:
+    """The text of the ``{...}`` group opened just before ``start``, up to its
+    matching brace (escaped braces skipped); an unclosed group within ``limit``
+    characters reads ``limit`` characters, as before."""
+    depth, index, end = 1, start, min(len(source), start + limit)
+    while index < end:
+        char = source[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:index]
+        index += 1
+    return source[start:end]
+
+
+#: An ``\\author`` command, with authblk's optional ``[1]`` mark, up to its brace.
+_AUTHOR_COMMAND = re.compile(r"\\author\s*(?:\[[^\]]*\])?\s*\{")
+
+
 def _manuscript_authors(root: Path) -> list[str]:
-    """The names of ``paper/main.tex``'s ``\\author{...}``, LaTeX removed."""
+    """The names of every ``\\author{...}`` of ``paper/main.tex``, LaTeX
+    removed, each read up to its closing brace: an empty one (``\\author{}``)
+    names nobody, and authblk's one-per-author ``\\author[1]{...}`` commands
+    are all read."""
     try:
         source = (root / "paper" / "main.tex").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return []
-    start = source.find("\\author{")
-    if start < 0:
-        return []
-    block = source[start + len("\\author{"):start + 4000]
+    names: list[str] = []
+    for match in _AUTHOR_COMMAND.finditer(source):
+        names += _author_block_names(_braced_argument(source, match.end()))
+    return list(dict.fromkeys(names))
+
+
+def _author_block_names(block: str) -> list[str]:
+    """The names on the first line of an ``\\author`` argument that holds any."""
     names: list[str] = []
     for line in block.splitlines():
         line = re.sub(r"%.*", "", line)
@@ -300,7 +340,9 @@ def _declared_authors(root: Path) -> list[str]:
                 names += [item.get(key) for key in ("name", "email", "orcid")]
             elif isinstance(item, str):
                 names += [part.strip() for part in re.split(r";|\band\b", item)]
-    return [name for name in names if isinstance(name, str) and name.strip()] + _manuscript_authors(root)
+    names += _manuscript_authors(root)
+    return [name for name in names
+            if isinstance(name, str) and name.strip() and not _PLACEHOLDER_AUTHOR.fullmatch(name)]
 
 
 def _team_people(root: Path) -> list[list[str]]:

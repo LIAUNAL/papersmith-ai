@@ -49,6 +49,17 @@ STATIC_ROUTES = (
     "/api/pdf",
 )
 
+#: Read-only routes of the tabs every line shows (Idea, Paper Type, Revisions,
+#: the manuscript version selector), with the parameters their panels send.
+SHARED_PANEL_ROUTES: tuple[tuple[str, dict[str, str]], ...] = (
+    ("/api/idea", {}), ("/api/paper-type", {}), ("/api/revisions", {}), ("/api/revisions/plan", {}),
+    ("/api/revisions/draft-evaluation", {}), ("/api/translations", {"lang": "es"}),
+)
+#: A line's own tab and its reads: the route answers 409 under any other line,
+#: so it is requested only for the workspace's line (``/api/status`` ``paper_kind``).
+STUDY_PANEL_ROUTES = ("/api/study", "/api/study/checklist")
+REVIEW_PANEL_ROUTES = ("/api/review", "/api/review/checklist")
+
 #: Routes never exported; the shim answers them "not in this snapshot".
 EXCLUDED_ROUTES = ("/api/doctor", "/api/terminal/*")
 #: The AI History tab, exported unless ``ai_history=False`` (``--no-ai-history``).
@@ -345,6 +356,26 @@ def _prepare_destination(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
 
+def _line_panel_requests(status: Any, first_json: Callable[[str], Any]) -> list[tuple[str, dict[str, str]]]:
+    """The reads of the workspace line's own tab: Study for an empirical line
+    (its agreed checklist and each additional guideline), Review for the review
+    line; nothing for a line without one, whose routes would answer 409."""
+    from skills._core.command_center import study_view
+
+    line = status.get("paper_kind") if isinstance(status, dict) else None
+    if line == "review":
+        return [(route, {}) for route in REVIEW_PANEL_ROUTES]
+    if line not in study_view.EMPIRICAL_KINDS:
+        return []
+    requests: list[tuple[str, dict[str, str]]] = [(route, {}) for route in STUDY_PANEL_ROUTES]
+    study = first_json("/api/study")
+    reporting = study.get("reporting") if isinstance(study, dict) else None
+    extra = reporting.get("additional_guidelines") if isinstance(reporting, dict) else None
+    requests += [("/api/study/checklist", {"guideline": guideline})
+                 for guideline in extra if isinstance(guideline, str) and guideline] if isinstance(extra, list) else []
+    return requests
+
+
 def export_snapshot(root: Path | str, out_dir: Path | str, *,
                     languages: tuple[str, ...] = ("en", "es"),
                     ai_history: bool = True,
@@ -479,6 +510,8 @@ def _export_into(root: Path | str, out_dir: Path | str, *,
         allowed_artifacts = set(artifacts)
 
         requests: list[tuple[str, dict[str, str]]] = [(route, {}) for route in STATIC_ROUTES]
+        requests += [(route, dict(params)) for route, params in SHARED_PANEL_ROUTES]
+        requests += _line_panel_requests(status, first_json)
         if ai_history:
             requests.append(("/api/ai-history", {}))
             requests += [("/api/ai-history/session", {"ref": ref}) for ref in _chat_refs(history)]

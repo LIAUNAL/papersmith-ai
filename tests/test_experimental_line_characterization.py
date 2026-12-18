@@ -50,10 +50,14 @@ WORKSPACE = "characterized-paper"
 DECLARED_ADDITIONS: dict[str, tuple[str, ...]] = {
     # T4: Phase 2's advisory sub-step 2.5 "Paper Type" (locks nothing).
     # T6a: the workspace's paper line (`paper_kind`), read on every request.
-    "status-en.json": ("/fases/1/subfases/4", "/pipeline_stages/1/subfases/4", "/paper_kind"),
+    # 0.92.1: the experimental views holding data (`experimental_views`), shown under any line.
+    "status-en.json": ("/fases/1/subfases/4", "/pipeline_stages/1/subfases/4", "/paper_kind",
+                       "/experimental_views"),
     # T4: Phase 2's advisory sub-step 2.5 "Paper Type" (locks nothing).
     # T6a: the workspace's paper line (`paper_kind`), read on every request.
-    "status-es.json": ("/fases/1/subfases/4", "/pipeline_stages/1/subfases/4", "/paper_kind"),
+    # 0.92.1: the experimental views holding data (`experimental_views`), shown under any line.
+    "status-es.json": ("/fases/1/subfases/4", "/pipeline_stages/1/subfases/4", "/paper_kind",
+                       "/experimental_views"),
     "phase-actions.json": (),
     # T3: plausibility hands over to /paper-type; three added lines in step 2.
     "harness-flow.json": (r"/\+:   On acceptance, `/paper-type` scores the idea against smith's paper types,$",
