@@ -717,6 +717,7 @@ ROCm wheels and, unless `--no-ingestion`, `env/ingestion.txt` go in on top.
 ```bash
 smith ui --port 8080
 smith ui ~/papers/sparse-ae --no-browser
+smith ui --refresh-only                 # update the board, print where the project stands, exit
 smith ui --export-static ./dashboard-static
 smith ui --export-snapshot ./site
 smith ui --export-snapshot ./site --snapshot-lang en --no-ai-history
@@ -729,7 +730,8 @@ smith ui . --publish-pages --yes --no-ai-history
 | `--host HOST` | Bind address (default `127.0.0.1`) |
 | `--port PORT` | Preferred port; if it is taken, the next free one |
 | `--no-browser` | Does not open the browser |
-| `--no-refresh` | Does not regenerate the board's derived artifacts when the server starts (see *Board refresh* below); only forwarded when supplied |
+| `--no-refresh` | Does not regenerate the board's derived artifacts when the server starts, nor before `--export-snapshot` or `--publish-pages` (see *Board refresh* below); only forwarded when supplied |
+| `--refresh-only` | Regenerates the board's derived artifacts, prints each one's state, the current phase, its missing steps, the open gates and what needs attention, and exits without serving; exit code 1 when an artifact failed, 2 outside a workspace |
 | `--export-static <dir>` | Copies the dashboard build to `<dir>` and exits |
 | `--export-snapshot <dir>` | Writes a static, read-only snapshot of this workspace's dashboard to `<dir>` (for GitHub Pages) and exits; see *Read-only snapshot* below |
 | `--snapshot-lang en,es` | Languages the snapshot answers in (default `en,es`) |
@@ -749,11 +751,21 @@ smith ui . --publish-pages --yes --no-ai-history
 every artifact the board draws from local files without a key or the network:
 first the ideas sync (`idea_sync.py`: the pillars, hypotheses and problem tree
 of `.papersmith/model_spec.json` brought to the latest proposal revision's sky
-overlay, retiring what that revision dropped), then the SOTA atlas page (`sota-pool/atlas.html`, through the workspace's own
+overlay, retiring what that revision dropped), then the latest revision drawn
+inside the SOTA sky (`proposal_sky.py`: the workspace's own
+`merge_proposal_sky.py`, `check_atlas.py` and `render_atlas.py` write
+`sota-pool/atlas.with-proposal.json` and `proposals/<revision>.graph.html`,
+only when that picture is missing or older than its overlay or the atlas, and
+never over a good picture when the check fails), the SOTA atlas page (`sota-pool/atlas.html`, through the workspace's own
 `check_atlas.py` and `render_atlas.py`, written only when the check passes),
 the atlas manuscript layer, the manuscript graph
-(`.papersmith/manuscript_graph.json`), the novelty graph's viewer copy
-(`.papersmith/novelty_graph.html`) and the wiring health. An artifact whose
+(`.papersmith/manuscript_graph.json`), the novelty graph's source
+(`novelty_sync.py`: the idea nodes of `.papersmith/novelty_graph.json`, the
+causes, effects, pillars and hypotheses, added, updated and pruned to the
+specification's current ideas, every other node an agent wrote kept; built from
+the specification when there is none) and its viewer copy
+(`.papersmith/novelty_graph.html`), the SOTA citations check (read-only; what
+the ideas still owe is reported as *needs attention*) and the wiring health. An artifact whose
 input is not there yet is skipped, and one generator that fails never stops
 the others. The files land in watched folders, so the board repaints itself;
 the page then reports where the project stands. The topbar's **Update board**
@@ -762,12 +774,19 @@ runs the same refresh on demand and shows the current phase, the steps still
 missing in it, the phases locked behind it, the open and failed gates, and
 which artifacts were regenerated, skipped or failed. `GET /api/board/summary`
 answers the same summary read-only, with the last refresh. What an agent
-writes (the proposal sky, the journal ranks that need OpenAlex) is not
-regenerated: the summary names it as a missing step instead. `--no-refresh`
-keeps the start read-only.
+writes (the proposal's overlay and prose, the contribution type, the journal
+ranks that need OpenAlex) is not regenerated: the summary names it as a missing
+step instead. `--no-refresh` keeps the start read-only. `smith ui
+--refresh-only` runs the same refresh without serving and prints the summary;
+the deliberation skills run it after publishing a revision, so the board is
+current without anyone asking. The Concept Map's phase badge shows the phase
+the evidence on disk puts the project in (`/api/model` `phase_label`); the
+agent's own note (`trl`) is its tooltip.
 
 **Read-only snapshot.** `--export-snapshot <dir>` runs the workspace's own
-backend once, in-process, and writes every read-only answer the dashboard needs
+backend once, in-process: it first runs the board refresh above (`--no-refresh`
+skips it), so the snapshot, and the GitHub Pages site made from it, shows the
+current state rather than the last time someone updated the board, and writes every read-only answer the dashboard needs
 as a file under `<dir>/snapshot/`, indexed in `snapshot/manifest.json`, next to
 the shipped assets, an `index.html` and `.nojekyll`. Any static host serves the
 folder, under a sub-path too (`https://<user>.github.io/<repo>/`). In it,

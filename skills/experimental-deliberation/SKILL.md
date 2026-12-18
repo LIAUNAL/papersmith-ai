@@ -66,6 +66,12 @@ both used to get lost.
 | Publish | this skill delegates to the `experimental-publish` agent | the operator accepted the change | the successor published and current | the acceptance itself — the one precondition here that no command reports, because nothing measures `deliberated`. The orchestrator holds it or the stretch does not begin |
 | Validate | this skill delegates to the `experimental-validation` agent | a revision is bound and the design names which protocol, metric and baselines it needs | no external URL lacks a dated tag and no baseline lacks a repository or venue year | `STATUS` — a bound revision must exist before there is anything to validate against |
 
+**After a revision is published**, update the board with `smith ui
+--refresh-only`: it re-reads the protocol, refreshes the graphs and the
+citations check, and prints the current phase, the steps still owed (the
+experiment citations, the toy set, the proof of concept) and the open gates.
+Report them to the operator; never rebuild the board's artifacts by hand.
+
 **The deliberation itself is never delegated**, and the north above says why:
 nothing measures it, so an agent that could close that stage would be
 approving its own document.

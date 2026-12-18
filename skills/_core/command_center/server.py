@@ -175,9 +175,69 @@ def export_static(root: Path, destination: Path) -> int:
     return 0
 
 
-def export_snapshot_cli(root: Path, destination: Path, languages: str, *, ai_history: bool = True) -> int:
-    """Write the read-only snapshot (static_export.py) and report its counts."""
+def refresh_workspace(root: Path) -> dict[str, Any] | None:
+    """Run the board refresh once, outside a running server: the same
+    regeneration and summary "Update board" gives (``board_refresh.py``)."""
+    app = create_app(root, history_store=None, enable_terminal=False)
+    return app.state.refresh_board()
+
+
+def _report_refresh(result: dict[str, Any] | None, *, stream: Any = None) -> int:
+    """Print a refresh's artifacts and where the project stands; the exit code
+    is 1 when an artifact failed to regenerate."""
+    out = stream or sys.stdout
+    if result is None:
+        print("smith ui: a board refresh is already running", file=sys.stderr)
+        return 1
+    for item in result["artifacts"]:
+        detail = f" — {item['detail']}" if item.get("detail") else ""
+        print(f"  {item['id']}: {item['state']}{detail}", file=out)
+    summary = result["summary"]
+    current = summary.get("current")
+    print(f"smith ui: {board_refresh.phase_label(summary)}; "
+          f"{summary.get('gates_passed', 0)} of {summary.get('gates_total', 0)} gates passed", file=out)
+    if current:
+        print(f"Current phase: {current.get('name', '')} ({current.get('status', '')})", file=out)
+        for step in summary.get("missing") or []:
+            print(f"  missing: {step.get('id', '')} {step.get('name', '')} ({step.get('status', '')})",
+                  file=out)
+        if current.get("cli_command"):
+            print(f"Next: {current['cli_command']}", file=out)
+    for gate in summary.get("failed_gates") or []:
+        print(f"Failed gate: {gate.get('id', '')} {gate.get('name', '')}", file=out)
+    if summary.get("open_gates"):
+        print("Open gates: " + ", ".join(g.get("id", "") for g in summary["open_gates"]), file=out)
+    for item in summary.get("attention") or []:
+        print(f"Needs attention: {item['id']} — {item['detail']}", file=out)
+    return 1 if summary.get("failed_artifacts") else 0
+
+
+def refresh_only_cli(root: Path) -> int:
+    """``--refresh-only``: refresh the board and say where the project stands,
+    without serving it. What an agent runs after publishing a revision."""
+    if not (root / "papersmith.yaml").is_file():
+        print(f"smith ui: {root} is not a papersmith workspace (no papersmith.yaml)", file=sys.stderr)
+        return 2
+    print(f"smith ui: updating the board of {root.name}")
+    return _report_refresh(refresh_workspace(root))
+
+
+def export_snapshot_cli(root: Path, destination: Path, languages: str, *, ai_history: bool = True,
+                        refresh: bool = True) -> int:
+    """Write the read-only snapshot (static_export.py) and report its counts.
+    ``refresh`` runs the board refresh first, so the snapshot (and the GitHub
+    Pages site made from it) shows the current state."""
     from . import static_export
+
+    if refresh and (root / "papersmith.yaml").is_file():
+        print("smith ui: updating the board before the snapshot")
+        try:
+            result = refresh_workspace(root)
+        except Exception as exc:  # noqa: BLE001 - the export goes on with what is on disk
+            print(f"smith ui: the board refresh failed ({type(exc).__name__}: {exc}); "
+                  "exporting what is on disk", file=sys.stderr)
+        else:
+            _report_refresh(result)
 
     langs = tuple(part.strip() for part in str(languages or "").split(",") if part.strip())
     try:
@@ -2779,8 +2839,18 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
 
     @app.get("/api/model")
     def api_model() -> JSONResponse:
-        """Return conceptual architecture, formal mathematical model, and PoC deliberation plan."""
-        return JSONResponse(model_spec.get_model_specification(root_path))
+        """Return conceptual architecture, formal mathematical model, and PoC deliberation plan.
+
+        ``phase_label`` is the phase the evidence on disk puts the project in
+        (the board's own status), so the Concept Map badge follows the work
+        without an agent rewriting ``trl``, which stays as its note."""
+        spec = model_spec.get_model_specification(root_path)
+        try:
+            summary = board_refresh.summarize(json.loads(bytes(status_payload().body).decode("utf-8")))
+            spec["phase_label"] = board_refresh.phase_label(summary)
+        except Exception:  # noqa: BLE001 - the badge falls back to the agent's note
+            _log.debug("the phase label could not be computed", exc_info=True)
+        return JSONResponse(spec)
 
     @app.get("/api/paper/file")
     def api_paper_file(name: str = "") -> Response:
@@ -5047,7 +5117,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-browser", action="store_true",
                         help="never open a browser window")
     parser.add_argument("--no-refresh", action="store_true",
-                        help="do not regenerate the board's derived artifacts at start")
+                        help="do not regenerate the board's derived artifacts at start "
+                             "(nor before --export-snapshot)")
+    parser.add_argument("--refresh-only", action="store_true",
+                        help="regenerate the board's derived artifacts, print where the project "
+                             "stands and exit, without serving")
     parser.add_argument("--debounce-ms", type=int, default=300)
     parser.add_argument("--health-ttl", type=float, default=DEFAULT_HEALTH_TTL_SECONDS)
     parser.add_argument("--export-static", metavar="<dir>", default=None,
@@ -5331,9 +5405,11 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.root).expanduser().resolve()
     if args.export_static:
         return export_static(root, Path(args.export_static))
+    if args.refresh_only:
+        return refresh_only_cli(root)
     if args.export_snapshot:
         return export_snapshot_cli(root, Path(args.export_snapshot), args.snapshot_lang,
-                                   ai_history=args.ai_history)
+                                   ai_history=args.ai_history, refresh=not args.no_refresh)
     if not is_loopback_bind(args.host) and not args.allow_unauthenticated_network:
         parser.error(
             f"--host {args.host} is not a loopback address, and the dashboard has no "

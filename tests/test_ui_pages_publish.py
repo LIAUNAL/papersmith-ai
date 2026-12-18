@@ -56,6 +56,12 @@ def git(*args: str, cwd: Path | None = None) -> str:
                           capture_output=True, text=True).stdout.strip()
 
 
+#: What the board refresh may write before the snapshot (``board_refresh.py``).
+DERIVED = {".papersmith/manuscript_graph.json", ".papersmith/novelty_graph.html",
+           ".papersmith/novelty_graph.json", "sota-pool/atlas.html", "sota-pool/atlas.with-proposal.json",
+           "sota-pool/atlas.manuscript.json", "sota-pool/atlas.with-manuscript.json"}
+
+
 def tree_state(workspace: Path) -> dict:
     """HEAD, current branch, index bytes, status and every working-tree file."""
     files = {}
@@ -158,8 +164,18 @@ class PagesPublishTests(unittest.TestCase):
         self.assertEqual(author, "Pages Tester <pages.tester@example.com>")
         self.assertRegex(subject, r"^Publish the read-only dashboard snapshot \(\d{4}-\d\d-\d\dT[\d:]+Z\)$")
 
-    def test_the_workspace_is_left_exactly_as_it_was(self) -> None:
-        self.assertEqual(self.before, self.after)
+    def test_the_git_state_is_untouched_and_only_the_board_refresh_writes(self) -> None:
+        # The publish updates the board first (as `smith ui` does when it
+        # starts), so the snapshot shows the current state: its derived
+        # artifacts may appear; HEAD, the branch, the index and every other
+        # file stay exactly as they were.
+        for key in ("head", "branch", "index"):
+            self.assertEqual(self.before[key], self.after[key], key)
+        before, after = self.before["files"], self.after["files"]
+        self.assertTrue(set(before) <= set(after))
+        self.assertEqual({k: v for k, v in after.items() if k in before}, before)
+        self.assertTrue(set(after) - set(before) <= DERIVED, sorted(set(after) - set(before)))
+        self.assertIn(".papersmith/manuscript_graph.json", set(after) - set(before))
         self.assertNotIn("gh-pages", git("branch", "--list", cwd=self.workspace))
 
     def test_the_ai_history_is_included_by_default(self) -> None:
@@ -177,7 +193,7 @@ class PagesPublishTests(unittest.TestCase):
         self.assertIn("a minute or two", self.first["out"])
 
     def test_no_ai_history_and_a_site_on_another_branch(self) -> None:
-        result = self.publish("--yes", "--no-ai-history", scenario="wrong-branch")
+        result = self.publish("--yes", "--no-ai-history", "--no-refresh", scenario="wrong-branch")
         self.assertEqual(result["code"], 0, result["out"] + result["err"])
         manifest = json.loads(git("--git-dir", str(self.bare), "show", "gh-pages:snapshot/manifest.json"))
         self.assertFalse(any(key.startswith("/api/ai-history") for key in manifest["entries"]))
@@ -188,7 +204,8 @@ class PagesPublishTests(unittest.TestCase):
             ["api", "repos/o/r/pages"],
             ["api", "-X", "PUT", "repos/o/r/pages", "-f", "source[branch]=gh-pages", "-f", "source[path]=/"],
         ])
-        self.assertEqual(tree_state(self.workspace), self.before)
+        # --no-refresh: the workspace is left exactly as the first publish left it.
+        self.assertEqual(tree_state(self.workspace), self.after)
 
     def test_unauthenticated_gh_publishes_and_prints_the_command(self) -> None:
         result = self.publish("--yes", "--pages-branch", "site-pages", scenario="unauthenticated")

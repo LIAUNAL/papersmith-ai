@@ -5052,9 +5052,13 @@
         if (authorsEl && data.authors) {
           authorsEl.textContent = data.authors;
         }
+        // The phase the evidence on disk puts the project in; the agent's own
+        // note (trl) stays as the tooltip.
         const trlEl = document.getElementById('modelTrlBadge');
-        if (trlEl && data.trl) {
-          trlEl.textContent = data.trl;
+        const phaseText = data.phase_label || data.trl;
+        if (trlEl && phaseText) {
+          trlEl.textContent = phaseText;
+          trlEl.title = data.trl && data.trl !== phaseText ? data.trl : '';
         }
         const jEl = document.getElementById('modelJournalBadge');
         if (jEl && data.target_journal) {

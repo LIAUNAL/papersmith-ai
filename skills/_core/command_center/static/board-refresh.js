@@ -1,6 +1,7 @@
 // "Update board": the topbar button regenerates every derived artifact the
-// board shows (POST /api/board/refresh: the SOTA atlas, the manuscript layer
-// and graph, the novelty graph, the wiring health), re-reads the status and
+// board shows (POST /api/board/refresh: the ideas, the latest proposal drawn in
+// the SOTA sky, the SOTA atlas, the manuscript layer and graph, the novelty
+// graph and its source, the citations check, the wiring health), re-reads the status and
 // tells the operator where the project stands: the current phase, its missing
 // steps, the phases still locked and the open or failed gates.
 //
@@ -41,6 +42,9 @@
   // Literal keys, so the catalogue test can see each one.
   const ARTIFACT_LABELS = {
     ideas: () => t('board.artifact.ideas'),
+    proposal_sky: () => t('board.artifact.proposal_sky'),
+    novelty_source: () => t('board.artifact.novelty_source'),
+    citations: () => t('board.artifact.citations'),
     atlas: () => t('board.artifact.atlas'),
     atlas_manuscript: () => t('board.artifact.atlas_manuscript'),
     manuscript_graph: () => t('board.artifact.manuscript_graph'),
@@ -99,6 +103,22 @@
       }));
       if (count(ideas.pruned)) lines.push(t('board.ideasRetired', { list: ideas.pruned.join(', ') }));
       if (ideas.contribution_type_stale) lines.push(t('board.contributionTypeStale'));
+    }
+    const novelty = summary.novelty;
+    if (novelty) {
+      const count = (list) => (Array.isArray(list) ? list.length : 0);
+      if (count(novelty.added) || count(novelty.pruned) || count(novelty.changed)) {
+        lines.push(t('board.noveltySynced', {
+          added: count(novelty.added), pruned: count(novelty.pruned), changed: count(novelty.changed),
+        }));
+        if (count(novelty.pruned)) lines.push(t('board.ideasRetired', { list: novelty.pruned.join(', ') }));
+      }
+    }
+    const attention = summary.attention || [];
+    if (attention.length) {
+      lines.push(t('board.artifactsAttention', {
+        list: attention.map((a) => `${artifactLabel(a.id)}: ${a.detail}`).join('; '),
+      }));
     }
     const by = (state) => artifacts.filter((a) => a.state === state).map((a) => artifactLabel(a.id));
     const ok = by('ok'), skipped = by('skipped'), failed = by('failed');

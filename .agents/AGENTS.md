@@ -64,11 +64,15 @@ These are the eleven phases the command center (`smith ui`) shows under
 panel that owns the work. The dashboard locks each phase until the one before
 it is verified from its evidence on disk, with an explicit override, and every
 skill refuses when its input is missing. Each `smith ui` start regenerates the
-board's derived artifacts (the ideas sync, the SOTA atlas page, the
-manuscript graph, the novelty graph, the wiring health; `--no-refresh` skips
+board's derived artifacts (the ideas sync, the latest proposal revision drawn
+in the SOTA sky, the SOTA atlas page, the manuscript graph, the novelty graph
+and its source, the citations check, the wiring health; `--no-refresh` skips
 it), and the topbar's
 "Update board" button does it again and reports the current phase, the steps
-it still owes and the open or failed gates. These phases are the experimental
+it still owes and the open or failed gates. `smith ui --refresh-only` runs the
+same refresh without serving: run it after publishing a proposal revision or
+an experimental protocol, never rebuild the board's artifacts by hand.
+`--export-snapshot` and `--publish-pages` run it before the snapshot. These phases are the experimental
 (applied-AI) line. A workspace created with another `smith init --kind` (review,
 observational-measurement, hardware, lab-simulation, data-resource,
 experiment-intervention, qualitative-participatory, restructure) follows its own line's flow

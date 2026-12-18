@@ -3,10 +3,15 @@ then say where the project stands.
 
 ``smith ui`` runs :func:`refresh_artifacts` once in the background when the
 server starts (``--no-refresh`` skips it), and the topbar's "Update board"
-button runs it again through ``POST /api/board/refresh``. Only local, keyless
-steps run here: the ideas sync, the SOTA atlas page, the atlas manuscript layer,
-the manuscript graph, the novelty graph's viewer copy and the wiring health. The
-ideas sync runs first (``idea_sync.py``): it brings the pillars, hypotheses and
+button runs it again through ``POST /api/board/refresh``; ``smith ui
+--refresh-only`` and the snapshot export (``--export-snapshot``,
+``--publish-pages``) run it too. Only local, keyless steps run here: the ideas
+sync, the latest proposal revision drawn in the SOTA sky (``proposal_sky.py``),
+the SOTA atlas page, the atlas manuscript layer, the manuscript graph, the
+novelty graph's source kept on the current ideas (``novelty_sync.py``) and its
+viewer copy, the SOTA citations check and the wiring health. These are the
+steps an agent used to run by hand when asked to update the board. The ideas
+sync runs first (``idea_sync.py``): it brings the pillars, hypotheses and
 problem tree of ``.papersmith/model_spec.json`` to the latest proposal revision's
 sky overlay, retiring what that revision dropped, so the graphs after it draw
 the current iteration; its change report is the summary's ``ideas``. What an
@@ -15,7 +20,8 @@ ranks that need the network) is not regenerated; the summary reports what is
 still owed instead.
 
 Each generator is isolated: one that raises is reported as ``failed`` and the
-others still run. Everything they write lands in watched folders, so the live
+others still run. A check that finds work still owed (the citations) reports
+``attention``: the summary lists it without turning the message into a warning. Everything they write lands in watched folders, so the live
 channel repaints the board on its own.
 """
 
@@ -24,10 +30,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from . import atlas_build, atlas_manuscript, idea_sync, manuscript_graph, novelty_graph
+from . import (atlas_build, atlas_manuscript, idea_sync, manuscript_graph, novelty_graph,
+               novelty_sync, proposal_sky)
 
 #: The artifacts a refresh regenerates, in the order it runs them.
-ARTIFACT_IDS = ("ideas", "atlas", "atlas_manuscript", "manuscript_graph", "novelty_graph", "health")
+ARTIFACT_IDS = ("ideas", "proposal_sky", "atlas", "atlas_manuscript", "manuscript_graph",
+                "novelty_source", "novelty_graph", "citations", "health")
 
 #: The cross-cutting audit runs beside every phase, so it is never "the
 #: current phase" a project is in.
@@ -51,6 +59,47 @@ def _ideas(root: Path) -> dict[str, Any]:
     entry = _entry("ideas", state, result.get("detail", ""))
     entry["report"] = {key: result.get(key) for key in IDEAS_REPORT_KEYS if key in result}
     return entry
+
+
+def _proposal_sky(root: Path) -> dict[str, Any]:
+    result = proposal_sky.draw(root)
+    return _entry("proposal_sky", result["state"], result.get("detail", ""))
+
+
+#: The change report fields the summary carries for the novelty graph sync.
+NOVELTY_REPORT_KEYS = ("added", "pruned", "changed")
+
+
+def _novelty_source(root: Path) -> dict[str, Any]:
+    result = novelty_sync.sync(root)
+    state = {"synced": "ok", "unchanged": "ok"}.get(result["state"], result["state"])
+    entry = _entry("novelty_source", state, result.get("detail", ""))
+    if state == "ok":
+        entry["report"] = {key: list(result.get(key) or []) for key in NOVELTY_REPORT_KEYS}
+    return entry
+
+
+def _citations(root: Path) -> dict[str, Any]:
+    """The SOTA citations check (``citations_cli.py check``), read-only: what the
+    ideas still owe is ``attention``, never a failure of the refresh."""
+    from ..results import citations
+
+    state = citations.state(root)
+    ideas = state["ideas"]
+    if not ideas:
+        return _entry("citations", "skipped", "no ideas to cite yet")
+    owed = [idea["key"] for idea in ideas if idea["owed"]]
+    trees = state["trees"]
+    if not owed and not trees:
+        return _entry("citations", "ok", f"{len(ideas)} ideas cited")
+    parts = []
+    if owed:
+        parts.append(f"{len(owed)} of {len(ideas)} ideas owe SOTA citations ({', '.join(owed[:6])}"
+                     + (", ..." if len(owed) > 6 else "") + ")")
+    if trees:
+        parts.append(f"{len(trees)} concept tree finding(s)")
+    return _entry("citations", "attention",
+                  "; ".join(parts) + ": python skills/_core/results/citations_cli.py check --root .")
 
 
 def _atlas(root: Path) -> dict[str, Any]:
@@ -94,7 +143,7 @@ def refresh_artifacts(root: Path | str, *,
                       health: Callable[[], Any] | None = None) -> list[dict[str, Any]]:
     """Regenerate each artifact of :data:`ARTIFACT_IDS`; one ``{id, state,
     detail}`` per artifact, ``state`` being ``ok``, ``skipped`` (its input is
-    not there yet) or ``failed``; the ``ideas`` entry adds its change
+    not there yet), ``attention`` (work still owed) or ``failed``; the ``ideas`` entry adds its change
     ``report``. ``health`` re-measures the wiring health (the server passes its
     cached measure, forced)."""
     root = Path(root).expanduser().resolve()
@@ -105,9 +154,10 @@ def refresh_artifacts(root: Path | str, *,
         health()
         return _entry("health", "ok", "wiring health re-measured")
 
-    steps = {"ideas": _ideas, "atlas": _atlas, "atlas_manuscript": _atlas_manuscript,
-             "manuscript_graph": _manuscript_graph, "novelty_graph": _novelty_graph,
-             "health": _health}
+    steps = {"ideas": _ideas, "proposal_sky": _proposal_sky, "atlas": _atlas,
+             "atlas_manuscript": _atlas_manuscript, "manuscript_graph": _manuscript_graph,
+             "novelty_source": _novelty_source, "novelty_graph": _novelty_graph,
+             "citations": _citations, "health": _health}
     results = []
     for artifact in ARTIFACT_IDS:
         try:
@@ -131,7 +181,9 @@ def summarize(status: dict[str, Any],
     the phases still locked behind a phase or a gate, ``open_gates`` the gates
     not passed yet and ``failed_gates`` the failed ones. ``ideas`` is the ideas
     sync's change report (added, pruned, changed and unchanged ids, the revision,
-    ``contribution_type_stale``), ``None`` without a refresh. ``tone`` is ``alert``
+    ``contribution_type_stale``), ``None`` without a refresh; ``novelty`` the
+    novelty graph sync's (added, pruned and changed idea nodes) and
+    ``attention`` the checks that found work still owed (``{id, detail}``). ``tone`` is ``alert``
     when a gate failed, ``warn`` when an artifact failed to regenerate, ``done``
     when every phase passed and ``info`` otherwise.
     """
@@ -152,6 +204,8 @@ def summarize(status: dict[str, Any],
     open_gates = [_gate(gate) for gate in gates if gate.get("status") not in ("PASS", "FAIL")]
     failed_gates = [_gate(gate) for gate in gates if gate.get("status") == "FAIL"]
     failed_artifacts = [item["id"] for item in artifacts or [] if item.get("state") == "failed"]
+    attention = [{"id": item["id"], "detail": item.get("detail", "")}
+                 for item in artifacts or [] if item.get("state") == "attention"]
     if failed_gates:
         tone = "alert"
     elif failed_artifacts:
@@ -174,6 +228,10 @@ def summarize(status: dict[str, Any],
         "open_gates": open_gates,
         "failed_gates": failed_gates,
         "failed_artifacts": failed_artifacts,
+        "attention": attention,
+        "novelty": next((item.get("report") for item in artifacts or []
+                         if item.get("id") == "novelty_source" and isinstance(item.get("report"), dict)),
+                        None),
         "ideas": next((item.get("report") for item in artifacts or []
                        if item.get("id") == "ideas" and isinstance(item.get("report"), dict)), None),
         "phases_completed": sum(1 for phase in fases if phase.get("status") == "PASS"),
@@ -184,4 +242,15 @@ def summarize(status: dict[str, Any],
     }
 
 
-__all__ = ["ARTIFACT_IDS", "IDEAS_REPORT_KEYS", "TRANSVERSAL_STAGES", "refresh_artifacts", "summarize"]
+def phase_label(summary: dict[str, Any]) -> str:
+    """The badge text for where the project stands: ``"<phase> · <done> of
+    <total> phases passed"``, or ``"All <total> phases passed"``. English; the
+    API's ``?lang=es`` translates it (``server-es.json``)."""
+    total = summary.get("phases_total", 0)
+    current = summary.get("current")
+    if current is None:
+        return f"All {total} phases passed"
+    return f"{current.get('name', '')} · {summary.get('phases_completed', 0)} of {total} phases passed"
+
+
+__all__ = ["ARTIFACT_IDS", "IDEAS_REPORT_KEYS", "NOVELTY_REPORT_KEYS", "TRANSVERSAL_STAGES", "phase_label", "refresh_artifacts", "summarize"]
