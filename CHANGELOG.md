@@ -11,6 +11,17 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.2
+
+### Security
+
+- **Caztor builds with a patched Vite.** Caztor's lockfile pinned vite 8.3.4,
+  inside the range of GHSA-p4f5-76q4-ffq7 (critical: a network-exposed Vite
+  dev server permits remote code execution, fixed in 8.3.7). Caztor now
+  requires vite `^8.3.8`; the lockfile also moves rolldown to 1.2.19 and
+  postcss to 8.5.35, which that release requires. The shipped Caztor bundle
+  is rebuilt with it; `npm audit` reports no vulnerabilities.
+
 ## 0.92.1
 
 ### Fixed
