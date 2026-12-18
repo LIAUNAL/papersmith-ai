@@ -1301,6 +1301,25 @@ class BuildTests(VenueCase):
         self.refused("build", "AUDIT_ABSENT", "--slug", "eswa")
         self.refused("build", "VENUE_ABSENT", "--slug", "ghost")
 
+    def test_build_carries_a_retired_section_without_its_heading(self) -> None:
+        """A section the operator folded into another one keeps its block pair
+        with an empty body and loses its heading line: the venue file carries
+        the empty pair byte for byte and prints no heading for it."""
+        self.approved_build_ready(abstract_words=260, related=True)
+        text = (self.paper / "main.tex").read_text(encoding="utf-8")
+        start = text.index("\\section{Related Work}")
+        stop = text.index("%% paper-writing block related-work.rw-preamble end\n") + len(
+            "%% paper-writing block related-work.rw-preamble end\n")
+        text = text[:start] + block_bytes("related-work.rw-preamble", "") + text[stop:]
+        (self.paper / "main.tex").write_text(text, encoding="utf-8")
+        self.ok("diff", "--slug", "eswa", sections=True)
+        self.ok("build", "--slug", "eswa")
+        venue = (self.venue_dir() / "main.tex").read_bytes()
+        pair = paper_block.parse(venue).pairs["related-work.rw-preamble"]
+        self.assertEqual(venue[pair[0]["end"]:pair[1]["start"]], b"")
+        self.assertNotIn(b"Related Work", venue)
+        self.assertLess(venue.index(b"related-work.rw-preamble begin"), venue.index(b"\\bibliography{"))
+
     def test_build_refuses_a_hand_edited_canonical_block(self) -> None:
         self.write_canonical(canonical_tex(declarations=("author-contributions", "funding",
                                                         "data-availability", "conflicts"), related=True))

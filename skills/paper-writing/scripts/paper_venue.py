@@ -2058,6 +2058,8 @@ APPENDIX_BLOCKS = frozenset({f"{BACK_SECTION}.bm-appendices"})
 AI_USE_BLOCK = f"{BACK_SECTION}.bm-ai-use-declaration"
 #: `build`'s own ordering token for the appendices, emitted after the references.
 APPENDICES_ITEM = "back-matter:appendices"
+#: Marks a content section with no written block: its pairs travel, its heading does not.
+RETIRED_ITEM = {"retired": True}
 _REFERENCES_LINE_RE = re.compile(
     r"^[ \t]*\\(?:bibliography\{|begin\{thebibliography\}|printbibliography\b)", re.MULTILINE
 )
@@ -2198,6 +2200,12 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
     moved = frozenset([HIGHLIGHTS_BLOCK]) if moved_highlights(family, manuscript) else frozenset()
     back_written = any(b["written"] for b in manuscript.section_blocks(BACK_SECTION) if b["id"] not in moved)
     declarations_text, appendices_text = _back_matter_parts(manuscript, moved) if back_written else ("", "")
+    # a content section whose blocks are all empty was folded into another one
+    # by the operator: it prints no heading, but its empty block pairs still
+    # travel byte for byte, so the venue file keeps every canonical block once
+    retired = [s for s in manuscript.sections
+               if s not in FRONT_SECTIONS and s != BACK_SECTION and s not in manuscript.written_sections()]
+    ordered += [(s, RETIRED_ITEM) for s in retired]
     if declarations_text:
         ordered.append(back_entry)
     ordered.append(references_entry)
@@ -2213,6 +2221,9 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
             continue
         if sid == APPENDICES_ITEM:
             chunks.append(appendices_text + "\n")
+            continue
+        if section is RETIRED_ITEM:
+            chunks.append(manuscript.region(sid).decode("utf-8") + "\n")
             continue
         title = section["title"] if section else None
         heading = _retitle_heading(manuscript.headings.get(sid), title, sid)
