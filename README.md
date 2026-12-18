@@ -52,11 +52,15 @@ without guessing the order. The minimum path:
 3. **Open the dashboard** — `cd ~/papers/my-paper && smith ui`. It works right
    after `init`: the first run installs the dashboard's own runtime once, outside
    the workspace, and then serves the eleven phases in order. Each start
-   regenerates the board's own artifacts (the ideas sync, the SOTA atlas, the
-   manuscript graph, the novelty graph, the wiring health) and the **Update board** button in the
-   top bar does it again on demand, then tells you which phase the project is
-   in, which steps it still owes and which gates are open (`--no-refresh` keeps
-   the start read-only). To use it from
+   regenerates the board's own artifacts (the ideas sync, the latest proposal
+   drawn in the SOTA sky, the SOTA atlas, the manuscript graph, the novelty
+   graph and its source, the citations check, the wiring health) and the
+   **Update board** button in the top bar does it again on demand, then tells
+   you which phase the project is in, which steps it still owes and which gates
+   are open (`--no-refresh` keeps the start read-only). `smith ui
+   --refresh-only` does the same from a terminal without serving, and the
+   GitHub Pages export (`--publish-pages`) runs it first, so the published
+   copy shows the current state. To use it from
    your phone or another computer at home, `smith ui --lan` (see
    [Open the dashboard from another device](#open-the-dashboard-from-another-device)).
 4. **Check that the idea is plausible** — with your idea in two sentences,

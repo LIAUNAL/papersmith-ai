@@ -103,6 +103,13 @@ python skills/plausibility/scripts/render_atlas.py \
   --title "Propuesta r01 — sobre el cielo SOTA"
 ```
 
+`smith ui --refresh-only` (and every board refresh: `smith ui` at start, the
+dashboard's **Update board**, the GitHub Pages export) runs these three steps
+for the latest published revision whose overlay exists, whenever its
+`.graph.html` is missing or older than its overlay or `sota-pool/atlas.json`,
+and keeps the old picture when the check fails. Run the commands by hand only
+to see a failure in full.
+
 The overlay (`proposals/<revision>.sky.json`) is authored during the
 deliberation — before the change is accepted, not after it is published,
 because the successor's own text is what names the picture — and carries one
@@ -363,6 +370,32 @@ or `sota`), `label`, `category`, `badge`, `desc`, `rhetorical_question`,
 `paper_blocks`; each link has `source`, `target` and `relation`. A `metrics`
 field only quotes what a source already reports, and a `novelty` node states
 what the accepted revision argues, never a stronger claim.
+
+The board refresh keeps the graph's idea nodes on the specification: a node of
+group `problem` or `novelty` whose id is a cause, effect, pillar or hypothesis
+id (`DC1`, `EF2`, `C1`, `P3`, `H4`) takes the idea's current text as `desc`
+(and a pillar's name or a hypothesis's title as `label`), a missing one is
+added with the link that places it, and one the specification no longer holds
+is removed with its links. Every other node and link you wrote (the core, the
+problem hub, the SOTA references, the results) is kept, so enrich those and
+leave the idea nodes' identity to the sync.
+
+**Then update the board, never by hand.** After the sync and the enrichment,
+run:
+
+```bash
+smith ui --refresh-only
+```
+
+It runs the ideas sync again (a no-op now), draws the revision inside the SOTA
+sky, brings the idea nodes of this graph (causes,
+effects, pillars, hypotheses) to the specification while keeping every other
+node you placed, re-renders the graphs, runs the citations check and prints the
+current phase, the steps it still owes and the open gates. Do not write scripts
+that rebuild `novelty_graph.json` or rewrite `trl` to move the phase: the
+Concept Map badge shows the phase computed from the evidence on disk, and `trl`
+is only your note beside it. Report the printed phase and missing steps to the
+operator.
 
 ## You are the tutor
 

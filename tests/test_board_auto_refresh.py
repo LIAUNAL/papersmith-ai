@@ -247,6 +247,13 @@ class NoveltySourceTests(_Workspace):
         self.assertEqual(entry["state"], "skipped")
         self.assertEqual((self.root / GRAPH).read_text(encoding="utf-8"), before)
 
+    def test_a_central_problem_written_as_an_object_names_the_problem_hub(self) -> None:
+        spec = json.loads(json.dumps(SPEC_DATA))
+        spec["novelty"]["problem_tree"]["central"] = {"text": "Errors among accepted particles."}
+        spec["novelty"]["problem_statement"] = ""
+        graph, _ = novelty_sync.sync_graph(None, spec)
+        self.assertEqual(graph["nodes"][1]["desc"], "Errors among accepted particles.")
+
     def test_the_pure_sync_reports_without_writing(self) -> None:
         graph, report = novelty_sync.sync_graph(None, SPEC_DATA)
         self.assertEqual(report["added"], ["DC1", "DC2", "EF1", "C1", "C2", "H1", "H4"])

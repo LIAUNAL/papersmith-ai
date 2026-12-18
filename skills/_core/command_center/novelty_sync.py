@@ -128,7 +128,10 @@ def _empty_graph(spec: dict[str, Any]) -> dict[str, Any]:
     novelty = spec.get("novelty") if isinstance(spec.get("novelty"), dict) else {}
     tree = novelty.get("problem_tree") if isinstance(novelty.get("problem_tree"), dict) else {}
     title = _text(spec.get("title")) or "Proposal"
-    problem = _text(tree.get("central")) or _text(novelty.get("problem_statement"))
+    central = tree.get("central")
+    if isinstance(central, dict):
+        central = central.get("text")
+    problem = _text(central) or _text(novelty.get("problem_statement"))
     return {
         "title": f"Novelty graph — {title}",
         "summary": _text(spec.get("executive_summary")),
