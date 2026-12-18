@@ -11,6 +11,37 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.0
+
+### Added
+
+- **The board shows the current state without being asked.** The board
+  refresh (`smith ui` at start, the dashboard's **Update board**) now also runs
+  the deterministic steps an agent used to run by hand when the operator typed
+  "update smith ui": the latest proposal revision drawn inside the SOTA sky
+  (`proposal_sky.py`: the workspace's own `merge_proposal_sky.py`,
+  `check_atlas.py` and `render_atlas.py` write `proposals/<revision>.graph.html`
+  when it is missing or older than its overlay or the atlas, never over a good
+  picture when the check fails); the idea nodes of
+  `.papersmith/novelty_graph.json` (causes, effects, pillars, hypotheses) kept
+  on the specification's current ideas, every other node an agent wrote kept
+  (`novelty_sync.py`); and the SOTA citations check, whose owed citations the
+  board reports as *needs attention*.
+- **`smith ui --refresh-only`** runs that refresh without serving and prints
+  each artifact's state, the current phase, its missing steps, the open gates
+  and what needs attention. The proposal and experimental deliberation skills
+  and the harness flow run it after publishing a revision.
+- **The Concept Map's phase badge follows the evidence.** `/api/model` carries
+  `phase_label`, the phase the board's status computes; the agent-written `trl`
+  stays as the badge's tooltip.
+
+### Changed
+
+- **`--export-snapshot` and `--publish-pages` refresh the board first**, so the
+  GitHub Pages copy shows the current state; `--no-refresh` exports what is on
+  disk. The publish still never touches HEAD, the branch, the index or any
+  existing file; only the refresh's derived artifacts may appear.
+
 ## 0.91.1
 
 ### Fixed
