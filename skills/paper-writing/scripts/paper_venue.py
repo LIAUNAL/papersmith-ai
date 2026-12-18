@@ -1730,11 +1730,12 @@ def _audit_stale(paper_dir: Path, directory: Path, audit: dict) -> bool:
 # =====================================================================
 # build
 # =====================================================================
-_FAMILIES = {"elsarticle": "elsarticle", "ieeetran": "ieeetran", "llncs": "llncs"}
+_FAMILIES = {"elsarticle": "elsarticle", "ieeetran": "ieeetran", "llncs": "llncs", "sn-jnl": "springer"}
 _SKIPPED_PACKAGES = {
     "elsarticle": ("geometry", "cite", "natbib"),
     "ieeetran": ("geometry",),
     "llncs": ("geometry",),
+    "springer": (),
     "generic": (),
 }
 _KEPT_COMMANDS = (
@@ -1963,6 +1964,29 @@ def _llncs_authors(parsed: dict) -> str:
     return text
 
 
+def _springer_authors(parsed: dict) -> str:
+    """sn-jnl authors: `\\author*[1,2]{Name}` (the star marks the
+    corresponding author), `\\email{}` after the author it belongs to, then one
+    `\\affil[n]{...}` per affiliation, starred when it is the corresponding
+    author's first."""
+    position = {entry["index"]: str(number)
+                for number, entry in enumerate(parsed["affiliations"], start=1) if entry["index"]}
+    corresponding_affils = {i for a in parsed["authors"] if a["corresponding"] for i in a["affiliations"][:1]}
+    lines = []
+    for author in parsed["authors"]:
+        star = "*" if author["corresponding"] else ""
+        indices = ",".join(position[i] for i in author["affiliations"] if i in position)
+        line = f"\\author{star}" + (f"[{indices}]" if indices else "") + f"{{{author['name']}}}"
+        if author["email"]:
+            line += f"\\email{{{author['email']}}}"
+        lines.append(line)
+    for entry in parsed["affiliations"]:
+        star = "*" if entry["index"] in corresponding_affils else ""
+        number = position.get(entry["index"])
+        lines.append(f"\\affil{star}" + (f"[{number}]" if number else "") + f"{{{entry['text']}}}")
+    return "\n".join(lines) + "\n" if lines else ""
+
+
 #: Classes whose own environment typesets the highlights inside the front
 #: matter (elsarticle's `highlights`, an itemize of its own); every other
 #: class keeps the highlights block among the declarations.
@@ -2062,6 +2086,19 @@ def _front_matter(family: str, manuscript: Manuscript, report: dict) -> tuple:
         parts.append(abstract_env)
         if keywords:
             parts.append("\\begin{IEEEkeywords}\n" + ", ".join(keywords) + "\n\\end{IEEEkeywords}\n")
+    elif family == "springer":
+        # sn-jnl takes the abstract and keywords as arguments read before
+        # \maketitle; `\begin{abstract}` would hand the first letter of the
+        # abstract to `\abstract` as its argument.
+        if title:
+            parts.append(f"\\title{{{title}}}\n")
+        if parsed:
+            parts.append(_springer_authors(parsed))
+        if abstract_region:
+            parts.append(f"\\abstract{{%\n{abstract_region.rstrip(chr(10))}\n}}\n")
+        if keywords:
+            parts.append("\\keywords{" + ", ".join(keywords) + "}\n")
+        parts.append("\\maketitle\n")
     else:  # llncs
         if title:
             parts.append(f"\\title{{{title}}}\n")
@@ -2175,7 +2212,7 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
 
     preamble_lines, skipped, dropped = build_preamble(manuscript, family)
     deferred: list = []
-    if family == "generic" and class_name.lower() not in ("article", "report", "book"):
+    if family in ("generic", "springer") and class_name.lower() not in ("article", "report", "book"):
         preamble_lines, deferred = defer_optioned_loads(preamble_lines)
     front_report: dict = {"family": family}
     pre_front, front = _front_matter(family, manuscript, front_report)
