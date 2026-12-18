@@ -516,7 +516,7 @@ class StudyTabMarkupTests(unittest.TestCase):
         self.assertIn('body:not([data-paper-kind]) [data-kinds]:not([data-kinds~="experimental"]) '
                       '{ display: none !important; }', PAGE)
         self.assertIn('body[data-paper-kind="experimental"] [data-kinds]:not([data-kinds~="experimental"]), '
-                      'body[data-paper-kind="review"] [data-kinds]:not([data-kinds~="review"]) '
+                      'body[data-paper-kind="review"] [data-kinds]:not([data-kinds~="review"]):not(.view-available) '
                       '{ display: none !important; }', PAGE)
 
 

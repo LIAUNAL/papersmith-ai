@@ -2542,6 +2542,8 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
         return JSONResponse({
             "project_name": project_name,
             "paper_kind": paper_kind,
+            # The experimental board's views that hold data: shown under any line.
+            "experimental_views": lines.experimental_views(root_path),
             # Only for a line with no board: which board is shown, and why.
             **({"board_kind": board.kind, "board_notice": board.notice} if board.notice else {}),
             "framework_version": _framework_version(root_path),
