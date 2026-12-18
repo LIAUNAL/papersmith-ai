@@ -123,6 +123,14 @@ class SnapshotExportTests(unittest.TestCase):
             with self.subTest(route=route):
                 self.assertIn(route, self.entries())
 
+    def test_the_final_judge_and_the_findings_are_answered(self) -> None:
+        """The PDF tab's final-judge panel and the concept map's findings read
+        GET routes on every line, so the snapshot answers both."""
+        for route in ("/api/paper/review", "/api/model/findings"):
+            with self.subTest(route=route):
+                self.assertIn(route, self.entries())
+                self.assertNotIn(route, self.report["missing"])
+
     def test_another_line_s_panels_are_not_asked_for(self) -> None:
         """An experimental workspace has no Study or Review tab: their routes
         answer 409 here, so they are neither stored nor reported missing."""
