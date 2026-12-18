@@ -303,7 +303,8 @@ def build_server_argv(workspace: Path, host: str, port: int, *, no_browser: bool
                       no_terminal: bool = False,
                       network_terminal: bool = False,
                       terminal_token_file: str | None = None,
-                      no_refresh: bool = False) -> list[str]:
+                      no_refresh: bool = False,
+                      refresh_only: bool = False) -> list[str]:
     """Build the child command that runs the workspace's backend."""
     argv = [
         interpreter or sys.executable,
@@ -343,6 +344,8 @@ def build_server_argv(workspace: Path, host: str, port: int, *, no_browser: bool
         argv.extend(["--terminal-token-file", str(terminal_token_file)])
     if no_refresh:
         argv.append("--no-refresh")
+    if refresh_only:
+        argv.append("--refresh-only")
     return argv
 
 
@@ -594,6 +597,14 @@ def run_cli(args) -> int:
         _refuse_conflicting_publish(args)
         return run_publish_pages(args, workspace, interpreter)
 
+    if getattr(args, "refresh_only", False):
+        if getattr(args, "export_snapshot", None) or getattr(args, "export_static", None):
+            raise UserError("--refresh-only does not export: drop --export-snapshot/--export-static")
+        interpreter = require_runnable_backend(workspace, interpreter)
+        argv = build_server_argv(workspace, args.host, args.port, no_browser=True,
+                                 interpreter=interpreter, refresh_only=True)
+        return _run_child(argv, workspace)
+
     export_snapshot = getattr(args, "export_snapshot", None)
     if export_snapshot:
         # Run by the workspace's own backend, like every `smith ui` path: the
@@ -604,6 +615,7 @@ def run_cli(args) -> int:
             export_snapshot=str(Path(export_snapshot).expanduser().resolve()),
             snapshot_lang=getattr(args, "snapshot_lang", None),
             snapshot_ai_history=getattr(args, "ai_history", None), interpreter=interpreter,
+            no_refresh=getattr(args, "no_refresh", False),
         )
         return _run_child(argv, workspace)
 
@@ -734,6 +746,7 @@ def run_publish_pages(args, workspace: Path, interpreter: str) -> int:
             workspace, args.host, args.port, no_browser=True, export_snapshot=str(site),
             snapshot_lang=getattr(args, "snapshot_lang", None),
             snapshot_ai_history=getattr(args, "ai_history", None), interpreter=interpreter,
+            no_refresh=getattr(args, "no_refresh", False),
         )
         code = _run_child(argv, workspace)
         if code != SUCCESS or not (site / "snapshot" / "manifest.json").is_file():
@@ -776,8 +789,13 @@ def register(subparsers) -> None:
                         help="preferred port; a busy port moves to the next free one")
     parser.add_argument("--no-browser", action="store_true", help="never open a browser window")
     parser.add_argument("--no-refresh", action="store_true",
-                        help="do not regenerate the board's derived artifacts (SOTA atlas, "
-                             "manuscript layer and graph, novelty graph, wiring health) at start")
+                        help="do not regenerate the board's derived artifacts (ideas, the latest "
+                             "proposal in the SOTA sky, SOTA atlas, manuscript layer and graph, "
+                             "novelty graph, citations check, wiring health) at start, nor before "
+                             "--export-snapshot or --publish-pages")
+    parser.add_argument("--refresh-only", action="store_true",
+                        help="regenerate the board's derived artifacts, print the current phase, "
+                             "its missing steps and open gates, and exit without serving")
     parser.add_argument("--export-static", metavar="<dir>", default=None,
                         help="copy the dashboard build to <dir> and exit")
     parser.add_argument("--export-snapshot", metavar="<dir>", default=None,

@@ -41,7 +41,13 @@ smith ui . --publish-pages --yes [--no-ai-history] [--snapshot-lang en,es]
 
 Treat `$ARGUMENTS` as flags for this command and pass them through
 (`--no-ai-history`, `--snapshot-lang es`, `--pages-branch <name>`,
-`--pages-remote <name>`); never add `--yes` before step 2.
+`--pages-remote <name>`, `--no-refresh`); never add `--yes` before step 2.
+
+The command updates the board first (the same refresh as `smith ui` at start
+and the dashboard's **Update board**: ideas, the latest proposal drawn in the
+SOTA sky, the graphs, the citations check), so the site shows the current
+state. Do not rebuild the board's artifacts by hand before publishing;
+`--no-refresh` publishes what is on disk.
 
 ## Steps
 

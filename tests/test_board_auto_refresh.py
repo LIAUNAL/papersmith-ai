@@ -287,6 +287,143 @@ class EmptyWorkspaceTests(_Workspace):
         self.assertEqual(list(self.root.iterdir()), [])
 
 
+# --------------------------------------------------------------------------
+# the phase badge comes from the evidence on disk
+# --------------------------------------------------------------------------
+class PhaseLabelTests(_Workspace):
+    def client(self):
+        from fastapi.testclient import TestClient
+
+        from skills._core.command_center import server
+
+        (self.root / "sections").mkdir()
+        (self.root / "paper").mkdir()
+        return TestClient(server.create_app(self.root, allowed_hosts=["testserver"]))
+
+    def test_the_model_carries_the_computed_phase_and_keeps_the_agent_note(self) -> None:
+        self.write_json(SPEC, {**SPEC_DATA, "trl": "Phase 4 in progress (an old note)"})
+        client = self.client()
+
+        english = client.get("/api/model").json()
+        spanish = client.get("/api/model?lang=es").json()
+
+        self.assertRegex(english["phase_label"], r"^Phase 1\b.* · 0 of \d+ phases passed$")
+        self.assertRegex(spanish["phase_label"], r"^Fase 1\b.* · 0 de \d+ fases aprobadas$")
+        self.assertEqual(english["trl"], "Phase 4 in progress (an old note)")
+
+    def test_the_concept_map_badge_shows_the_computed_phase(self) -> None:
+        page = (REPO / "skills/_core/command_center/static/index.html").read_text(encoding="utf-8")
+        self.assertIn("data.phase_label || data.trl", page)
+
+
+# --------------------------------------------------------------------------
+# smith ui --refresh-only, and the export refreshes first
+# --------------------------------------------------------------------------
+class RefreshOnlyTests(_Workspace):
+    def workspace(self) -> None:
+        _write(self.root / "papersmith.yaml", "name: ws\n")
+        self.write_json(SPEC, SPEC_DATA)
+
+    def main(self, *extra: str) -> tuple[int, str, str]:
+        import contextlib
+        import io
+
+        from skills._core.command_center import server
+
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = server.main(["--root", str(self.root), *extra])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_refresh_only_regenerates_and_says_where_the_project_stands(self) -> None:
+        self.workspace()
+
+        code, out, _ = self.main("--refresh-only")
+
+        self.assertEqual(code, 0, out)
+        self.assertTrue((self.root / GRAPH).is_file())
+        self.assertIn("novelty_source: ok", out)
+        self.assertIn("citations: attention", out)
+        self.assertIn("Current phase: Phase 2: Plausibility", out)
+        self.assertIn("missing: 2.1 SOTA Article Discovery", out)
+        self.assertIn("phases passed", out)
+
+    def test_refresh_only_refuses_a_folder_that_is_not_a_workspace(self) -> None:
+        code, _, err = self.main("--refresh-only")
+        self.assertEqual(code, 2)
+        self.assertIn("not a papersmith workspace", err)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def export(self, *extra: str) -> list[str]:
+        from unittest import mock
+
+        from skills._core.command_center import server, static_export
+
+        self.workspace()
+        done = {"workspace": "ws", "out": "site", "routes": 1, "files": 1, "bytes": 1,
+                "excluded": [], "missing": []}
+        calls: list[str] = []
+        real = server.refresh_workspace
+        with mock.patch.object(static_export, "export_snapshot",
+                               side_effect=lambda *a, **k: calls.append("export") or done), \
+                mock.patch.object(server, "refresh_workspace",
+                                  side_effect=lambda root: calls.append("refresh") or real(root)):
+            code, _, _ = self.main("--export-snapshot", str(self.root.parent / "site"), *extra)
+        self.assertEqual(code, 0)
+        return calls
+
+    def test_the_snapshot_export_refreshes_the_board_first(self) -> None:
+        self.assertEqual(self.export(), ["refresh", "export"])
+        self.assertTrue((self.root / GRAPH).is_file())
+
+    def test_no_refresh_exports_what_is_on_disk(self) -> None:
+        self.assertEqual(self.export("--no-refresh"), ["export"])
+        self.assertFalse((self.root / GRAPH).exists())
+
+    def test_smith_ui_forwards_refresh_only_and_no_refresh_to_the_backend(self) -> None:
+        from papersmith.core import ui as ui_command
+
+        argv = ui_command.build_server_argv(self.root, "127.0.0.1", 8123, no_browser=True,
+                                            refresh_only=True)
+        self.assertIn("--refresh-only", argv)
+        plain = ui_command.build_server_argv(self.root, "127.0.0.1", 8123, no_browser=True)
+        self.assertNotIn("--refresh-only", plain)
+
+    def test_smith_ui_refresh_only_runs_the_backend_once_and_serves_nothing(self) -> None:
+        import argparse
+        from unittest import mock
+
+        from papersmith.core import ui as ui_command
+
+        parser = argparse.ArgumentParser()
+        ui_command.register(parser.add_subparsers(dest="command"))
+        args = parser.parse_args(["ui", str(self.root), "--refresh-only"])
+        with mock.patch.object(ui_command, "command_center_entry"), \
+                mock.patch.object(ui_command, "workspace_interpreter", return_value="python3"), \
+                mock.patch.object(ui_command, "require_runnable_backend", return_value="python3"), \
+                mock.patch.object(ui_command, "_run_child", return_value=0) as child:
+            self.assertEqual(ui_command.run_cli(args), 0)
+        argv = child.call_args.args[0]
+        self.assertIn("--refresh-only", argv)
+        self.assertNotIn("--export-snapshot", argv)
+
+    def test_publish_pages_forwards_no_refresh(self) -> None:
+        import argparse
+        from unittest import mock
+
+        from papersmith.core import ui as ui_command
+
+        parser = argparse.ArgumentParser()
+        ui_command.register(parser.add_subparsers(dest="command"))
+        args = parser.parse_args(["ui", str(self.root), "--publish-pages", "--no-refresh", "--yes"])
+        with mock.patch.object(ui_command, "require_runnable_backend", return_value="python3"), \
+                mock.patch("papersmith.core.pages.remote_url", return_value="https://github.com/o/r.git"), \
+                mock.patch.object(ui_command, "_run_child", return_value=1) as child:
+            with self.assertRaises(Exception):
+                ui_command.run_publish_pages(args, self.root, "python3")
+        self.assertIn("--no-refresh", child.call_args.args[0])
+
+
 @unittest.skipUnless(__import__("shutil").which("node"), "node is not installed")
 class BoardMessageTests(unittest.TestCase):
     def message(self, result: dict) -> str:
