@@ -11,6 +11,17 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.3
+
+### Fixed
+
+- **The GitHub Pages snapshot shows the final judge and the findings.** The
+  export did not answer `GET /api/paper/review` or `GET /api/model/findings`,
+  so on every published site the PDF tab's final-judge panel showed no round
+  and the concept map showed no verdict per hypothesis, although the live
+  dashboard showed both. Both routes are now part of the snapshot on every
+  line.
+
 ## 0.92.2
 
 ### Security
