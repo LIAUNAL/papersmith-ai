@@ -11,6 +11,32 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.1
+
+### Fixed
+
+- **The GitHub Pages snapshot answers every panel's reads.** The export only
+  answered the experimental board's routes, so the Idea, Paper Type,
+  Revisions and Spanish-translation panels, the Study tab of the empirical
+  lines and the Review tab of the review line were empty on the published
+  site. Each is now exported; a line's own tab is requested only for that
+  line, and a refusal the live backend gives (no draft evaluated, no
+  translation) is kept as the panel's answer.
+- **The concept map, experiments and novelty views show under any line that
+  holds their data.** A workspace moved to another line with `smith kind set`
+  keeps its model specification, experiments protocol, novelty gate, SOTA
+  atlas and novelty graph, but those tabs and graph buttons were hidden under
+  every board but the experimental one. `/api/status` now lists the views
+  whose data is on disk (`experimental_views`) and the page shows them, live
+  and in the snapshot; a workspace without the data still shows none.
+- **The public masking hides people, not the paper's words.** An empty
+  `\author{}` made the author reader scan the abstract and take phrases such
+  as "as a phase transition requires" for names, and the "No author assigned"
+  default was declared too, so words like "phase" and "transition" became
+  `[author-N]` across the snapshot. Every `\author` (and authblk's
+  `\author[n]`) argument is now read only up to its closing brace, all of them
+  are read, and placeholders declare nobody.
+
 ## 0.92.0
 
 ### Added
