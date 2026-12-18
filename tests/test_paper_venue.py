@@ -1351,6 +1351,29 @@ class BuildTests(VenueCase):
                 for needle in needles:
                     self.assertIn(needle, text)
 
+    def test_a_publisher_class_defers_a_package_it_may_load_itself(self) -> None:
+        """A publisher class (generic family) may load natbib, geometry or
+        hyperref with options of its own; the canonical load with other options
+        would clash, so the venue file loads it only when the class did not."""
+        slug = "sn"
+        tex = canonical_tex().replace("\\usepackage{cite}\n",
+                                      "\\usepackage[numbers,sort&compress]{natbib}\n\\usepackage[margin=2cm]{geometry}\n")
+        self.write_canonical(tex)
+        document_class = {"name": "sn-jnl", "options": ["pdflatex"], "source": "publisher-template",
+                          "quote": "Use the template.", "url": "https://example.org/g"}
+        self.with_requirements(slug, document_class=document_class, extras=[])
+        self.with_template(slug, "sn-jnl")
+        self.ok("diff", "--slug", slug, sections=True)
+        digest = self.ok("plan", "--slug", slug, "--file", str(self.write_plan(PLAN_TEXT)))["plan_sha256"]
+        self.ok("approve", "--slug", slug, "--statement", "ok", "--plan-sha256", digest)
+        payload = self.ok("build", "--slug", slug)
+        text = (self.venue_dir(slug) / "main.tex").read_text()
+        self.assertIn("\\@ifpackageloaded{natbib}{}{\\usepackage[numbers,sort&compress]{natbib}}", text)
+        self.assertIn("\\@ifpackageloaded{geometry}{}{\\usepackage[margin=2cm]{geometry}}", text)
+        self.assertNotIn("\n\\usepackage[numbers,sort&compress]{natbib}\n", text)
+        self.assertIn("\\usepackage{amsmath,amssymb}", text)
+        self.assertEqual(payload["preamble"]["deferred"], ["geometry", "inputenc", "natbib"])
+
     def test_a_generic_class_keeps_the_canonical_title_block_in_place(self) -> None:
         document_class = {"name": "article", "options": ["11pt"], "source": "generic",
                           "quote": "Any LaTeX article.", "url": "https://example.org/g"}
