@@ -110,6 +110,27 @@ class SnapshotExportTests(unittest.TestCase):
                 self.assertTrue((self.out / entry["file"]).is_file())
                 self.assertTrue(entry["file"].startswith("snapshot/"))
 
+    def test_every_line_s_shared_panels_are_answered(self) -> None:
+        """The Idea, Paper Type, Revisions and Translations tabs show on every
+        line, so the snapshot answers their reads; a refusal the live backend
+        gives (no draft evaluated, no translation) is kept as its answer, so
+        the panel shows the same reason."""
+        for route in ("/api/idea", "/api/paper-type", "/api/revisions", "/api/revisions/plan"):
+            with self.subTest(route=route):
+                self.assertIn(route, self.entries())
+                self.assertEqual(self.entries()[route]["status"], 200)
+        for route in ("/api/revisions/draft-evaluation", "/api/translations?lang=es"):
+            with self.subTest(route=route):
+                self.assertIn(route, self.entries())
+
+    def test_another_line_s_panels_are_not_asked_for(self) -> None:
+        """An experimental workspace has no Study or Review tab: their routes
+        answer 409 here, so they are neither stored nor reported missing."""
+        for route in ("/api/study", "/api/study/checklist", "/api/review", "/api/review/checklist"):
+            with self.subTest(route=route):
+                self.assertNotIn(route, self.entries())
+                self.assertNotIn(route, self.report["missing"])
+
     def test_the_spanish_answers_are_localized(self) -> None:
         en = json.loads((self.out / self.entries()["/api/status"]["file"]).read_text(encoding="utf-8"))
         es = json.loads((self.out / self.entries()["/api/status?lang=es"]["file"]).read_text(encoding="utf-8"))
@@ -247,6 +268,37 @@ class SnapshotExportTests(unittest.TestCase):
             with self.assertRaises(static_export.SnapshotError):
                 static_export.export_snapshot(self.workspace, out)
             self.assertEqual((out / "keep.txt").read_text(encoding="utf-8"), "mine")
+
+
+class LinePanelsExportTests(unittest.TestCase):
+    """A study line's Study tab and the review line's Review tab are answered."""
+
+    def _export(self, kind: str) -> tuple[dict, dict]:
+        with tempfile.TemporaryDirectory() as raw:
+            base = Path(raw).resolve()
+            workspace = base / f"{kind}-ws"
+            init_module.initialize(workspace, run_npm=False, run_env=False, allow_dirty_kit=True, kind=kind)
+            report = static_export.export_snapshot(workspace, base / "site", languages=("en",))
+            manifest = json.loads((base / "site" / "snapshot" / "manifest.json").read_text(encoding="utf-8"))
+        return manifest["entries"], report
+
+    def test_a_study_line_exports_its_study_tab(self) -> None:
+        entries, report = self._export("lab-simulation")
+        for route in ("/api/study", "/api/study/checklist", "/api/idea", "/api/paper-type"):
+            with self.subTest(route=route):
+                self.assertIn(route, entries)
+                self.assertEqual(entries[route]["status"], 200)
+        self.assertNotIn("/api/review", entries)
+        self.assertNotIn("/api/review", report["missing"])
+
+    def test_the_review_line_exports_its_review_tab(self) -> None:
+        entries, report = self._export("review")
+        for route in ("/api/review", "/api/review/checklist"):
+            with self.subTest(route=route):
+                self.assertIn(route, entries)
+                self.assertEqual(entries[route]["status"], 200)
+        self.assertNotIn("/api/study", entries)
+        self.assertNotIn("/api/study", report["missing"])
 
 
 class ExperimentScrubTests(unittest.TestCase):
