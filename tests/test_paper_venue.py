@@ -1374,6 +1374,31 @@ class BuildTests(VenueCase):
         self.assertIn("\\usepackage{amsmath,amssymb}", text)
         self.assertEqual(payload["preamble"]["deferred"], ["geometry", "inputenc", "natbib"])
 
+    def test_springer_nature_front_matter_takes_the_abstract_as_an_argument(self) -> None:
+        """sn-jnl defines `\\abstract` as a command: `\\begin{abstract}` would
+        swallow the first letter of the abstract. The abstract and keywords
+        go as arguments before `\\maketitle`."""
+        slug = "srep"
+        self.write_canonical(canonical_tex())
+        document_class = {"name": "sn-jnl", "options": ["pdflatex", "sn-nature"], "source": "publisher-template",
+                          "quote": "Use the template.", "url": "https://example.org/g"}
+        self.with_requirements(slug, document_class=document_class, extras=[])
+        self.with_template(slug, "sn-jnl")
+        self.ok("diff", "--slug", slug, sections=True)
+        digest = self.ok("plan", "--slug", slug, "--file", str(self.write_plan(PLAN_TEXT)))["plan_sha256"]
+        self.ok("approve", "--slug", slug, "--statement", "ok", "--plan-sha256", digest)
+        payload = self.ok("build", "--slug", slug)
+        text = (self.venue_dir(slug) / "main.tex").read_text()
+        body = text.split("\\begin{document}", 1)[1]
+        self.assertNotIn("\\begin{abstract}", body)
+        self.assertIn("\\abstract{%\n", body)
+        self.assertIn("\\keywords{alpha, beta, gamma, delta, epsilon}", body)
+        self.assertIn("\\author*[1]{Ada Lovelace}", body)
+        self.assertIn("\\affil*[1]{Analytical Engine Lab}", body)
+        self.assertLess(body.index("\\abstract{%"), body.index("\\maketitle"))
+        self.assertLess(body.index("\\keywords{"), body.index("\\maketitle"))
+        self.assertEqual(payload["family"], "springer")
+
     def test_a_generic_class_keeps_the_canonical_title_block_in_place(self) -> None:
         document_class = {"name": "article", "options": ["11pt"], "source": "generic",
                           "quote": "Any LaTeX article.", "url": "https://example.org/g"}
