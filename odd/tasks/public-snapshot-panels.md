@@ -13,8 +13,8 @@ Objective: the GitHub Pages snapshot (and the live board) of a non-experimental 
 - T1 [x] S5 — ai_archive `_manuscript_authors` reads the balanced `\author{...}` only; `_declared_authors` drops placeholders. Route: inline. Risk: item 2 (public masking guard). RED 5 failing; GREEN 6; neighbours 161 passed. Commit e85b6008.
 - T2 [x] S3 — static_export derived requests for the missing panels, gated by line. Route: inline. Risk: item 2 (public allow-list). RED 4 failing; GREEN; neighbours 125 passed. Commit b3f3815e.
 - T3 [x] S4 — `/api/status` reports which experimental views hold data; index.html shows them under any line. Route: inline. RED 12 failing; GREEN; 80 dashboard files 5678 passed before golden/CSS expectations were declared, then 89 passed. Commit efc55748.
-- T4 [ ] S6 — merge, release 0.92.1, tag, GitHub release, PyPI.
-- T5 [ ] S6 — pipx upgrade, PaperNanodisk upgrade, refresh, publish Pages.
+- T4 [x] S6 — merge f337bb69, release commit 2c0b55fa merged as 770a1980, tag v0.92.1 pushed, GitHub release published, publish.yml run 50361601344 green, PyPI 0.92.1.
+- T5 [x] S6 — pipx papersmith-ai 0.92.1 (pinned spec needed `pipx install --force papersmith-ai==0.92.1`); PaperNanodisk `smith upgrade` (0 migrations, 11 files) committed ea36dce and pushed; `--refresh-only`; Pages gh-pages a1e23ef1878b built; live site checked in Chromium.
 
 ## Log
 - L1 (2026-12-18, user): S1 and S2, verbatim above.
@@ -23,3 +23,5 @@ Objective: the GitHub Pages snapshot (and the live board) of a non-experimental 
 - L4: decision: `/api/revisions/analysis?round=N` is read only after the panel's POST analysis action, and `/api/board/summary` reports the live server's start-up refresh; neither is a read a static page makes, so both stay out. A live refusal (422 draft-evaluation, 409 translations with no translation) is stored as its answer, as the live panel shows it.
 - L5: RDD off (clone_local); no native review. Risk: item 2 (public masking and allow-list) -> one independent verifier.
 - L6: verifier: S3 PASS, S4 PASS, S5 FAIL — `\author{}` then `\author{Grace Hopper}` left the name unmasked (baseline masked it through its 4000-character window). Correction: read every `\author` command (optional `[n]` included) up to its brace and join their names; regression test `test_an_empty_author_before_a_real_one_still_reads_the_name`. Observation (non-blocking): `/api/idea` publishes the operator's idea brief, including the ORCID/OpenAlex profile they recorded; the operator's name is masked only when it matches a declared identity.
+- L7: full suite before the release: Python 12716 passed, 3 failed (test_version_sources, expected until the bump; test_section_house_style venue templates x2, also failing on baseline aee04f62, pre-existing); Node 945 passed. After the correction and the bump: 225 targeted + 183 release-hygiene tests passed.
+- L8: live https://migarciaq.github.io/nanodisk-dmi-paper/ : framework 0.92.1, experimental_views all five; Study, Idea, Paper Type, Concept Map, Experiments, Novelty, Revisions shown with content; no `[author-N]` in those panes. Pre-existing, out of scope: test_section_house_style venue templates (fails on 0.92.0 too).
