@@ -386,6 +386,9 @@ def entry_from_record(paper_dir: Path, record: dict, *, guidance_dir: Path) -> d
         # stay absent when it did not -- never invented here.
         "authors": cached.get("authors") or [],
         "venue": cached.get("venue"),
+        "volume": cached.get("volume"),
+        "issue": cached.get("issue"),
+        "pages": cached.get("pages"),
         "resolver": resolver,
         "metadata_digest": digest,
     }
@@ -520,6 +523,9 @@ def _entry_text(entry: dict) -> str:
         lines.append(f"  title = {{{_latex_escape(_decode_entities(entry['title']))}}},")
     if venue_field:
         lines.append(f"  {venue_field} = {{{_latex_escape(_decode_entities(entry['venue']))}}},")
+    for field, bib_field in (("volume", "volume"), ("issue", "number"), ("pages", "pages")):
+        if entry.get(field):
+            lines.append(f"  {bib_field} = {{{_latex_escape(str(entry[field]))}}},")
     if entry.get("doi"):
         lines.append(f"  doi = {{{entry['doi']}}},")
     if entry.get("year") is not None:
@@ -544,6 +550,8 @@ def _entry_text(entry: dict) -> str:
     comment = f"% resolver={entry['resolver']}; metadata_digest={entry['metadata_digest']}"
     if entry.get("published_from"):
         comment += f"\n% published record: {entry['published_from']}"
+    if entry.get("locators_from"):
+        comment += f"\n% locators: {entry['locators_from']}"
     return comment + "\n" + "\n".join(lines) + "\n"
 
 
@@ -576,6 +584,32 @@ def _published_candidates(paper_dir: Path, cite_key: str) -> list[tuple[dict, st
             if isinstance(blob, dict):
                 candidates.append((blob, f"metadata_digest={blob.get('metadata_digest') or path.stem}"))
     return candidates
+
+
+_LOCATORS = ("volume", "issue", "pages")
+
+
+def _with_locators(paper_dir: Path, entry: dict) -> dict:
+    """An entry whose own resolution carries no volume, issue or pages takes
+    them from the `resolve --references` sidecar record of the same key, only
+    when that record names the same DOI. Offline; an unreadable sidecar, or a
+    record of another work, leaves the entry as it is."""
+    if any(entry.get(field) for field in _LOCATORS):
+        return entry
+    doi = _bare_doi(entry.get("doi")).lower()
+    if not doi.startswith("10."):
+        return entry
+    try:
+        record = read_references(paper_dir).get(entry["cite_key"])
+    except (OSError, ValueError):
+        return entry
+    if not record or record.get("status") != "resolved":
+        return entry
+    named = {_bare_doi(record.get("identifier")).lower(), _bare_doi(record.get("link")).lower()}
+    if doi not in named or not any(record.get(field) for field in _LOCATORS):
+        return entry
+    return {**entry, **{field: record.get(field) for field in _LOCATORS},
+            "locators_from": f"references.json ({record.get('locators_resolver') or record.get('resolver') or 'unknown'})"}
 
 
 def _prefer_published(paper_dir: Path, entry: dict) -> tuple[dict, str | None]:
@@ -690,6 +724,7 @@ def build_refs_bib(paper_dir: Path, records: list[dict], *, guidance_dir: Path,
     published: dict[str, str] = {}
     for index, entry in enumerate(entries):
         entries[index], warning = _prefer_published(paper_dir, entry)
+        entries[index] = _with_locators(paper_dir, entries[index])
         if warning:
             warnings.append(warning)
         if entries[index].get("published_from"):
@@ -949,7 +984,31 @@ def _reference_record(status: str, retrieved: str, identifier: str | None, resul
         "link": _reference_link(found) if result else None,
         "digest": found.get("metadata_digest"),
         "retrieved": retrieved,
+        # The locators only when the connector answered one, so a record of a
+        # work without them keeps the sidecar's earlier shape.
+        **{field: found[field] for field in ("volume", "issue", "pages", "locators_resolver")
+           if found.get(field)},
     }
+
+
+def _crossref_locators(result: dict, *, connectors: list, role: str, config: dict, down: dict) -> dict:
+    """A resolved record with a DOI and no volume, issue or pages asks Crossref
+    once for those three only, when the role lists Crossref and it was not set
+    aside: some connectors (Asta) name the journal without them. The rest of
+    the record stays the first connector's own; what Crossref answered is
+    marked with `locators_resolver`. No answer leaves the record as it was."""
+    doi = _bare_doi(result.get("doi")) or _bare_doi(result.get("identifier"))
+    if (any(result.get(field) for field in _LOCATORS) or not doi.lower().startswith("10.")
+            or result.get("resolver") == "crossref" or "crossref" not in connectors
+            or ("crossref", "identifier") in down):
+        return result
+    answer, failure = _ask(lambda: paper_resolve.resolve_identifier(
+        doi, resolver="crossref", role=role, config=config))
+    if failure:
+        _set_aside(down, "crossref", "identifier", failure)
+    if not answer or not any(answer.get(field) for field in _LOCATORS):
+        return result
+    return {**result, **{field: answer.get(field) for field in _LOCATORS}, "locators_resolver": "crossref"}
 
 
 def _ask(call) -> tuple[object, str | None]:
@@ -1088,6 +1147,8 @@ def resolve_references(paper_dir: Path, main_tex_bytes: bytes, refs_bib_bytes: b
             status, result = _resolve_reference(entry, connectors=connectors, role=role, config=config,
                                                 down=down)
             streak = streak + 1 if status == "unreachable" else 0
+            if status == "resolved":
+                result = _crossref_locators(result, connectors=connectors, role=role, config=config, down=down)
         if status != "resolved" and kept is not None:
             records[key] = kept
             continue

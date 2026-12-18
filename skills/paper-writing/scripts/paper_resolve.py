@@ -491,6 +491,33 @@ def _semantic_scholar_url(identifier: str, config: dict) -> str:
             + "?" + urllib.parse.urlencode({"fields": fields}))
 
 
+def _locator(value) -> str | None:
+    """One locator (volume, issue, page) as the response printed it, trimmed;
+    `None` when the response carries none. Never guessed."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return str(value)
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
+
+
+def _page_range(text) -> str | None:
+    """A page or page range in BibTeX form: a single hyphen or en dash
+    between two pages becomes `--`."""
+    found = _locator(text)
+    if found is None:
+        return None
+    return re.sub(r"\s*(?:--|-|\u2013)\s*", "--", found, count=1)
+
+
+def _locators(volume, issue, first_page, last_page=None) -> dict:
+    """`volume`, `issue` and `pages` of one response; `pages` joins a first
+    and a different last page into a range."""
+    first, last = _locator(first_page), _locator(last_page)
+    pages = f"{first}--{last}" if first and last and last != first else _page_range(first)
+    return {"volume": _locator(volume), "issue": _locator(issue), "pages": pages}
+
+
 def _parse_semantic_scholar(raw: bytes) -> dict:
     """The same seven fields `_parse_openalex` answers, from the Graph API's
     paper record: `openAccessPdf.url` is a measured open version, never
@@ -509,6 +536,7 @@ def _parse_semantic_scholar(raw: bytes) -> dict:
         "authors": authors,
         "venue": obj.get("venue"),
         "abstract": obj.get("abstract"),
+        **_locators((obj.get("journal") or {}).get("volume"), None, (obj.get("journal") or {}).get("pages")),
     }
 
 
@@ -538,6 +566,8 @@ def _parse_openalex(raw: bytes) -> dict:
         "title": obj.get("title"), "doi": obj.get("doi"), "year": obj.get("publication_year"),
         "full_text_url": full_text_url, "authors": authors, "venue": venue,
         "abstract": _deinvert_abstract(obj.get("abstract_inverted_index")),
+        **_locators((obj.get("biblio") or {}).get("volume"), (obj.get("biblio") or {}).get("issue"),
+                    (obj.get("biblio") or {}).get("first_page"), (obj.get("biblio") or {}).get("last_page")),
     }
 
 
@@ -618,6 +648,7 @@ def _parse_crossref(raw: bytes) -> dict:
         "year": _crossref_year(message),
         "full_text_url": None, "authors": authors,
         "venue": containers[0] if containers else None, "abstract": None,
+        **_locators(message.get("volume"), message.get("issue"), message.get("page")),
     }
 
 
@@ -751,6 +782,7 @@ def _parse_asta(paper: dict) -> dict:
     return {
         "title": paper.get("title"), "doi": external.get("DOI"), "year": paper.get("year"),
         "full_text_url": None, "authors": authors, "venue": venue, "abstract": abstract,
+        **_locators(journal.get("volume"), None, journal.get("pages")),
     }
 
 

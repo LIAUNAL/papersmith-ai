@@ -121,7 +121,9 @@ class AstaReferencesTests(unittest.TestCase):
         record = self.records()["a"]
         assert (record["resolver"], record["abstract"], record["venue"]) == ("asta", "Asta abstract.", "Asta Venue")
         assert record["link"] == "https://doi.org/10.1/a"
-        assert transport.calls == ["DOI:10.1/a"] and len(transport.urls) == 1
+        # Asta names no volume or pages, so Crossref is asked once for them.
+        assert transport.calls == ["DOI:10.1/a"] and len(transport.urls) == 2
+        assert "api.crossref.org" in transport.urls[1]
 
     def test_an_asta_record_without_an_abstract_yields_to_openalex_whole(self) -> None:
         api_keys.store("asta", ASTA_KEY)
