@@ -1784,6 +1784,28 @@ def _preamble_statements(preamble: str) -> list:
     return statements
 
 
+_OPTIONED_LOAD_RE = re.compile(r"^\\(?:usepackage|RequirePackage)(\[[^\]]*\])\{([^}]*)\}\s*$", re.DOTALL)
+
+
+def defer_optioned_loads(lines: list) -> tuple:
+    """`(lines, deferred package names)`: under a publisher class each package
+    the canonical preamble loads with options is loaded only if the class has
+    not loaded it already, since the class may load it with options of its own
+    (natbib, geometry, hyperref) and the second load would be an option clash."""
+    out, deferred = [], []
+    for text in lines:
+        match = _OPTIONED_LOAD_RE.match(text.strip())
+        if not match:
+            out.append(text)
+            continue
+        options = match.group(1)
+        names = [name.strip() for name in match.group(2).split(",") if name.strip()]
+        out.append("\\makeatletter\n" + "\n".join(
+            f"\\@ifpackageloaded{{{name}}}{{}}{{\\usepackage{options}{{{name}}}}}" for name in names) + "\n\\makeatother")
+        deferred.extend(names)
+    return out, sorted(set(deferred))
+
+
 def build_preamble(manuscript: Manuscript, family: str) -> tuple:
     """`(kept lines, skipped package names, dropped statements)`: the canonical
     preamble minus the class line, the packages the venue class owns or
@@ -2152,6 +2174,9 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
                      "check them against the journal's author format before submitting")
 
     preamble_lines, skipped, dropped = build_preamble(manuscript, family)
+    deferred: list = []
+    if family == "generic" and class_name.lower() not in ("article", "report", "book"):
+        preamble_lines, deferred = defer_optioned_loads(preamble_lines)
     front_report: dict = {"family": family}
     pre_front, front = _front_matter(family, manuscript, front_report)
 
@@ -2280,7 +2305,7 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
         "sections": {"order": [s for s, _ in ordered if s not in ("references", APPENDICES_ITEM)],
                      "extra_kept": extra_kept, "missing": missing,
                      "appendices_after_references": bool(appendices_text)},
-        "preamble": {"skipped": skipped, "dropped": dropped},
+        "preamble": {"skipped": skipped, "dropped": dropped, "deferred": deferred},
         "front_matter": front_report, "bibliography_style": bst, "notes": notes,
         "figure_print": figure_print,
     }
