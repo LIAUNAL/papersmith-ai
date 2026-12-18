@@ -247,6 +247,34 @@ def _latex_escapes(term: str) -> list[str]:
     return [braced, bare]
 
 
+#: A declared author that names nobody: the model specification's default and
+#: the usual stand-ins. Matched on the whole value, any case.
+_PLACEHOLDER_AUTHOR = re.compile(
+    r"\s*(?:no\s+authors?(?:\s+(?:assigned|yet|declared))?|none|n/?a|tbd|tba|unknown|anonymous|"
+    r"unassigned|authors?(?:\s+names?)?|to\s+be\s+(?:assigned|determined|announced)|\[[^\]]*\])\s*",
+    re.IGNORECASE)
+
+
+def _braced_argument(source: str, start: int, limit: int = 4000) -> str:
+    """The text of the ``{...}`` group opened just before ``start``, up to its
+    matching brace (escaped braces skipped); an unclosed group within ``limit``
+    characters reads ``limit`` characters, as before."""
+    depth, index, end = 1, start, min(len(source), start + limit)
+    while index < end:
+        char = source[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:index]
+        index += 1
+    return source[start:end]
+
+
 def _manuscript_authors(root: Path) -> list[str]:
     """The names of ``paper/main.tex``'s ``\\author{...}``, LaTeX removed."""
     try:
@@ -256,7 +284,7 @@ def _manuscript_authors(root: Path) -> list[str]:
     start = source.find("\\author{")
     if start < 0:
         return []
-    block = source[start + len("\\author{"):start + 4000]
+    block = _braced_argument(source, start + len("\\author{"))
     names: list[str] = []
     for line in block.splitlines():
         line = re.sub(r"%.*", "", line)
@@ -300,7 +328,9 @@ def _declared_authors(root: Path) -> list[str]:
                 names += [item.get(key) for key in ("name", "email", "orcid")]
             elif isinstance(item, str):
                 names += [part.strip() for part in re.split(r";|\band\b", item)]
-    return [name for name in names if isinstance(name, str) and name.strip()] + _manuscript_authors(root)
+    names += _manuscript_authors(root)
+    return [name for name in names
+            if isinstance(name, str) and name.strip() and not _PLACEHOLDER_AUTHOR.fullmatch(name)]
 
 
 def _team_people(root: Path) -> list[list[str]]:
