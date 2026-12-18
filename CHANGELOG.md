@@ -11,6 +11,23 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.7
+
+### Added
+
+- **A bibliography entry carries its volume, issue and pages.** The
+  OpenAlex, Crossref, Semantic Scholar and Asta connectors now read the
+  volume, issue and page range off the response actually received (arXiv
+  carries none, and nothing is guessed). `resolve --references` keeps them
+  in the key's sidecar record; when the connector that resolved a work with
+  a DOI answered none (Asta names the journal without them), Crossref is
+  asked once more for those three only, when the role lists it, and the
+  record says so with `locators_resolver: crossref`. `bib build` writes them
+  as `volume`, `number` and `pages`, from the entry's own cached resolution
+  or, when that one predates them, from the sidecar record of the same DOI,
+  with a `% locators: <provenance>` comment above the entry. To fill an
+  existing bibliography: `resolve --references --force`, then `bib build`.
+
 ## 0.92.6
 
 ### Fixed
