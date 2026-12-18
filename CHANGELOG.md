@@ -11,6 +11,19 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.5
+
+### Fixed
+
+- **A venue built on a publisher's own class compiles without option
+  clashes.** Under a class outside the mapped families (for example
+  Springer Nature's `sn-jnl`), `venue build` kept every package the
+  canonical preamble loads. The class may load natbib, geometry or hyperref
+  itself, with options of its own, so the venue file stopped with "Option
+  clash" errors. Each package the canonical preamble loads with options is
+  now wrapped in `\@ifpackageloaded`, so it loads only when the class did not
+  load it, and `build` reports it under `preamble.deferred`.
+
 ## 0.92.4
 
 ### Fixed
