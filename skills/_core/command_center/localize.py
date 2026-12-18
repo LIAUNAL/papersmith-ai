@@ -98,7 +98,7 @@ DISPLAY_FIELDS: dict[str, frozenset[str]] = {
     "/api/agents": _paths("agents.phases"),
     "/api/terminal/agents": _paths("agents.desc"),
     "/api/model": _paths(
-        "authors", "trl", "executive_summary", "novelty.problem_statement",
+        "authors", "trl", "phase_label", "executive_summary", "novelty.problem_statement",
         _under("novelty.pillars", "name", "badge", "summary", "details"),
         _under("conceptual_map.layers", "layer", "desc"),
         _under("mathematical_model.domains", "name", "definition"),

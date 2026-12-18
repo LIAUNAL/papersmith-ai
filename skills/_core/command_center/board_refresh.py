@@ -242,4 +242,15 @@ def summarize(status: dict[str, Any],
     }
 
 
-__all__ = ["ARTIFACT_IDS", "IDEAS_REPORT_KEYS", "NOVELTY_REPORT_KEYS", "TRANSVERSAL_STAGES", "refresh_artifacts", "summarize"]
+def phase_label(summary: dict[str, Any]) -> str:
+    """The badge text for where the project stands: ``"<phase> · <done> of
+    <total> phases passed"``, or ``"All <total> phases passed"``. English; the
+    API's ``?lang=es`` translates it (``server-es.json``)."""
+    total = summary.get("phases_total", 0)
+    current = summary.get("current")
+    if current is None:
+        return f"All {total} phases passed"
+    return f"{current.get('name', '')} · {summary.get('phases_completed', 0)} of {total} phases passed"
+
+
+__all__ = ["ARTIFACT_IDS", "IDEAS_REPORT_KEYS", "NOVELTY_REPORT_KEYS", "TRANSVERSAL_STAGES", "phase_label", "refresh_artifacts", "summarize"]

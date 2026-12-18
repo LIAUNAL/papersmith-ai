@@ -1676,5 +1676,7 @@
   "transcript changed since its registration: {transcript}": "transcripción cambiada desde su registro: {transcript}",
   "transcript missing: {transcript}": "transcripción faltante: {transcript}",
   "transcript unreadable: {transcript}": "transcripción ilegible: {transcript}",
-  "transcript path outside the workspace, not read: {transcript}": "ruta de transcripción fuera del workspace, no se lee: {transcript}"
+  "transcript path outside the workspace, not read: {transcript}": "ruta de transcripción fuera del workspace, no se lee: {transcript}",
+  "{phase} · {done} of {total} phases passed": "{phase} · {done} de {total} fases aprobadas",
+  "All {total} phases passed": "Las {total} fases aprobadas"
 }

@@ -2779,8 +2779,18 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
 
     @app.get("/api/model")
     def api_model() -> JSONResponse:
-        """Return conceptual architecture, formal mathematical model, and PoC deliberation plan."""
-        return JSONResponse(model_spec.get_model_specification(root_path))
+        """Return conceptual architecture, formal mathematical model, and PoC deliberation plan.
+
+        ``phase_label`` is the phase the evidence on disk puts the project in
+        (the board's own status), so the Concept Map badge follows the work
+        without an agent rewriting ``trl``, which stays as its note."""
+        spec = model_spec.get_model_specification(root_path)
+        try:
+            summary = board_refresh.summarize(json.loads(bytes(status_payload().body).decode("utf-8")))
+            spec["phase_label"] = board_refresh.phase_label(summary)
+        except Exception:  # noqa: BLE001 - the badge falls back to the agent's note
+            _log.debug("the phase label could not be computed", exc_info=True)
+        return JSONResponse(spec)
 
     @app.get("/api/paper/file")
     def api_paper_file(name: str = "") -> Response:
