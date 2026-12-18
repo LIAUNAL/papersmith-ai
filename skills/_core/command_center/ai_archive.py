@@ -251,7 +251,8 @@ def _latex_escapes(term: str) -> list[str]:
 #: the usual stand-ins. Matched on the whole value, any case.
 _PLACEHOLDER_AUTHOR = re.compile(
     r"\s*(?:no\s+authors?(?:\s+(?:assigned|yet|declared))?|none|n/?a|tbd|tba|unknown|anonymous|"
-    r"unassigned|authors?(?:\s+names?)?|to\s+be\s+(?:assigned|determined|announced)|\[[^\]]*\])\s*",
+    r"unassigned|authors?(?:\s+names?)?|to\s+be\s+(?:assigned|determined|announced)|"
+    r"\[\s*(?:authors?|names?|members?|user)\b[^\]]*\])\s*",
     re.IGNORECASE)
 
 
@@ -275,16 +276,27 @@ def _braced_argument(source: str, start: int, limit: int = 4000) -> str:
     return source[start:end]
 
 
+#: An ``\\author`` command, with authblk's optional ``[1]`` mark, up to its brace.
+_AUTHOR_COMMAND = re.compile(r"\\author\s*(?:\[[^\]]*\])?\s*\{")
+
+
 def _manuscript_authors(root: Path) -> list[str]:
-    """The names of ``paper/main.tex``'s ``\\author{...}``, LaTeX removed."""
+    """The names of every ``\\author{...}`` of ``paper/main.tex``, LaTeX
+    removed, each read up to its closing brace: an empty one (``\\author{}``)
+    names nobody, and authblk's one-per-author ``\\author[1]{...}`` commands
+    are all read."""
     try:
         source = (root / "paper" / "main.tex").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return []
-    start = source.find("\\author{")
-    if start < 0:
-        return []
-    block = _braced_argument(source, start + len("\\author{"))
+    names: list[str] = []
+    for match in _AUTHOR_COMMAND.finditer(source):
+        names += _author_block_names(_braced_argument(source, match.end()))
+    return list(dict.fromkeys(names))
+
+
+def _author_block_names(block: str) -> list[str]:
+    """The names on the first line of an ``\\author`` argument that holds any."""
     names: list[str] = []
     for line in block.splitlines():
         line = re.sub(r"%.*", "", line)

@@ -59,10 +59,26 @@ class DeclaredAuthorsTests(unittest.TestCase):
             self.assertEqual(ai_archive._manuscript_authors(root),
                              ["Ada Quintero-Lovelace", "Bruno Cifuentes"])
 
+    def test_an_empty_author_before_a_real_one_still_reads_the_name(self) -> None:
+        """authblk style: an empty first \\author and the names in later ones
+        (verifier probe, 2026-12-18): every name stays masked."""
+        tex = ("\\author{}\n\\title{T}\n\\author[1]{Grace Hopper}\n"
+               "\\author[2]{Ada Quintero-Lovelace}\n\\begin{document}\nPhase text\n")
+        with tempfile.TemporaryDirectory() as raw:
+            root = _workspace(raw, tex=tex)
+            self.assertEqual(ai_archive._manuscript_authors(root), ["Grace Hopper", "Ada Quintero-Lovelace"])
+            identities = ai_archive.public_identities(root)
+        self.assertEqual(ai_archive.redact_public("Grace Hopper wrote it.", identities), "[author-1] wrote it.")
+
     def test_a_placeholder_author_declares_nobody(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = _workspace(raw, model_authors="No author assigned")
             self.assertEqual(ai_archive._declared_authors(root), [])
+
+    def test_a_masked_placeholder_declares_nobody_but_a_bracketed_name_does(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = _workspace(raw, config_authors=["[author-1]", "[Ada Quintero-Lovelace]"])
+            self.assertEqual(ai_archive._declared_authors(root), ["[Ada Quintero-Lovelace]"])
 
     def test_declared_authors_are_still_masked(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
