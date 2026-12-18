@@ -19,8 +19,8 @@ Objective: `smith ui`, "Update board", a new `smith ui --refresh-only` and the G
 - T2 [x] S3 — `phase_label` in /api/model (localized), Concept Map badge with `trl` tooltip. Route: inline. RED 2 failing; GREEN. Commit bb6fe4a3.
 - T3 [x] S4 — export refreshes, `--refresh-only` in server.py and ui.py, docs/cli.md, ui-github SKILL. Route: inline. RED 7 failing; GREEN. Commit eaf2526e.
 - T4 [x] S5 — proposal-deliberation and experimental-deliberation SKILL, harness flow template, README/docs (CHANGELOG in the release). Route: inline. Commit 5b6d80e7.
-- T5 [ ] S6 — merge, release 0.92.0, push, GitHub release. Route: inline.
-- T6 [ ] S7 — install 0.92.0 on this Beelink, upgrade cenizapaper, refresh its board and check it. Route: inline.
+- T5 [x] S6 — merge 5a72f3a6, release commit affb2911 merged as 8ce0b860, tag v0.92.0, pushed, GitHub release published, publish.yml run 50326457770 green, PyPI 0.92.0.
+- T6 [x] S7 — pipx papersmith-ai 0.92.0 on the Beelink; cenizapaper `smith upgrade` (0 migrations, 16 files) to 0.92.0; `smith ui --refresh-only` and a live /api/model check.
 
 ## Log
 - L1 (2026-12-18, user): the S1 request, verbatim above.
@@ -33,3 +33,5 @@ Objective: `smith ui`, "Update board", a new `smith ui --refresh-only` and the G
 - L8 (2026-12-18, user): «luego actualiza smith en esta pc beelink y en cenizapaper».
 - L9: T4 checks: skill and deliberation suites 3457 passed; sync-repo-harness --check clean (215 files); proposal SKILL paragraph moved under the novelty graph section (test_novelty_graph_language reads its first mention).
 - L10: full suite on the branch (-n 4): 12697 passed, 7 failed. Expected: test_shipped_changes_since_the_last_release_moved_the_version (the release moves it). Load-sensitive, pass alone: office linear scan, paper_clusters five hundred papers, journal_finder transparency and no-cache (3/3 pass alone on branch and on a4f4f4db). Pre-existing on a4f4f4db too: test_section_house_style venue templates quoted verbatim (2 subtests; back-matter contract, outside this change).
+- L11: release 0.92.0: version sources, dashboard i18n, journals and PyPI checks 200 passed; pushed main 8ce0b860 and v0.92.0; publish.yml green; PyPI serves 0.92.0.
+- L12: cenizapaper (branch feat/selective-ash-poc, 81 files already uncommitted from the 0.91.0 upgrade and project work; diff and untracked files backed up in the session scratchpad before upgrading). `smith upgrade .`: no migrations, 16 framework files. `smith ui . --refresh-only`: every artifact ok, citations 40 cited, Phase 5 ACTIVE, 8 of 11 phases, 4 of 6 gates, G-EXP-POC and G-NOVELTY open, missing 5.7-5.14. Live server: /api/model phase_label "Phase 5: Proof of concept and experiments · 8 of 11 phases passed" (es: "Fase 5: Prueba de concepto y experimentos · 8 de 11 fases aprobadas"). Nothing committed in cenizapaper.
