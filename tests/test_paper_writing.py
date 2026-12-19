@@ -9045,8 +9045,12 @@ class RefusalRosterTests(unittest.TestCase):
         252 -> 253 (no-workflow-identifiers): `write` and `humanize --apply`
         refuse a draft that names a workflow identifier
         (DRAFT_WORKFLOW_IDENTIFIER).
+
+        253 -> 254 (no-workflow-identifiers): `write` and `humanize --apply`
+        refuse a results or conclusions draft that states a hypothesis verdict
+        (DRAFT_HYPOTHESIS_VERDICT).
         """
-        self.assertEqual(len(reachable_paper_refusal_codes()), 253)
+        self.assertEqual(len(reachable_paper_refusal_codes()), 254)
 
 
 class ObjectiveNorthTests(unittest.TestCase):

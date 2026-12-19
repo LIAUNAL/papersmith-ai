@@ -140,6 +140,7 @@ import paper_consistency  # noqa: E402 -- `verify`'s data, source, name and symb
 import paper_editorial  # noqa: E402 -- `verify`'s checks of what an outside reader sees
 import paper_framework  # noqa: E402,F401 -- the papersmith paper's own reference record, cited by the AI-use declaration; raises no `Refused` of its own
 import paper_identifiers  # noqa: E402,F401 -- the workflow identifiers `write` and `humanize --apply` refuse (`DRAFT_WORKFLOW_IDENTIFIER`); raises no `Refused` of its own
+import paper_verdicts  # noqa: E402,F401 -- the hypothesis verdicts `write` and `humanize --apply` refuse in the results and the conclusions (`DRAFT_HYPOTHESIS_VERDICT`); raises no `Refused` of its own
 import paper_recheck  # noqa: E402 -- `recheck` judges blocks a revision wrote with `substitute` or `humanize`
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
@@ -442,6 +443,7 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "DRAFT_PLACEHOLDER_TEXT": WORK_STATE,
     "DRAFT_BOLD_LEAD_IN": WORK_STATE,
     "DRAFT_WORKFLOW_IDENTIFIER": WORK_STATE,
+    "DRAFT_HYPOTHESIS_VERDICT": WORK_STATE,
     # --- the eight-token tripwire (paper_leak.py; WU2) ---------------------
     "STYLE_OVERLAP": WORK_STATE,
     # --- a drafted sentence copying the source it cites (paper_consistency.py)
@@ -3979,6 +3981,7 @@ def cmd_humanize(args: argparse.Namespace) -> dict:
             )
         paper_write.check_lead_ins(args.block, draft_body)
         paper_write.check_workflow_identifiers(args.block, draft_body)
+        paper_write.check_hypothesis_verdicts(args.block, draft_body)
         contract = Path(args.contract) if args.contract else None
         body = paper_write.own_paragraph_body(args.block, draft_body)
         paper_block.substitute(

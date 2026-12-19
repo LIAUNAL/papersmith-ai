@@ -483,7 +483,8 @@ explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna
 - Una discusión escrita enteramente en el registro asertivo.
 - Una explicación ubicada en un párrafo distinto del número que explica.
 - Una pérdida concedida emparejada con una ganancia afirmada en lugar de una medida.
-- Una deficiencia justificada aquí y ausente de las limitaciones.
+- Una deficiencia o restricción desarrollada aquí en lugar de en la sección de limitaciones.
+- Un veredicto sobre una hipótesis (respaldada, parcialmente respaldada, no respaldada, no concluyente) enunciado en lugar del resultado medido en que se apoya.
 - Una cita acreditada a un resultado.
 - Una tabla usada para un patrón, o una tabla usada para una comparación que una figura podría llevar cuando ningún lector debe consultar sus valores con exactitud.
 - Las limitaciones ubicadas en cualquier lugar que no sea el final.

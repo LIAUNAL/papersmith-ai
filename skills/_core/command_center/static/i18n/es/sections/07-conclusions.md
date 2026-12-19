@@ -40,7 +40,7 @@
           "value": "results",
           "source": {
             "file": "sections/07-conclusions.md",
-            "quote": "Los resultados, un hallazgo por contribución o hipótesis, en el orden en que los presentan los métodos y los resultados"
+            "quote": "Los resultados, un hallazgo por contribución, cada uno el resultado medido con su novedad y su contraste con los comparadores, en el orden en que los presentan los métodos y los resultados"
           }
         }
       ],
@@ -93,7 +93,7 @@ por sí solas. No añaden nada — toda afirmación aquí ya existe antes, con m
 | Bloque | Párrafos | Palabras |
 |---|---|---|
 | 1 — La propuesta y sus componentes | 1, siempre el primero | 60–226 |
-| 2 — Los hallazgos, uno por contribución | 1 por contribución o hipótesis | 80–180 cada uno |
+| 2 — Los hallazgos, uno por contribución | 1 por contribución | 80–180 cada uno |
 | 3 — La consecuencia más allá del método (opcional) | párrafo propio, o el cierre del bloque 2 | ~50–120 |
 | 4 — Trabajo futuro | 1, siempre el último | 55–180 |
 
@@ -121,10 +121,12 @@ depende.
 ## Bloque 2 — Los hallazgos, uno por contribución
 
 **Un párrafo por contribución, en el orden en que la presentan los métodos y los
-resultados.** Cada párrafo responde a su contribución —o a la hipótesis que esa
-contribución puso a prueba— con el hallazgo que los resultados reportaron para ella:
-competidores con nombre, ejes con nombre y las condiciones bajo las cuales se cumplió
-el hallazgo. Una contribución sin párrafo de hallazgo es una contribución que las
+resultados.** Cada párrafo enuncia, para su contribución, el resultado medido que los
+resultados reportaron, lo que hay de nuevo en él y su contraste con los comparadores
+(el estado del arte): competidores con nombre, ejes con nombre y las condiciones bajo
+las cuales se cumplió el hallazgo. Un hallazgo nunca es un veredicto sobre una
+hipótesis: aquí no se declara ninguna hipótesis respaldada, no respaldada o no
+concluyente, y una restricción del hallazgo pertenece a la sección de limitaciones. Una contribución sin párrafo de hallazgo es una contribución que las
 conclusiones olvidaron; un párrafo de hallazgo que no responde a ninguna contribución
 es un resultado que el artículo no prometió.
 
@@ -228,7 +230,7 @@ sección, porque la comprime.
 
 | Entrada | Desbloquea |
 |---|---|
-| Los **resultados**, un hallazgo por contribución o hipótesis, en el orden en que los presentan los métodos y los resultados | `concl-block-2` |
+| Los **resultados**, un hallazgo por contribución, cada uno el resultado medido con su novedad y su contraste con los comparadores, en el orden en que los presentan los métodos y los resultados | `concl-block-2` |
 
 ### Cadena interna
 
@@ -267,6 +269,7 @@ una fila de cadena interna.
 - Una dirección de trabajo futuro demasiado vaga para ser un artículo.
 - Una ecuación, una figura o una tabla.
 - Limitaciones desarrolladas aquí en lugar de en la sección de limitaciones.
+- Un veredicto sobre una hipótesis (respaldada, parcialmente respaldada, no respaldada, no concluyente) enunciado en lugar del resultado medido en que se apoya.
 - Más de 950 o menos de 350 palabras.
 - Una sección que no puede leerse sin haber leído el artículo.
 - Una mención de la iteración detrás de los experimentos finales: rondas, intentos, corridas piloto o una prueba de concepto.

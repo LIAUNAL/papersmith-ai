@@ -40,7 +40,7 @@
           "value": "results",
           "source": {
             "file": "sections/07-conclusions.md",
-            "quote": "The results, one finding per contribution or hypothesis, in the order the methods and results present them"
+            "quote": "The results, one finding per contribution, each the measured result with its novelty and its contrast with the comparators, in the order the methods and results present them"
           }
         }
       ],
@@ -93,7 +93,7 @@ alone. They add nothing — every claim here already exists earlier, in more det
 | Block | Paragraphs | Words |
 |---|---|---|
 | 1 — The proposal and its components | 1, always the first | 60–226 |
-| 2 — The findings, one per contribution | 1 per contribution or hypothesis | 80–180 each |
+| 2 — The findings, one per contribution | 1 per contribution | 80–180 each |
 | 3 — The consequence beyond the method (optional) | own paragraph, or the close of block 2 | ~50–120 |
 | 4 — Future work | 1, always last | 55–180 |
 
@@ -121,9 +121,12 @@ not depend on.
 ## Block 2 — The findings, one per contribution
 
 **One paragraph per contribution, in the order the methods and the results present
-them.** Each paragraph answers its contribution — or the hypothesis that contribution
-tested — with the finding the results reported for it: named competitors, named axes,
-and the conditions under which the finding held. A contribution with no finding
+them.** Each paragraph states, for its contribution, the measured result the results
+reported, what is new in it and how it contrasts with the comparators (the state of
+the art): named competitors, named axes, and the conditions under which the finding
+held. A finding is never a hypothesis verdict: no hypothesis is declared supported,
+not supported or inconclusive here, and a restriction of the finding belongs to the
+limitations section. A contribution with no finding
 paragraph is a contribution the conclusions forgot; a finding paragraph that answers
 no contribution is a result the paper did not promise.
 
@@ -223,7 +226,7 @@ section, because it compresses it.
 
 | Input | Unblocks |
 |---|---|
-| The **results**, one finding per contribution or hypothesis, in the order the methods and results present them | `concl-block-2` |
+| The **results**, one finding per contribution, each the measured result with its novelty and its contrast with the comparators, in the order the methods and results present them | `concl-block-2` |
 
 ### Internal chain
 
@@ -262,6 +265,7 @@ an internal-chain row.
 - A future-work direction too vague to be a paper.
 - An equation, a figure, or a table.
 - Limitations developed here instead of in the limitations section.
+- A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
 - Over 950 or under 350 words.
 - A section that cannot be read without having read the paper.
 - A mention of the iteration behind the final experiments: rounds, attempts, pilot

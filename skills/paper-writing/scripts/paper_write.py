@@ -42,6 +42,7 @@ import paper_block  # noqa: E402
 import paper_evidence  # noqa: E402
 import paper_frame  # noqa: E402
 import paper_identifiers  # noqa: E402
+import paper_verdicts  # noqa: E402
 import paper_language  # noqa: E402
 import paper_latex  # noqa: E402
 import paper_verify  # noqa: E402
@@ -247,6 +248,26 @@ def check_workflow_identifiers(block_id: str, latex: str) -> None:
         )
 
 
+def check_hypothesis_verdicts(block_id: str, latex: str) -> None:
+    """Refuse `DRAFT_HYPOTHESIS_VERDICT` for a results-and-discussion or
+    conclusions draft with a sentence that pairs a hypothesis with a verdict
+    (supported, not supported, inconclusive...); shared by `write`,
+    `write --precheck` and `humanize --apply`. Other sections are exempt: the
+    experimental setup states the hypotheses it tests."""
+    if not paper_verdicts.applies_to(block_id):
+        return
+    hits = paper_verdicts.scan(latex)
+    if hits:
+        found = ", ".join(f"line {hit['line']}: {hit['token']!r}" for hit in hits[:5])
+        raise Refused(
+            "DRAFT_HYPOTHESIS_VERDICT",
+            f"{block_id} states a hypothesis verdict ({found}); the results and the conclusions "
+            "report the measured result, what is new in it and its contrast with the comparators, "
+            "never whether a hypothesis held. State the measured result and its contrast with the "
+            "comparators instead, and leave restrictions to the limitations section; then redraft",
+        )
+
+
 def check_body_headings(block_id: str, latex: str) -> None:
     """Refuse `DRAFT_SECTION_HEADING` for a body block draft that carries a
     `\\section{`/`\\section*{` line: the frame writes every body heading
@@ -317,6 +338,7 @@ def _stage_prose_checks(paper_dir: Path, contract: BlockContract, draft: dict) -
     language = _stage_language(paper_dir, draft)
     check_lead_ins(contract.block_id, draft["latex"])
     check_workflow_identifiers(contract.block_id, draft["latex"])
+    check_hypothesis_verdicts(contract.block_id, draft["latex"])
     check_body_headings(contract.block_id, draft["latex"])
     import paper_consistency  # noqa: PLC0415
     paper_consistency.check_draft(paper_dir, draft["latex"], section=contract.block_id.split(".")[0])
