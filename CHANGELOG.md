@@ -11,6 +11,12 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.10
+
+### Fixed
+
+- **The Novelty & Findings panel shows the findings of a run whose protocol was only documented after it ran.** A documentation-only protocol revision (it records definitions as the frozen code ran them and changes no experiment, threshold, test or result) superseded every `Results/discussion.json` recorded under the version it revised, so the panel's hypotheses, novelty claims and limitations, the Concept Map statuses and the manuscript graph's findings were empty. A revision now declares `**Results carried from:** vNN` (or that revision's file name) in its `## Changes` section; a discussion recorded under that version, or any later version of the same lineage up to the latest, counts as current. A line outside that section, another lineage or a version not older than the revision carries nothing (`carried_from` and `is_current(..., root=)` in `skills/_core/results/discussion.py`).
+
 ## 0.92.9
 
 ### Added
