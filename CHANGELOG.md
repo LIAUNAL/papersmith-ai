@@ -11,6 +11,27 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.12
+
+### Added
+
+- **The proposal keeps one name.** Once the introduction presents the proposal
+  as `<full name> (<ACRONYM>)` and the methods define it explicitly, a draft of
+  the methods, experimental setup, results and discussion, limitations or
+  conclusions that calls it a generic noun (`the proposed forecaster`) or
+  writes its full name out again is refused with
+  `DRAFT_METHOD_NAME_INCONSISTENT`, at `write`, `write --precheck` and
+  `humanize --apply`. The five section contracts carry the matching
+  disqualifiers, and the methods contract asks for the name and acronym to be
+  stated explicitly.
+- **A `method-name` verify check.** Advisory: it reports a methods section that
+  never defines the name, results or conclusions that never use the acronym, no
+  results table or caption that labels the proposal with it, the full name
+  repeated, and `the <head noun>` aliases.
+- **Structural sentences may name the proposal.** The structural-sentence check
+  no longer treats the proposal's own acronym, or the words of its full name, as
+  a named external object.
+
 ## 0.92.11
 
 ### Added
