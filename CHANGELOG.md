@@ -11,6 +11,13 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.11
+
+### Added
+
+- **A manuscript never names a workflow identifier.** A block draft whose prose carries an identifier of the workflow's own notation (a hypothesis `H11`, an experiment `E14`, a pillar or problem code) is refused with `DRAFT_WORKFLOW_IDENTIFIER` at `write --precheck`, `write` and `humanize --apply`, listing the hits and asking for what the identifier stands for in plain words; `verify` reports the whole manuscript through the advisory `workflow-identifiers` coherence check (`skills/paper-writing/scripts/paper_identifiers.py`). The redactor and the skill state the rule: a reader follows the paper without knowing the workflow.
+- **Results and conclusions report results, not hypothesis verdicts.** A `results-and-discussion` or `conclusions` block that states a hypothesis verdict (supported, partially supported, not supported, inconclusive, rejected) is refused with `DRAFT_HYPOTHESIS_VERDICT` at the same three points (`skills/paper-writing/scripts/paper_verdicts.py`); the setup and the limitations still state what was tested and what it cannot assert. Both contracts gain the disqualifier, the results contract keeps every deficiency or restriction in the limitations section, and the conclusions ask for each contribution's measured result, its novelty and its contrast with the comparators.
+
 ## 0.92.10
 
 ### Fixed
