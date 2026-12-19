@@ -395,8 +395,13 @@ def validate_requirements(data) -> dict:
         if not isinstance(item.get("required"), bool):
             raise _invalid(f"{owner}.required must be true or false")
         order = _int_value(item.get("order"), f"{owner}.order")
+        level = item.get("level")
+        if level is not None and level not in SECTION_LEVELS:
+            raise _invalid(f"{owner}.level must be one of {', '.join(SECTION_LEVELS)}")
         entry = {"id": section_id, "title": title.strip(), "required": item["required"], "order": order,
                  "quote": item.get("quote"), "url": item.get("url")}
+        if level is not None:
+            entry["level"] = level
         _sourced(entry, owner, unsourced)
         sections.append(entry)
 
@@ -1124,6 +1129,10 @@ def parse_documentclass(tex: str) -> tuple:
 
 
 _BIBSTYLE_RE = re.compile(r"^[ \t]*\\bibliographystyle\{(?P<name>[^}]+)\}", re.MULTILINE)
+#: A venue section's heading level: `subsection` nests a canonical section
+#: under the one listed before it (Results and Discussion joined under one
+#: heading); absent keeps the canonical heading's own level.
+SECTION_LEVELS = ("section", "subsection")
 _SECTION_COMMAND_RE = re.compile(r"^[ \t]*\\section\*?\{")
 #: Every sectioning line `build` carries over from the canonical file:
 #: `\section`, `\subsection`, `\subsubsection`, starred or not.
@@ -1848,22 +1857,28 @@ def _document_class_line(name: str, options: list) -> str:
     return f"\\documentclass[{','.join(options)}]{{{name}}}" if options else f"\\documentclass{{{name}}}"
 
 
-def _retitle_heading(heading: str | None, title: str | None, section_id: str) -> str:
+def _retitle_heading(heading: str | None, title: str | None, section_id: str, level: str | None = None) -> str:
     """The heading lines for one emitted section: the canonical lines with
     their labels kept, the first line's title replaced by the venue's when it
     names one. A `\\section` is emitted only when the canonical file carries
-    no heading line for the section."""
+    no heading line for the section. `level` (`SECTION_LEVELS`) sets the
+    first line's command, so a `subsection` venue section nests under the one
+    before it."""
     if heading is None:
-        return f"\\section{{{title or section_id.replace('-', ' ').title()}}}"
-    if not title:
-        return heading
-    match = re.match(r"^(\s*\\(?:sub)*section\*?)\{", heading)
+        command = "\\subsection" if level == "subsection" else "\\section"
+        return f"{command}{{{title or section_id.replace('-', ' ').title()}}}"
+    match = re.match(r"^(\s*)\\((?:sub)*section)(\*?)\{", heading)
     if not match:
+        return heading
+    if level is not None and match.group(2) != level:
+        heading = f"{match.group(1)}\\{level}{match.group(3)}{{" + heading[match.end():]
+        match = re.match(r"^(\s*)\\((?:sub)*section)(\*?)\{", heading)
+    if not title:
         return heading
     _content, end = _balanced_group(heading, match.end() - 1)
     if end <= match.end() - 1:
         return heading
-    return f"{match.group(1)}{{{title}}}{heading[end:]}"
+    return f"{heading[:match.end() - 1]}{{{title}}}{heading[end:]}"
 
 
 def _join_names(names: list) -> str:
@@ -2290,7 +2305,8 @@ def build(paper_dir: Path, slug: str, clock=_clock) -> dict:
             chunks.append(manuscript.region(sid).decode("utf-8") + "\n")
             continue
         title = section["title"] if section else None
-        heading = _retitle_heading(manuscript.headings.get(sid), title, sid)
+        level = section.get("level") if section else None
+        heading = _retitle_heading(manuscript.headings.get(sid), title, sid, level)
         region = declarations_text if sid == BACK_SECTION else manuscript.region(sid).decode("utf-8")
         chunks.append(heading + "\n" + region + "\n")
 

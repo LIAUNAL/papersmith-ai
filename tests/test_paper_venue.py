@@ -490,6 +490,7 @@ class RequirementsTests(VenueCase):
             "max below min": lambda d: d["limits"]["keywords"].update(min=9, max=2),
             "wrong schema": lambda d: d.update(schema=2),
             "duplicate section": lambda d: d["sections"].append(dict(d["sections"][0])),
+            "unknown section level": lambda d: d["sections"][0].update(level="chapter"),
         }
         for label, mutate in cases.items():
             with self.subTest(label):
@@ -1415,6 +1416,33 @@ class BuildTests(VenueCase):
         self.ok("build", "--slug", slug)
         body = (self.venue_dir(slug) / "main.tex").read_text().split("\\begin{document}", 1)[1]
         self.assertIn("\\abstract{\\unboldmath%\n", body)
+
+    def test_a_section_listed_at_subsection_level_nests_under_the_one_before(self) -> None:
+        """A venue that joins two canonical sections (Results and Discussion
+        under one heading) lists the second at `level: subsection`: its
+        canonical `\\section` line is emitted as `\\subsection`, label kept,
+        right after the section before it. A section with no `level` keeps
+        its `\\section` line."""
+        self.write_canonical(canonical_tex())
+        base = json.loads(self.requirements().read_text())
+        sections = base["sections"]
+        conclusions = next(s for s in sections if s["id"] == "conclusions")
+        conclusions["level"] = "subsection"
+        conclusions["title"] = "Concluding remarks"
+        self.with_requirements(sections=sections)
+        self.with_template()
+        self.ok("diff", "--slug", "eswa", sections=True)
+        digest = self.ok("plan", "--slug", "eswa", "--file", str(self.write_plan(PLAN_TEXT)))["plan_sha256"]
+        self.ok("approve", "--slug", "eswa", "--statement", "ok", "--plan-sha256", digest)
+        self.ok("build", "--slug", "eswa")
+        body = (self.venue_dir() / "main.tex").read_text().split("\\begin{document}", 1)[1]
+        self.assertIn("\\subsection{Concluding remarks}\\label{sec:conclusions}", body)
+        self.assertNotIn("\\section{Concluding remarks}", body)
+        self.assertIn("\\section{Results and discussion}\\label{sec:results}", body)
+        self.assertLess(body.index("\\section{Results and discussion}"), body.index("\\subsection{Concluding remarks}"))
+        stored = json.loads((self.venue_dir() / "requirements.json").read_text())
+        self.assertEqual(next(s for s in stored["sections"] if s["id"] == "conclusions")["level"], "subsection")
+        self.assertNotIn("level", next(s for s in stored["sections"] if s["id"] == "introduction"))
 
     def test_a_generic_class_keeps_the_canonical_title_block_in_place(self) -> None:
         document_class = {"name": "article", "options": ["11pt"], "source": "generic",

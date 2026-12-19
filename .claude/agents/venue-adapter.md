@@ -75,7 +75,10 @@ fill a gap with what other journals of the publisher ask. The fields:
   section id it corresponds to (`introduction`, `materials-and-methods`,
   `results-and-discussion`, `conclusions`...); use `new:<name>` only for a
   section smith has no counterpart for. Put `references` where the venue prints
-  the bibliography and `back-matter` where it wants the declarations.
+  the bibliography and `back-matter` where it wants the declarations. An
+  optional `level: subsection` nests a section under the one listed before it,
+  for a venue that joins two canonical sections under one heading (Discussion
+  inside "Results and discussion").
 - `limits` — `abstract_words`, `keywords`, `title_words`, `main_text_words`,
   `pages`, `figures`, `tables`, `references`, each `{min?, max?, quote, url}`.
   The venue's own limits on figures and tables always win over smith's
