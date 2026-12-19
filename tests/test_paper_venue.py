@@ -1391,13 +1391,30 @@ class BuildTests(VenueCase):
         text = (self.venue_dir(slug) / "main.tex").read_text()
         body = text.split("\\begin{document}", 1)[1]
         self.assertNotIn("\\begin{abstract}", body)
-        self.assertIn("\\abstract{%\n", body)
+        self.assertIn("\\abstract{", body)
         self.assertIn("\\keywords{alpha, beta, gamma, delta, epsilon}", body)
         self.assertIn("\\author*[1]{Ada Lovelace}", body)
         self.assertIn("\\affil*[1]{Analytical Engine Lab}", body)
-        self.assertLess(body.index("\\abstract{%"), body.index("\\maketitle"))
+        self.assertLess(body.index("\\abstract{"), body.index("\\maketitle"))
         self.assertLess(body.index("\\keywords{"), body.index("\\maketitle"))
         self.assertEqual(payload["family"], "springer")
+
+    def test_springer_nature_abstract_sets_its_math_upright_weight(self) -> None:
+        """sn-jnl typesets the abstract under `\\boldmath`, so every inline
+        number in math mode ($-1.34$, $\\pm0.2$) printed bold. The abstract
+        argument opens with `\\unboldmath`."""
+        slug = "srep"
+        self.write_canonical(canonical_tex())
+        document_class = {"name": "sn-jnl", "options": ["pdflatex", "sn-nature"], "source": "publisher-template",
+                          "quote": "Use the template.", "url": "https://example.org/g"}
+        self.with_requirements(slug, document_class=document_class, extras=[])
+        self.with_template(slug, "sn-jnl")
+        self.ok("diff", "--slug", slug, sections=True)
+        digest = self.ok("plan", "--slug", slug, "--file", str(self.write_plan(PLAN_TEXT)))["plan_sha256"]
+        self.ok("approve", "--slug", slug, "--statement", "ok", "--plan-sha256", digest)
+        self.ok("build", "--slug", slug)
+        body = (self.venue_dir(slug) / "main.tex").read_text().split("\\begin{document}", 1)[1]
+        self.assertIn("\\abstract{\\unboldmath%\n", body)
 
     def test_a_generic_class_keeps_the_canonical_title_block_in_place(self) -> None:
         document_class = {"name": "article", "options": ["11pt"], "source": "generic",
