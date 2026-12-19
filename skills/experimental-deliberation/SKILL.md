@@ -206,6 +206,8 @@ Per experiment, in this order:
 
 And closing the document: the web evidence with its links, the threats to validity, and what was deliberately left out and why.
 
+**A revision that changes no experiment carries the findings it did not change.** A documentation-only revision records definitions as the frozen code ran them and changes no experiment, threshold, test or result. Without a declaration it still supersedes every `Results/discussion.json` recorded under the version it revised, and the Novelty & Findings panel, the Concept Map statuses and the manuscript graph show no findings. Such a revision declares, in its `## Changes` section, the line `**Results carried from:** vNN` (or that revision's file name), naming the version the run's discussions record. A discussion recorded under that version, or any later version of the same lineage up to this one, then counts as current (`carried_from` and `is_current` in `skills/_core/results/discussion.py`). Write the line only when the operator agrees that nothing the run measured changed. A revision that changes an experiment never carries the line: its run is owed.
+
 Items 2 to 5 are what the implementation reads back at the end of the proof of concept and of the full run: they feed `Results/discussion.json`, the hypothesis verdicts, the novelty justification, the qualitative analysis and the summarized discussion the dashboard shows per stage. They are declarations; the engine does not check them, and no number appears in any of them before the run.
 
 ## The canonical form

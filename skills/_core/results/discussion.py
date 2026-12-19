@@ -14,11 +14,12 @@ Public API: ``STAGES``, ``VERDICTS``, ``NOVELTY_VERDICTS``,
 ``QUALITATIVE_KINDS``, ``DISCUSSION_TYPES``, ``DiscussionRefusal``,
 ``product_stage``, ``check_discussion``, ``load_and_check``,
 ``significance_comparisons``, ``scaffold``, ``unread_fields``, ``latest_protocol``,
-``protocol_version``, ``is_current``, ``proposal_map``, ``finding_ids``,
+``protocol_version``, ``carried_from``, ``is_current``, ``proposal_map``, ``finding_ids``,
 ``hypothesis_status``, ``link_proposal_hypotheses`` and ``current_findings``.
 
 The board follows the current iteration: only a product whose ``protocol`` is the
-latest ``experiments/experiments-*-vNN.md`` counts as a current finding, and each
+latest ``experiments/experiments-*-vNN.md`` counts as a current finding (or a version
+that latest revision declares its results carried from, ``carried_from``), and each
 discussion hypothesis carries ``proposal_hypotheses``, the proposal hypothesis ids
 whose ``experiments`` (in the latest ``proposals/research-concept-*-rNN.sky.json``)
 name its protocol experiment. Findings are keyed by those ids.
@@ -740,6 +741,12 @@ def scaffold(product: Path, root: Path | None = None) -> dict:
 # --------------------------------------------------------------------------
 _REVISION_RE = re.compile(r"^research-concept-(?:.+-)?r(\d+)\.md$")
 _VERSION_RE = re.compile(r"-v(\d+)\.md$")
+#: The ``## Changes`` section of a protocol revision, up to the next level-2 heading.
+_CHANGES_RE = re.compile(r"^##[ \t]+Changes[ \t]*\n(.*?)(?=^##[ \t]|\Z)", re.M | re.S)
+#: ``**Results carried from:** v05`` (or the revision's file name), optionally a list item.
+_CARRIED_RE = re.compile(
+    r"^[ \t]*(?:[-*][ \t]+)?\*\*Results carried from:\*\*[ \t]*(?:\S*?-)?v(\d+)(?:\.md)?[ \t]*\.?[ \t]*$",
+    re.M | re.I)
 _MERGER = Path(__file__).resolve().parents[2] / "proposal-deliberation" / "scripts" / "merge_proposal_sky.py"
 #: Verdicts in the order a combined status reads them.
 _SUPPORTING = ("supported", "partially_supported")
@@ -784,17 +791,61 @@ def protocol_version(protocol: Any) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def is_current(protocol: Any, latest: str) -> bool:
-    """Whether a discussion's recorded ``protocol`` is ``latest``.
+def _lineage(protocol: str) -> str:
+    """``experiments-<slug>`` of a ``...-vNN.md`` protocol path, else ``""``."""
+    name = posixpath.basename(protocol)
+    match = _VERSION_RE.search(name)
+    return name[:match.start()] if match else ""
+
+
+def carried_from(root: Path, latest: str) -> int | None:
+    """The version whose findings the ``latest`` protocol declares it carries, else None.
+
+    A documentation-only revision (it records definitions as the frozen code ran them,
+    and changes no experiment, threshold, test or result) declares, in its
+    ``## Changes`` section, ``**Results carried from:** vNN`` (or that revision's file
+    name). Only a version older than ``latest`` counts; a line outside that section,
+    an unreadable file or a later version carries nothing.
+    """
+    if not latest:
+        return None
+    try:
+        text = (Path(root) / latest).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    section = _CHANGES_RE.search(text)
+    if section is None:
+        return None
+    match = _CARRIED_RE.search(section.group(1))
+    if match is None:
+        return None
+    carried, own = int(match.group(1)), protocol_version(latest)
+    return carried if own is not None and carried < own else None
+
+
+def is_current(protocol: Any, latest: str, *, root: Path | None = None) -> bool:
+    """Whether a discussion's recorded ``protocol`` answers ``latest``.
 
     Without a published protocol every product is current. With one, a product counts
-    only when it names that file; a discussion that records no protocol cannot be
-    shown to belong to the current iteration, so it is not current.
+    when it names that file; a discussion that records no protocol cannot be shown to
+    belong to the current iteration, so it is not current. Given the workspace
+    ``root``, a product also counts when ``latest`` declares its results carried from
+    an earlier version (``carried_from``) and the product names a revision of the same
+    lineage from that version on.
     """
     if not latest:
         return True
     recorded = str(protocol or "").strip().replace("\\", "/")
-    return bool(recorded) and posixpath.basename(recorded) == posixpath.basename(latest)
+    if not recorded:
+        return False
+    if posixpath.basename(recorded) == posixpath.basename(latest):
+        return True
+    if root is None:
+        return False
+    carried = carried_from(root, latest)
+    version, own = protocol_version(recorded), protocol_version(latest)
+    return (carried is not None and version is not None and own is not None
+            and _lineage(recorded) == _lineage(latest) and carried <= version <= own)
 
 
 def _exp_key(value: Any) -> str:
@@ -1018,7 +1069,7 @@ def current_findings(root: Path, products: list[Path] | None = None) -> dict:
         protocol = str(data.get("protocol") or "")
         entry = {"product": rel, "name": Path(product).name, "stage": stage, "protocol": protocol,
                  "version": protocol_version(protocol), "status": loaded.get("status")}
-        if not is_current(protocol, latest):
+        if not is_current(protocol, latest, root=root):
             superseded.append(entry)
             continue
         for index, hypothesis in enumerate(h for h in data.get("hypotheses") or [] if isinstance(h, dict)):

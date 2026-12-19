@@ -566,7 +566,7 @@ def _findings(src: _Sources) -> tuple[list[dict], str]:
     for _repo, folder in src.products:
         result = discussion.load_and_check(folder)
         data = result.get("data")
-        if not isinstance(data, dict) or not discussion.is_current(data.get("protocol"), current["protocol"]):
+        if not isinstance(data, dict) or not discussion.is_current(data.get("protocol"), current["protocol"], root=src.root):
             continue
         rank = 1 if (result.get("stage") or data.get("stage")) == "full" else 0
         path = _rel(src.root, folder / discussion.DISCUSSION_FILE)
