@@ -11,6 +11,12 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.9
+
+### Added
+
+- `venue requirements` accepts an optional `level` on a section (`section` or `subsection`). `venue build` emits a `subsection` section's canonical heading as `\subsection`, label kept, right after the section listed before it, so a venue can join two canonical sections under one heading (Discussion inside "Results and discussion"). A section without `level` keeps its canonical heading level.
+
 ## 0.92.8
 
 ### Fixed
