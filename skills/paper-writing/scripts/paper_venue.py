@@ -2095,7 +2095,9 @@ def _front_matter(family: str, manuscript: Manuscript, report: dict) -> tuple:
         if parsed:
             parts.append(_springer_authors(parsed))
         if abstract_region:
-            parts.append(f"\\abstract{{%\n{abstract_region.rstrip(chr(10))}\n}}\n")
+            # sn-jnl sets the abstract under \boldmath: without \unboldmath
+            # every inline number in math mode prints bold.
+            parts.append(f"\\abstract{{\\unboldmath%\n{abstract_region.rstrip(chr(10))}\n}}\n")
         if keywords:
             parts.append("\\keywords{" + ", ".join(keywords) + "}\n")
         parts.append("\\maketitle\n")
