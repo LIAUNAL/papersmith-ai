@@ -140,6 +140,7 @@ import paper_consistency  # noqa: E402 -- `verify`'s data, source, name and symb
 import paper_editorial  # noqa: E402 -- `verify`'s checks of what an outside reader sees
 import paper_framework  # noqa: E402,F401 -- the papersmith paper's own reference record, cited by the AI-use declaration; raises no `Refused` of its own
 import paper_identifiers  # noqa: E402,F401 -- the workflow identifiers `write` and `humanize --apply` refuse (`DRAFT_WORKFLOW_IDENTIFIER`); raises no `Refused` of its own
+import paper_method_name  # noqa: E402 -- the proposal's name `write` and `humanize --apply` hold the prose to (`DRAFT_METHOD_NAME_INCONSISTENT`) and `verify` reads; raises no `Refused` of its own
 import paper_verdicts  # noqa: E402,F401 -- the hypothesis verdicts `write` and `humanize --apply` refuse in the results and the conclusions (`DRAFT_HYPOTHESIS_VERDICT`); raises no `Refused` of its own
 import paper_recheck  # noqa: E402 -- `recheck` judges blocks a revision wrote with `substitute` or `humanize`
 
@@ -444,6 +445,7 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "DRAFT_BOLD_LEAD_IN": WORK_STATE,
     "DRAFT_WORKFLOW_IDENTIFIER": WORK_STATE,
     "DRAFT_HYPOTHESIS_VERDICT": WORK_STATE,
+    "DRAFT_METHOD_NAME_INCONSISTENT": WORK_STATE,
     # --- the eight-token tripwire (paper_leak.py; WU2) ---------------------
     "STYLE_OVERLAP": WORK_STATE,
     # --- a drafted sentence copying the source it cites (paper_consistency.py)
@@ -3421,7 +3423,9 @@ def cmd_verify(args: argparse.Namespace) -> dict:
                               references=references)
     # #180, #183: advisory caption and coherence warnings, never counted.
     report = paper_verify.attach_coherence(
-        report, paper_coherence.run_guarded(evidence.main_tex_bytes, evidence.record))
+        report, paper_coherence.run_guarded(
+            evidence.main_tex_bytes, evidence.record,
+            paper_method_name.proposal_name(evidence.main_tex_bytes.decode("utf-8", errors="replace"))))
     # The manuscript against its data, cited sources, declared names and symbols.
     inputs = paper_consistency.gather(paper_dir)
     report = paper_verify.attach_consistency(report, paper_consistency.run(evidence.main_tex_bytes, inputs))
@@ -3982,6 +3986,7 @@ def cmd_humanize(args: argparse.Namespace) -> dict:
         paper_write.check_lead_ins(args.block, draft_body)
         paper_write.check_workflow_identifiers(args.block, draft_body)
         paper_write.check_hypothesis_verdicts(args.block, draft_body)
+        paper_write.check_method_name(paper_dir, args.block, draft_body)
         contract = Path(args.contract) if args.contract else None
         body = paper_write.own_paragraph_body(args.block, draft_body)
         paper_block.substitute(

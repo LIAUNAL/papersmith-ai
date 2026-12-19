@@ -271,6 +271,7 @@ Nothing here waits for an experiment, but it does wait for the implementation to
 
 ## Disqualifiers
 
+- The proposal presented without its full name and acronym, or under a name other than the one the introduction gives it.
 - A symbol used without being declared, or declared twice with different meanings.
 - Two distinct quantities sharing a letter with no diacritic separating them, or a
   diacritic that marks no relation to an already-declared object.

@@ -460,6 +460,7 @@ explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna
 
 ## Descalificadores
 
+- La propuesta designada con algo distinto de su acrónimo una vez que los métodos la definen —un sustantivo genérico como el modelo, el híbrido o nuestro método, o de nuevo su nombre completo—, o una tabla o figura que la reporta bajo otra etiqueta.
 - Un desempeño agregado mostrado antes de cualquier resultado ilustrativo de la novedad.
 - Una tabla de dos columnas o dos filas cuyos valores podría llevar un diagrama de barras o de pastel, o la oración.
 - Un mecanismo interpretativo, un análisis de línea base o un argumento de interpretabilidad

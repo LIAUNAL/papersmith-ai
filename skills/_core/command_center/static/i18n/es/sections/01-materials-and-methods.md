@@ -513,7 +513,7 @@ distribución predictiva al final. El entrenamiento y la evaluación son de la c
 - **Una sola voz para todo el artículo.** Primera persona del plural (*we propose*) o impersonal (*this work introduces*), elegida una vez; los procedimientos que se ejecutaron van en pasiva en pasado (*was evaluated using*).
 - **Las transiciones salen de la relación entre afirmaciones, no de una lista.** Primero se nombra la relación (contraste, causa, consecuencia, desarrollo, ejemplo) y se expresa con el propio contenido de la oración: una cláusula (*yet*, *so*, *although*), un sujeto que remite a lo anterior (*that gap*, *this cost*), o ningún conector cuando el orden de las oraciones ya lo dice. Un conector de repertorio (*However*, *Moreover*, *Notably*, *Specifically*, *In particular*, *Overall*, *Taken together*) es la excepción: nunca el mismo dos veces en cinco oraciones, nunca la mayoría de las aperturas de un párrafo, y un conector de síntesis (*Overall*, *Taken together*) como máximo una vez por sección.
 - ***because* y *where* conservan su función.** *because* enuncia una causa que el método o los datos establecen, como máximo una vez cada varias oraciones y nunca encadenado (*because …, and because …*); *where* abre la cláusula que sigue a una ecuación y define sus símbolos, y en ningún otro lugar de la prosa (se usa *in which*, *when* o dos oraciones). Una valoración es una oración propia, no un *, which indicates …* final.
-- **El método tiene un solo nombre.** Se desarrolla con su acrónimo en el primer uso tanto en el resumen como en el cuerpo, y después se escribe *the proposed* seguido del acrónimo.
+- **El método tiene un solo nombre.** Se desarrolla con su acrónimo en el primer uso tanto en el resumen como en el cuerpo, y después se escribe *the proposed* seguido del acrónimo. Los métodos enuncian explícitamente el nombre completo y el acrónimo al presentar la propuesta (`<nombre completo> (<ACRÓNIMO>)`), y toda sección, tabla y figura posterior usa el acrónimo.
 - **Las definiciones van en presente.** *The encoder maps*, *the loss
   penalizes* — el método se describe como es, no como se construyó.
 - **Un componente prestado se cita donde se nombra**, justo después de su nombre; las
@@ -551,6 +551,7 @@ Nada aquí espera a un experimento. Pero sí espera a que exista el código.
 
 ## Descalificadores
 
+- La propuesta presentada sin su nombre completo y su acrónimo, o bajo un nombre distinto del que le da la introducción.
 - Un conjunto de datos real cuya explicación no cierra con su diagrama del protocolo de
   adquisición, o cuyo diagrama es solo de cajas, sin pictogramas del dominio.
 - Un símbolo usado sin haber sido declarado, o declarado dos veces con significados distintos.

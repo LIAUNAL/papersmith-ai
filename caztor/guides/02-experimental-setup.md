@@ -152,6 +152,7 @@ box appearing in both means one of them is wrong.
 
 ## Disqualifiers
 
+- The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - A metric named but not defined.
 - A metric glossary placed before its equation instead of after.
 - A citation on a standard metric, or a missing citation on a non-standard one.

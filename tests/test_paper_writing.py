@@ -9049,8 +9049,12 @@ class RefusalRosterTests(unittest.TestCase):
         253 -> 254 (no-workflow-identifiers): `write` and `humanize --apply`
         refuse a results or conclusions draft that states a hypothesis verdict
         (DRAFT_HYPOTHESIS_VERDICT).
+
+        254 -> 255 (method-name-identity): `write` and `humanize --apply`
+        refuse a draft that refers to the proposal by a generic noun or its
+        full name again once main.tex names it (DRAFT_METHOD_NAME_INCONSISTENT).
         """
-        self.assertEqual(len(reachable_paper_refusal_codes()), 254)
+        self.assertEqual(len(reachable_paper_refusal_codes()), 255)
 
 
 class ObjectiveNorthTests(unittest.TestCase):

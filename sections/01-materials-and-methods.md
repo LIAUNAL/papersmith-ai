@@ -512,7 +512,7 @@ predictive distribution last. Training and evaluation are the experimental setup
 - **One voice for the whole paper.** First person plural (*we propose*) or impersonal (*this work introduces*), chosen once; procedures that were run go in the passive past (*was evaluated using*).
 - **Transitions come from the relation between claims, not from a list.** Name the relation first (contrast, cause, consequence, elaboration, example) and carry it with the sentence's own content: a clause (*yet*, *so*, *although*), a subject that points back (*that gap*, *this cost*), or no connector at all when the order of the sentences already says it. A stock connector (*However*, *Moreover*, *Notably*, *Specifically*, *In particular*, *Overall*, *Taken together*) is the exception: never the same one twice within five sentences, never most of a paragraph's openings, and a synthesis opener (*Overall*, *Taken together*) at most once per section.
 - ***because* and *where* keep their jobs.** *because* states a cause the method or the data establish, at most once every few sentences and never stacked (*because …, and because …*); *where* opens the clause after an equation that defines its symbols, and nowhere else in prose (use *in which*, *when*, or two sentences). An evaluation is its own sentence, not a trailing *, which indicates …*.
-- **The method has one name.** Expanded with its acronym at first use in each of the abstract and the body, then *the proposed* followed by the acronym.
+- **The method has one name.** Expanded with its acronym at first use in each of the abstract and the body, then *the proposed* followed by the acronym. The methods state the full name and the acronym explicitly when they present the proposal (`<full name> (<ACRONYM>)`), and every later section, table and figure uses the acronym.
 - **Definitions are in the present tense.** *The encoder maps*, *the loss
   penalizes* — the method is described as it is, not as it was built.
 - **A borrowed component is cited where it is named**, right after its name; the
@@ -550,6 +550,7 @@ Nothing here waits for an experiment. But it does wait for the code to exist.
 
 ## Disqualifiers
 
+- The proposal presented without its full name and acronym, or under a name other than the one the introduction gives it.
 - A real dataset whose explanation does not close on its acquisition-protocol diagram,
   or whose diagram is boxes alone, with no domain pictogram.
 - A symbol used without being declared, or declared twice with different meanings.

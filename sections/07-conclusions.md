@@ -248,6 +248,7 @@ an internal-chain row.
 
 ## Disqualifiers
 
+- The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - A claim, number, or property that appears nowhere earlier in the paper.
 - New evidence: an experiment, figure, comparison, or interpretation the results
   section does not already hold.

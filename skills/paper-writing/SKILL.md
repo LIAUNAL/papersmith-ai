@@ -225,6 +225,8 @@ The paper names no papersmith workflow identifier: no hypothesis, pillar or expe
 
 The results-and-discussion and conclusions blocks state no hypothesis verdict (supported, partially supported, not supported, inconclusive, rejected, confirmed): they report the concepts and the measured results, highlight what is new and contrast it with the comparators (the state of the art), and leave every restriction to the limitations section. `write --precheck`, `write` and `humanize --apply` refuse `DRAFT_HYPOTHESIS_VERDICT` for a sentence that pairs a hypothesis with a verdict in those two sections; the experimental setup and the other sections are exempt.
 
+The proposal keeps one name. The introduction presents it with its full name and acronym, the methods define the pair explicitly (`<full name> (<ACRONYM>)`), and from then on every sentence, table row, figure label and caption of the methods, the experimental setup, the results and discussion, the limitations and the conclusions refers to it by the acronym: never a generic noun (`the proposed forecaster`, `the hybrid`, `our method`), never the full name again. `write --precheck`, `write` and `humanize --apply` refuse `DRAFT_METHOD_NAME_INCONSISTENT` once `main.tex` names the proposal (abstract, introduction, related work, title and back matter are exempt); `verify` reports the whole manuscript, tables and captions included, under `method-name`.
+
 Section reference: `references/written-in-english.md`. Read it before drafting, revising or translating any prose of the paper.
 
 Section reference: `references/prose-pass.md`. Read it before `ai_audit` or `humanize`.
