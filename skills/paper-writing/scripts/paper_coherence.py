@@ -68,6 +68,16 @@ Checks, in report order (`COHERENCE_CHECKS`):
   `first attempt`), pilot or preliminary runs, a proof of concept, or what
   was tried first (`we initially tried`). An algorithm's own iterations
   (`500 iterations per fold`) are not.
+- `workflow-identifiers`: the manuscript names no papersmith workflow
+  identifier. A sentence of any section, captions included, that carries a
+  hypothesis, pillar or experiment code (`H11`, `P2`, `E14`), a binding marker
+  (`[exp:E3]`), a gate name (`G-EXP-POC`) or a workflow revision tag
+  (`protocol v05`) is flagged: the reader does not know the workflow, so the
+  sentence names what the identifier stands for. Math, comments and the
+  arguments of references, citations, links and file inclusions are not read.
+  The patterns restate `paper_identifiers.PATTERNS` and `DROPS`
+  (`tests/test_paper_workflow_identifiers.py` holds them equal), because this
+  module imports only `re`.
 - `future-work-uncited`: in the conclusions (a section titled with
   `conclusion` or `future`), a sentence that proposes future work (`future
   work`, `could be extended`, `we plan to`, `a promising direction`, ...)
@@ -106,6 +116,7 @@ COHERENCE_CHECKS: tuple[str, ...] = (
     "symbol-redefinition",
     "naming-consistency",
     "iteration-history",
+    "workflow-identifiers",
     "future-work-uncited",
 )
 COHERENCE_VERDICTS: tuple[str, ...] = ("pass", "warn", "unmeasured")
@@ -608,6 +619,56 @@ def check_iteration_history(segs) -> dict:
     return _result("iteration-history", _verdict(findings), findings, rule=rule)
 
 
+#: Restated from `paper_identifiers` (this module imports only `re`).
+WORKFLOW_IDENTIFIER_PATTERNS: tuple[str, ...] = (
+    r"(?<![A-Za-z0-9\\-])(?:H|P|E)\d{1,3}[a-z]?(?![A-Za-z0-9])",
+    r"\[(?:exp|tests|claims|out-of-scope):[^\]\n]*\]",
+    r"(?<![A-Za-z0-9])G-[A-Z][A-Z-]+",
+    r"(?i:\b(?:proposal|protocol|revision))\s+[rv]\d{2,3}\b",
+)
+WORKFLOW_NON_PROSE: tuple[str, ...] = (
+    r"(?<!\\)%[^\n]*",
+    r"(?s)\\begin\{(equation|align|alignat|gather|multline|flalign|eqnarray|math|displaymath)\*?\}.*?\\end\{\1\*?\}",
+    r"(?s)(?<!\\)\$\$.*?(?<!\\)\$\$",
+    r"(?s)(?<!\\)\$.*?(?<!\\)\$",
+    r"(?s)\\\[.*?\\\]",
+    r"(?s)\\\(.*?\\\)",
+    r"\\(?:ref|eqref|autoref|cref|Cref|label|cite[A-Za-z]*|url|nolinkurl|includegraphics|input|include)\*?"
+    r"\s*(?:\[[^\]]*\]\s*)*\{[^}]*\}",
+    r"\\href\s*\{[^}]*\}",
+)
+_WORKFLOW_RES = tuple(re.compile(p) for p in WORKFLOW_IDENTIFIER_PATTERNS)
+_WORKFLOW_DROP_RES = tuple(re.compile(p) for p in WORKFLOW_NON_PROSE)
+
+
+def workflow_identifier_hits(text: str) -> list[tuple[str, str]]:
+    """`[(token, sentence)]` for each workflow identifier in the prose of
+    `text`, math, comments and reference arguments blanked first."""
+    for pattern in _WORKFLOW_DROP_RES:
+        text = pattern.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    hits = []
+    for sentence in sentences(text):
+        last_end = -1
+        for m in sorted((m for p in _WORKFLOW_RES for m in p.finditer(sentence)),
+                        key=lambda m: (m.start(), -(m.end() - m.start()))):
+            if m.start() < last_end:
+                continue
+            last_end = m.end()
+            hits.append((m.group(0), sentence))
+    return hits
+
+
+def check_workflow_identifiers(segs) -> dict:
+    rule = ("a sentence that names a papersmith workflow identifier (a hypothesis, pillar or experiment "
+            "code such as H11, a binding marker, a gate name, a workflow revision tag); the reader does "
+            "not know the workflow, so the sentence names what the identifier stands for")
+    findings = []
+    for section, text in segs:
+        for token, sentence in workflow_identifier_hits(text):
+            findings.append({"section": section, "token": token, "sentence": _excerpt(_plain(sentence))})
+    return _result("workflow-identifiers", _verdict(findings), findings, rule=rule)
+
+
 _FUTURE_RE = re.compile(
     r"\b(future (?:work|research|studies|directions?)|in the future|further (?:work|research)|"
     r"(?:could|can|may|might) be (?:extended|explored|investigated|addressed|improved)|"
@@ -770,6 +831,7 @@ def run(main_tex: bytes, record: dict | None = None) -> list[dict]:
         check_symbol_redefinition(segs),
         check_naming_consistency(segs, record or {}),
         check_iteration_history(segs),
+        check_workflow_identifiers(segs),
         check_future_work_uncited(segs),
     ]
     assert [e["check"] for e in entries] == list(COHERENCE_CHECKS)

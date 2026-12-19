@@ -41,6 +41,7 @@ import paper_bindings  # noqa: E402
 import paper_block  # noqa: E402
 import paper_evidence  # noqa: E402
 import paper_frame  # noqa: E402
+import paper_identifiers  # noqa: E402
 import paper_language  # noqa: E402
 import paper_latex  # noqa: E402
 import paper_verify  # noqa: E402
@@ -230,6 +231,22 @@ def check_lead_ins(block_id: str, latex: str) -> None:
         )
 
 
+def check_workflow_identifiers(block_id: str, latex: str) -> None:
+    """Refuse `DRAFT_WORKFLOW_IDENTIFIER` for a draft whose prose names a
+    papersmith workflow identifier (H11, P2, E14, a binding marker, a gate
+    name, "protocol v05"); shared by `write`, `write --precheck` and
+    `humanize --apply`. The reader does not know the workflow's codes."""
+    hits = paper_identifiers.scan(latex)
+    if hits:
+        found = ", ".join(f"line {hit['line']}: {hit['token']!r}" for hit in hits[:5])
+        raise Refused(
+            "DRAFT_WORKFLOW_IDENTIFIER",
+            f"{block_id} names a workflow identifier ({found}); the reader does not know the "
+            "workflow's codes. Name what the identifier stands for in plain words (the "
+            "hypothesis's claim, the experiment, the property) and redraft",
+        )
+
+
 def check_body_headings(block_id: str, latex: str) -> None:
     """Refuse `DRAFT_SECTION_HEADING` for a body block draft that carries a
     `\\section{`/`\\section*{` line: the frame writes every body heading
@@ -299,6 +316,7 @@ def _stage_prose_checks(paper_dir: Path, contract: BlockContract, draft: dict) -
     copy of a cited source. Returns the language report."""
     language = _stage_language(paper_dir, draft)
     check_lead_ins(contract.block_id, draft["latex"])
+    check_workflow_identifiers(contract.block_id, draft["latex"])
     check_body_headings(contract.block_id, draft["latex"])
     import paper_consistency  # noqa: PLC0415
     paper_consistency.check_draft(paper_dir, draft["latex"], section=contract.block_id.split(".")[0])
