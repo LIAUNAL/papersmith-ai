@@ -221,6 +221,10 @@ Section reference: `references/packet.md`. Read it before assembling a block's r
 
 Section reference: `references/separate-bind.md`. Read it before arguing the cut with `separate` or recording a binding with `bind`.
 
+The paper names no papersmith workflow identifier: no hypothesis, pillar or experiment code (`H11`, `P2`, `E14`), binding marker (`[exp:...]`), gate name (`G-EXP-POC`) or revision tag ("protocol v05"). The reader does not know the workflow, so each is said in plain words (the hypothesis's claim, the experiment, the property). `write --precheck`, `write` and `humanize --apply` refuse `DRAFT_WORKFLOW_IDENTIFIER`; `verify` reports the whole manuscript under `workflow-identifiers`.
+
+The results-and-discussion and conclusions blocks state no hypothesis verdict (supported, partially supported, not supported, inconclusive, rejected, confirmed): they report the concepts and the measured results, highlight what is new and contrast it with the comparators (the state of the art), and leave every restriction to the limitations section. `write --precheck`, `write` and `humanize --apply` refuse `DRAFT_HYPOTHESIS_VERDICT` for a sentence that pairs a hypothesis with a verdict in those two sections; the experimental setup and the other sections are exempt.
+
 Section reference: `references/written-in-english.md`. Read it before drafting, revising or translating any prose of the paper.
 
 Section reference: `references/prose-pass.md`. Read it before `ai_audit` or `humanize`.

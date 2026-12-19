@@ -91,6 +91,10 @@ never of an intermediate test; a future-work sentence answers a stated
 limitation and cites the reference that supports it. `verify` flags a
 sentence that breaks this (`iteration-history`, `future-work-uncited`).
 
+State no hypothesis verdict in the results-and-discussion or the conclusions: report the concepts and the measured results, highlight what is new and contrast it with the comparators (the state of the art), and leave restrictions to the limitations section. `write` refuses `DRAFT_HYPOTHESIS_VERDICT` for "the hypothesis was inconclusive" or "was not supported" there.
+
+Name no workflow identifier: no hypothesis, pillar or experiment code (`H11`, `P2`, `E14`), no `[exp:...]` marker, no gate name (`G-EXP-POC`), no "protocol v05". Say what it stands for in plain words; `write` refuses `DRAFT_WORKFLOW_IDENTIFIER` and `verify` flags `workflow-identifiers`.
+
 **Not every agent's description carries its bound skill's arrival,
 verbatim.** Only a `stretch: terminal` agent does; any other stretch ends
 at a named, earlier stage instead, and a skill that declares no north at

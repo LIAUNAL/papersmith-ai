@@ -480,7 +480,8 @@ ablation. Subsections close on a *Taken together* synthesis; no section closes o
 - A discussion written entirely in the assertive register.
 - An explanation placed in a different paragraph from the number it explains.
 - A conceded loss paired with an asserted gain instead of a measured one.
-- A deficiency justified here and absent from limitations.
+- A deficiency or restriction developed here instead of in the limitations section.
+- A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
 - A citation credited to a result.
 - A table used for a pattern, or a table used for a comparison a figure could carry when no reader must look up its values exactly.
 - Limitations placed anywhere but last.

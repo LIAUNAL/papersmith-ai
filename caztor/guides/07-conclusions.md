@@ -42,7 +42,9 @@ not depend on.
 ## Block 2 — The results recap
 
 Named competitors, named axes, and the specific finding with the conditions under
-which it held.
+which it held. State the measured result, what is new in it and its contrast with the
+comparators, never a hypothesis verdict (supported, not supported, inconclusive);
+restrictions belong to the limitations section.
 
 **One or two paragraphs, and the number of experimental scenarios decides.** Two
 dissimilar scenarios take one paragraph each. A single scenario may still split into
@@ -114,6 +116,7 @@ section, because it compresses it.
 - A future-work direction too vague to be a paper.
 - An equation, a figure, or a table.
 - Limitations developed here instead of in the results section.
+- A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
 - Over 500 or under 375 words.
 - A section that cannot be read without having read the paper.
 
