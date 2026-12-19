@@ -252,6 +252,7 @@ una fila de cadena interna.
 
 ## Descalificadores
 
+- La propuesta designada con algo distinto de su acrónimo una vez que los métodos la definen —un sustantivo genérico como el modelo, el híbrido o nuestro método, o de nuevo su nombre completo—, o una tabla o figura que la reporta bajo otra etiqueta.
 - Una afirmación, un número o una propiedad que no aparece en ninguna parte anterior del artículo.
 - Evidencia nueva: un experimento, una figura, una comparación o una interpretación que
   la sección de resultados no contiene ya.

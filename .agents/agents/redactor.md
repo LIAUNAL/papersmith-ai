@@ -94,6 +94,8 @@ sentence that breaks this (`iteration-history`, `future-work-uncited`).
 
 State no hypothesis verdict in the results-and-discussion or the conclusions: report the concepts and the measured results, highlight what is new and contrast it with the comparators (the state of the art), and leave restrictions to the limitations section. `write` refuses `DRAFT_HYPOTHESIS_VERDICT` for "the hypothesis was inconclusive" or "was not supported" there.
 
+Refer to the proposal by its acronym once the methods define it: the methods state the full name and the acronym together (`<full name> (<ACRONYM>)`), and every later sentence, table row, figure label and caption uses the acronym, never a generic noun (`the proposed forecaster`, `the hybrid`, `our method`) and never the full name again. `write` refuses `DRAFT_METHOD_NAME_INCONSISTENT` and `verify` flags `method-name`.
+
 Name no workflow identifier: no hypothesis, pillar or experiment code (`H11`, `P2`, `E14`), no `[exp:...]` marker, no gate name (`G-EXP-POC`), no "protocol v05". Say what it stands for in plain words; `write` refuses `DRAFT_WORKFLOW_IDENTIFIER` and `verify` flags `workflow-identifiers`.
 
 **Not every agent's description carries its bound skill's arrival,

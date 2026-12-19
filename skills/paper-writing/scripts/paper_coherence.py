@@ -78,6 +78,20 @@ Checks, in report order (`COHERENCE_CHECKS`):
   The patterns restate `paper_identifiers.PATTERNS` and `DROPS`
   (`tests/test_paper_workflow_identifiers.py` holds them equal), because this
   module imports only `re`.
+- `method-name`: the proposal keeps one identity from its definition onward.
+  The name is the full name and acronym the introduction (or abstract) gives
+  in its first presentation sentence (`This work introduces <full name>
+  (<ACRONYM>)`). Flagged: the materials-and-methods section has no `<full
+  name> (<ACRONYM>)` definition; the results-and-discussion or the
+  conclusions section never uses the acronym; no table or float caption of
+  the results uses it; the full name written out again after the methods
+  define it; `the <head noun>` (the full name's last word, `the hybrid`)
+  used in the methods after the definition, the experimental setup, the
+  results, the limitations or the conclusions, unless the next word continues
+  a declared contribution name. `unmeasured`, `NO_PROPOSAL_NAME`, when the
+  introduction names no proposal; `METHODS_SECTION_ABSENT` without a methods
+  section. The write-time twin is `DRAFT_METHOD_NAME_INCONSISTENT`
+  (`paper_method_name`).
 - `future-work-uncited`: in the conclusions (a section titled with
   `conclusion` or `future`), a sentence that proposes future work (`future
   work`, `could be extended`, `we plan to`, `a promising direction`, ...)
@@ -117,6 +131,7 @@ COHERENCE_CHECKS: tuple[str, ...] = (
     "naming-consistency",
     "iteration-history",
     "workflow-identifiers",
+    "method-name",
     "future-work-uncited",
 )
 COHERENCE_VERDICTS: tuple[str, ...] = ("pass", "warn", "unmeasured")
@@ -127,6 +142,7 @@ COHERENCE_UNMEASURED_REASONS: tuple[str, ...] = (
     "METHODS_SECTION_ABSENT",
     "NO_SYMBOL_DEFINED",
     "NO_DECLARED_NAMES",
+    "NO_PROPOSAL_NAME",
     "CHECK_FAILED",
 )
 SEVERITY = "warning"
@@ -669,6 +685,108 @@ def check_workflow_identifiers(segs) -> dict:
     return _result("workflow-identifiers", _verdict(findings), findings, rule=rule)
 
 
+_NAME_STOPWORDS = frozenset({"of", "and", "the", "for", "in", "a", "an", "with", "on", "to"})
+_ACRONYM_RE = re.compile(r"\(([A-Za-z][A-Za-z0-9-]{1,9})\)")
+_NAME_SECTIONS = ("materials-and-methods", "experimental-setup", "results-and-discussion",
+                  "limitations", "conclusions")
+
+
+def derive_name(segs) -> tuple[str, str] | None:
+    """`(full name, acronym)` from the first abstract or introduction sentence
+    that contains `introduc`: the parenthesised token of 2 to 10 characters
+    with at least two capitals, and the run of words before it whose initials
+    its letters cover (hyphens and `--` split a word). None when none."""
+    for wanted in ("introduction", "abstract"):
+        for _section, sentence in _section_sentences(segs, {wanted}, keep_math=False):
+            if "introduc" not in sentence.lower():
+                continue
+            for match in _ACRONYM_RE.finditer(sentence):
+                acronym = match.group(1)
+                if len(re.findall(r"[A-Z]", acronym)) < 2:
+                    continue
+                letters = "".join(re.findall(r"[A-Za-z]", acronym)).upper()
+                before = re.split(r"[,;:.()]", sentence[:match.start()])[-1].split()
+                for size in range(1, min(len(before), 12) + 1):
+                    run = before[-size:]
+                    parts = [w for token in run for w in re.split(r"-+", token) if w]
+                    for drop in (False, True):
+                        kept = [w for w in parts if not (drop and w.lower() in _NAME_STOPWORDS)]
+                        if "".join(w[0] for w in kept).upper() == letters and not (drop and kept == parts):
+                            return " ".join(run), acronym
+    return None
+
+
+def name_pattern(full: str) -> str:
+    """Regex source matching `full` with any run of spaces, `~` or hyphens
+    between its words."""
+    return r"[\s~\-]+".join(re.escape(w) for w in re.split(r"[\s\-]+", full) if w)
+
+
+def _acr_pattern(acronym: str) -> str:
+    return r"\b" + re.escape(acronym) + r"\b"
+
+
+_FLOAT_RE = re.compile(r"\\begin\{(table|tabular|tabularx|figure)\*?\}.*?\\end\{\1\*?\}", re.S)
+
+
+def check_method_name(segs, name: tuple[str, str] | None, record: dict) -> dict:
+    rule = ("the proposal's full name and acronym are defined together in the methods, and afterwards "
+            "every section, table and figure uses the acronym: not the full name again, not a generic "
+            "noun such as `the hybrid`")
+    if not name:
+        return _result("method-name", "unmeasured", [], reason="NO_PROPOSAL_NAME", rule=rule)
+    full, acronym = name
+    texts: dict[str, str] = {}
+    for section, text in segs:
+        texts[section] = texts.get(section, "") + "\n" + text
+    if "materials-and-methods" not in texts:
+        return _result("method-name", "unmeasured", [], reason="METHODS_SECTION_ABSENT", rule=rule,
+                       evidence={"name": full, "acronym": acronym})
+    full_re = re.compile(name_pattern(full), re.I)
+    define_re = re.compile(name_pattern(full) + r"\s*\(\s*(?:\\\w+\s*\{)?" + re.escape(acronym) + r"\}?\s*\)", re.I)
+    acr_re = re.compile(_acr_pattern(acronym))
+    findings: list[dict] = []
+    methods_plain = _plain(texts["materials-and-methods"], keep_math=False)
+    defined = define_re.search(methods_plain)
+    if not defined:
+        findings.append({"section": "materials-and-methods", "kind": "definition-missing",
+                         "sentence": f"{full} ({acronym})"})
+    for section in ("results-and-discussion", "conclusions"):
+        if section in texts and not acr_re.search(_plain(texts[section], keep_math=False)):
+            findings.append({"section": section, "kind": "acronym-unused", "sentence": acronym})
+    if "results-and-discussion" in texts:
+        floats = [m.group(0) for m in _FLOAT_RE.finditer(texts["results-and-discussion"])]
+        floats += [c[2] for c in captions(texts["results-and-discussion"])]
+        if floats and not any(acr_re.search(_plain(f, keep_math=False)) for f in floats):
+            findings.append({"section": "results-and-discussion", "kind": "floats-without-acronym",
+                             "sentence": acronym})
+    if defined:
+        head = re.split(r"[\s\-]+", full.strip())[-1]
+        head_re = re.compile(r"\b[Tt]he\s+" + re.escape(head) + r"\b(?:\s+([A-Za-z0-9-]+))?", re.I)
+        continuing = {_stem(w.lower()) for n in declared_names(record)
+                      for i, w in enumerate(_NAME_WORD_RE.findall(n))
+                      if i and _stem(_NAME_WORD_RE.findall(n)[i - 1].lower()) == _stem(head.lower())}
+        for section in _NAME_SECTIONS:
+            if section not in texts:
+                continue
+            plain = _plain(texts[section], keep_math=False)
+            start = defined.end() if section == "materials-and-methods" else 0
+            for match in full_re.finditer(plain, start):
+                tail = plain[match.end():match.end() + 40]
+                if re.match(r"\s*\(\s*(?:\\\w+\s*\{)?" + re.escape(acronym), tail):
+                    continue
+                findings.append({"section": section, "kind": "full-name-again",
+                                 "sentence": _excerpt(plain[max(0, match.start() - 40):match.end() + 40])})
+            for match in head_re.finditer(plain, start):
+                follower = match.group(1)
+                if follower and (follower == acronym or _stem(follower.lower()) in continuing):
+                    continue
+                findings.append({"section": section, "kind": "generic-head-noun",
+                                 "sentence": _excerpt(plain[max(0, match.start() - 40):match.end() + 40])})
+    return _result("method-name", _verdict(findings), findings, rule=rule,
+                   evidence={"name": full, "acronym": acronym})
+
+
 _FUTURE_RE = re.compile(
     r"\b(future (?:work|research|studies|directions?)|in the future|further (?:work|research)|"
     r"(?:could|can|may|might) be (?:extended|explored|investigated|addressed|improved)|"
@@ -821,9 +939,16 @@ def check_naming_consistency(segs, record: dict) -> dict:
                    evidence={"declared": names}, rule=rule)
 
 
-def run(main_tex: bytes, record: dict | None = None) -> list[dict]:
-    """One entry per `COHERENCE_CHECKS` member, in that order."""
+_DERIVE = object()
+
+
+def run(main_tex: bytes, record: dict | None = None, name=_DERIVE) -> list[dict]:
+    """One entry per `COHERENCE_CHECKS` member, in that order. `name` is the
+    proposal's `(full name, acronym)` when the caller resolved it (a recorded
+    declaration); by default it is derived from the introduction."""
     segs = segments(main_tex)
+    if name is _DERIVE:
+        name = derive_name(segs)
     entries = check_captions(segs) + [
         check_overclaiming(segs),
         check_claims_findings(segs),
@@ -832,18 +957,19 @@ def run(main_tex: bytes, record: dict | None = None) -> list[dict]:
         check_naming_consistency(segs, record or {}),
         check_iteration_history(segs),
         check_workflow_identifiers(segs),
+        check_method_name(segs, name, record or {}),
         check_future_work_uncited(segs),
     ]
     assert [e["check"] for e in entries] == list(COHERENCE_CHECKS)
     return entries
 
 
-def run_guarded(main_tex: bytes, record: dict | None = None) -> list[dict]:
+def run_guarded(main_tex: bytes, record: dict | None = None, name=_DERIVE) -> list[dict]:
     """`run`, but advisory all the way down: a failure on unusual manuscript
     bytes reports every check `unmeasured` (`CHECK_FAILED`) instead of
     aborting the `verify` report these warnings ride on."""
     try:
-        return run(main_tex, record)
+        return run(main_tex, record, name)
     except Exception as exc:  # noqa: BLE001 -- an advisory check must never fail verify
         rule = f"the coherence checks could not run ({type(exc).__name__})"
         return [_result(check, "unmeasured", [], reason="CHECK_FAILED", rule=rule) for check in COHERENCE_CHECKS]

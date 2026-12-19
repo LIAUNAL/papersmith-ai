@@ -262,6 +262,7 @@ La sección matemática llega a este bloque ya transpuesta, como las propias con
 
 ## Descalificadores
 
+- La propuesta designada con algo distinto de su acrónimo una vez que los métodos la definen —un sustantivo genérico como el modelo, el híbrido o nuestro método, o de nuevo su nombre completo—, o una tabla o figura que la reporta bajo otra etiqueta.
 - Un ítem que no nombra ninguna decisión en la formulación ni ninguna en el diseño experimental.
 - Un ítem sin cita.
 - Un ítem que se detiene antes del movimiento 4 — la consecuencia para la afirmación sin enunciar.

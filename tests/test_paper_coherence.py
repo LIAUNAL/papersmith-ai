@@ -147,7 +147,7 @@ class CoherenceVerifyTests(unittest.TestCase):
                          ["caption-results", "caption-interpretation", "caption-duplicates",
                           "caption-identifiers", "overclaiming", "claims-findings",
                           "not-performed", "symbol-redefinition", "naming-consistency",
-                          "iteration-history", "workflow-identifiers",
+                          "iteration-history", "workflow-identifiers", "method-name",
                           "future-work-uncited"])
         self.assertNotIn("warn", {e["verdict"] for e in before["coherence"]})
         for fixture in ("caption-results-positive.tex", "overclaiming-positive.tex",

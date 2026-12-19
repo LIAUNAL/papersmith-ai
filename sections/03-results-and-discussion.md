@@ -457,6 +457,7 @@ ablation. Subsections close on a *Taken together* synthesis; no section closes o
 
 ## Disqualifiers
 
+- The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - Aggregate performance shown before any illustrative result of the novelty.
 - A table of two columns or two rows whose values a bar or pie chart, or the sentence, could carry.
 - An interpretive mechanism, a baseline analysis or a qualitative-interpretability

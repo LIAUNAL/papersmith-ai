@@ -234,7 +234,7 @@ def _has_comparative(sentence: str) -> bool:
     return any(word in paper_vocabulary.COMPARATIVES for word in words)
 
 
-def _named_external_object(sentence: str, contract_prose: str) -> str | None:
+def _named_external_object(sentence: str, contract_prose: str, own_names: frozenset = frozenset()) -> str | None:
     """A non-sentence-initial capitalised token, outside math and outside
     LaTeX commands, absent verbatim from `contract_prose` (`design.md`,
     Decision D3). Mechanical: no proper-noun heuristic, no auditor
@@ -245,12 +245,12 @@ def _named_external_object(sentence: str, contract_prose: str) -> str | None:
     for index, token in enumerate(tokens):
         if index == 0:
             continue
-        if token[0].isupper() and token not in contract_prose:
+        if token[0].isupper() and token not in contract_prose and token not in own_names:
             return token
     return None
 
 
-def type_structural(bindings: list[Binding], contract_prose: str) -> None:
+def type_structural(bindings: list[Binding], contract_prose: str, own_names: frozenset = frozenset()) -> None:
     """Refuses `STRUCTURAL_CARRIES_CLAIM` naming the offending sentence for
     a `structural` sentence carrying a numeral, a `\\cite` command, a
     comparative, or a named external object (`evidence-bound-drafting`
@@ -270,7 +270,7 @@ def type_structural(bindings: list[Binding], contract_prose: str) -> None:
             raise Refused(
                 "STRUCTURAL_CARRIES_CLAIM", f"comparative in structural sentence: {binding.sentence!r}"
             )
-        external = _named_external_object(binding.sentence, contract_prose)
+        external = _named_external_object(binding.sentence, contract_prose, own_names)
         if external is not None:
             raise Refused(
                 "STRUCTURAL_CARRIES_CLAIM",

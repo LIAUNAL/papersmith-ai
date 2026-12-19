@@ -104,6 +104,7 @@ section, because it compresses it.
 
 ## Disqualifiers
 
+- The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - A claim, number, or property that appears nowhere earlier in the paper.
 - A component list disagreeing with the introduction or the methods section in count,
   order, or naming.

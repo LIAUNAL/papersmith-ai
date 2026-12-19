@@ -493,6 +493,7 @@ ablación — el resto los presenta en los resultados, lo que este contrato proh
 
 ## Descalificadores
 
+- La propuesta designada con algo distinto de su acrónimo una vez que los métodos la definen —un sustantivo genérico como el modelo, el híbrido o nuestro método, o de nuevo su nombre completo—, o una tabla o figura que la reporta bajo otra etiqueta.
 - Una tabla de dos columnas o dos filas cuyos valores podría llevar un diagrama de barras o de pastel, o la oración.
 - Un conjunto de datos real descrito aquí cuya explicación no cierra con su diagrama del
   protocolo de adquisición, o cuyo diagrama es solo de cajas.

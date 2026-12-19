@@ -160,6 +160,7 @@ to read the data, or a **behaviour already established** that the result agrees 
 
 ## Disqualifiers
 
+- The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - A numbered equation.
 - A preamble, or a closing summary artefact.
 - A block that opens on prose with no artefact reference.
