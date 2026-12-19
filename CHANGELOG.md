@@ -11,6 +11,12 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.8
+
+### Fixed
+
+- `venue build` for the Springer Nature class (`sn-jnl`) opens the abstract argument with `\unboldmath`. The class sets the abstract under `\boldmath`, so every inline number in math mode (for example `$-1.34$` or `$\pm0.2$`) printed bold.
+
 ## 0.92.7
 
 ### Added
