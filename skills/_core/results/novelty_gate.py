@@ -387,7 +387,7 @@ def _contribution_type():
     return sys.modules[name]
 
 
-def _stale_type(judged: Any, protocol: str, latest: str) -> bool:
+def _stale_type(judged: Any, protocol: str, latest: str, root: Path | None = None) -> bool:
     """A findings-mode contribution type is stale when it judged an older protocol.
 
     Its ``contribution_type_protocol`` (the protocol the paper-reviewer read) is not
@@ -395,8 +395,8 @@ def _stale_type(judged: Any, protocol: str, latest: str) -> bool:
     """
     discussion = _discussion_module()
     if isinstance(judged, str) and discussion.protocol_version(judged) is not None:
-        return not discussion.is_current(judged, latest)
-    return not discussion.is_current(protocol, latest)
+        return not discussion.is_current(judged, latest, root=root)
+    return not discussion.is_current(protocol, latest, root=root)
 
 
 def get_novelty_overview(root: Path) -> dict[str, Any]:
@@ -443,7 +443,7 @@ def get_novelty_overview(root: Path) -> dict[str, Any]:
                             protocol = str(disc_data.get("protocol") or "")
                             raw_type = disc_data.get("contribution_type")
                             nov = disc_data.get("novelty") if isinstance(disc_data.get("novelty"), dict) else {}
-                            if not discussion_module.is_current(protocol, latest):
+                            if not discussion_module.is_current(protocol, latest, root=root):
                                 superseded.append({
                                     "product": prod_name,
                                     "repo": repo.name,
@@ -461,7 +461,7 @@ def get_novelty_overview(root: Path) -> dict[str, Any]:
                             kind = normalize_type(raw_type)
                             judged = disc_data.get("contribution_type_protocol")
                             if kind:
-                                kind = {**kind, "stale": _stale_type(judged, protocol, latest)}
+                                kind = {**kind, "stale": _stale_type(judged, protocol, latest, root)}
                                 if isinstance(judged, str) and judged.strip():
                                     kind["judged_protocol"] = judged.strip()
                             disc_summary = {
