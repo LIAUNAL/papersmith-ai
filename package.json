@@ -1,6 +1,6 @@
 {
   "name": "papersmith-ai",
-  "version": "0.92.8",
+  "version": "0.92.9",
   "private": true,
   "type": "module",
   "engines": {
