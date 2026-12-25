@@ -320,8 +320,8 @@ its account:**
 - **rows grouped by family** — a `\multicolumn` label row per family, or a family
   column — when several works share a family and the grouping is itself the argument.
 
-**Cells are concise and exact:** a symbol (`\checkmark`, `--`, a partial mark) or at
-most three words. No sentence, no clause, no citation-only cell. The caption names
+**Cells are concise and exact:** outside the work's own cell, a symbol (`\checkmark`,
+`--`, a partial mark) or at most three words. No sentence, no clause, no citation-only cell. The caption names
 what the table compares; a table note below the table is the legend: it decodes every
 symbol and abbreviation the cells use, so the table reads without the body.
 

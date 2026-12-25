@@ -77,8 +77,8 @@ leaking in.
 
 ## Slot 3 — The proposal
 
-Always last. The least cited part of the paper. One subsection per contribution
-(one per contribution, up to four), titled with the contribution's name, with no
+Always last. The least cited part of the paper. Its subsections are
+one per contribution, up to four, each titled with the contribution's name, with no
 numbered list after the last equation; one subsection that closes on a roster is the
 exception, for contributions too short to stand alone.
 

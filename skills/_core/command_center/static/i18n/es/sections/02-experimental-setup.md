@@ -185,8 +185,8 @@ Cada mitad hace entonces su propio recorrido por los bloques que siguen.
 barre la comparación, cada uno con su tabla de estructura — capas, dimensiones, número de parámetros
 — y su cita. El eje es tan parte del protocolo como la métrica.
 
-**4. Los métodos competidores.** Un elemento de lista cada uno, una cita cada uno y, cuando sea
-posible, **su propia ecuación definitoria**. No se limite a nombrar una línea base: formalícela.
+**4. Los métodos competidores.** Párrafos cohesionados que los agrupan por familia, una cita
+cada uno y, cuando sea posible, **su propia ecuación definitoria**. No se limite a nombrar una línea base: formalícela.
 Un competidor escrito como un objetivo no deja duda sobre qué versión se ejecutó.
 
 **5. Las métricas cuantitativas.** Cada una definida por una ecuación numerada, con su glosario
@@ -333,9 +333,9 @@ comparación a cómo se puntúa y se prueba.
 
 Deje que el propio contenido de la oración lleve la relación, como pide el estilo de la
 casa: un conector de repertorio al inicio de cada párrafo (*Moreover*, *Furthermore*,
-*In addition*) es el mismo esquema con otras palabras. Los métodos en competencia pueden
-seguir formando una lista; sus elementos abren con el nombre de cada método en texto
-plano. `write` rechaza un borrador de esta sección que abra un párrafo o un elemento con
+*In addition*) es el mismo esquema con otras palabras. Los métodos en competencia
+también van en párrafos, agrupados por familia, y cada método se nombra en texto plano donde se
+introduce. `write` rechaza un borrador de esta sección que abra un párrafo o un elemento con
 énfasis (`DRAFT_BOLD_LEAD_IN`).
 
 ## Cada artefacto se referencia antes de aparecer
@@ -537,8 +537,7 @@ ablación — el resto los presenta en los resultados, lo que este contrato proh
 - Un párrafo o elemento de lista que abre con un rótulo en negrita o un encabezado en línea.
 - La ausencia del diagrama de cierre.
 - Un diagrama de cierre que se lee como una tabla: una cuadrícula de oraciones unidas por pocas flechas o ninguna.
-- Una lista `itemize` o `enumerate` donde un párrafo lleva el mismo contenido: la lista del
-  artículo es la de las contribuciones de la introducción.
+- Una lista `itemize` o `enumerate` donde un párrafo lleva el mismo contenido.
 - Una tabla o figura de resultados que no puede ubicarse en el diagrama de cierre.
 - Una caja compartida entre el diagrama de cierre y el diagrama de métodos.
 - Cualquier elemento de ejecución en el diagrama de cierre distinto de la unidad de repetición.

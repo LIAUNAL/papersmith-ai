@@ -321,7 +321,7 @@ de su informe:**
   columna de familia — cuando varios trabajos comparten familia y la agrupación es en sí
   misma el argumento.
 
-**Las celdas son concisas y exactas:** un símbolo (`\checkmark`, `--`, una marca parcial) o
+**Las celdas son concisas y exactas:** fuera de la celda del propio trabajo, un símbolo (`\checkmark`, `--`, una marca parcial) o
 como máximo tres palabras. Ninguna oración, ninguna cláusula, ninguna celda que sea solo
 una cita. La leyenda nombra lo que la tabla compara; una nota debajo de la tabla es la
 clave: decodifica cada símbolo y abreviatura que usan las celdas, de modo que la tabla se

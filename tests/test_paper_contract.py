@@ -1077,10 +1077,10 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: besides the contributions, no comma in the title, every model in the AI-use declaration.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "01-materials-and-methods.md": "e7c7ca2f4c3433d20c46e2f04af8459e79e078aa4e59812d10b6bd9cac6bb026",
-    "02-experimental-setup.md": "bf583ad9df52f4014f38209f3bab0b5848a2a391ab2c108b58083379f79ff544",
-    "03-results-and-discussion.md": "472db8afc35aa8ba2a26c504a6792dab3009d6698e544747ffd873e32d9f3a25",
+    "02-experimental-setup.md": "19fc9be5a2e439c276adfa71bf147ae5b3b9ce3201a1520ad82ea55038c50397",
+    "03-results-and-discussion.md": "e2a8a411cc4b0f9ac1a4306fc4db1eb0e31f2205f992bc817ccfa032053091ff",
     "04-limitations.md": "fa2f19572f099bf5b13b05028f99ffbd9f3e84ab04c7f6a03dbf0cb3b6552628",
-    "05-related-work.md": "9842858e00bd905adafda58238eec18fe307e5ab5aaac4f9d07d8be1db43dd59",
+    "05-related-work.md": "8cac0ac88cd8d5bf113017dcf9d73a98b5b9d3837f99296108dc6de9027c6661",
     "06-introduction.md": "7a544f73c688083a725704d77bad75faa608777ec6a5e8425184e74ec5393b91",
     "07-conclusions.md": "84cab787f81e26fad415981fc9a5803f5ed15849e16b8ce49558678d9b44052d",
     "08-abstract.md": "415e42724f838b2c40abcde1e5c1ebd44763547fdfeb9e009ea9c090d4e0d179",

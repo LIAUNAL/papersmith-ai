@@ -898,19 +898,31 @@ def check_pointer_holds(segs, inputs: dict) -> dict:
 
 # ----------------------------------------------------------------- title comma
 
+_TITLE_NOTE_RE = re.compile(
+    r"\\(?:thanks|footnote|footnotetext|tnotetext|tnoteref|thanksref|thanksmark|fnref)\s*(?:\[[^\]]*\]\s*)?\{")
+
+
 def check_title_comma(segs, inputs: dict) -> dict:
     rule = "the title carries a comma: write one noun phrase, and move what does not fit to the keywords"
     tex = paper_venue.strip_comments(inputs.get("tex") or "")
-    # A frame leaves an empty `\\title{}` in the preamble; the last filled one is the paper's.
-    filled = list(re.finditer(r"\\title\s*(?:\[[^\]]*\]\s*)?\{(?!\s*\})", tex))
-    if not filled:
-        return _entry("title-comma", [], rule, reason="TITLE_UNREAD")
-    match = filled[-1]
-    title = tex[match.end():_group(tex, match.end() - 1) - 1]
-    thanks = title.find("\\thanks{")
-    while thanks != -1:
-        title = title[:thanks] + title[_group(title, thanks + len("\\thanks")):]
-        thanks = title.find("\\thanks{")
+    title = ""
+    # A frame leaves an empty `\title{}` in the preamble; the last filled one is the paper's.
+    for match in re.finditer(r"\\[tT]itle\s*(?=[\[{])", tex):
+        start = match.end()
+        if tex[start] == "[":
+            start = _group(tex, start, "[]")
+            start += len(tex[start:]) - len(tex[start:].lstrip())
+        if tex[start:start + 1] != "{":
+            continue
+        end = _group(tex, start)
+        body = tex[start + 1:end - 1]
+        # An unclosed brace would read the rest of the file as the title.
+        if tex[start:end].count("{") == tex[start:end].count("}") and body.strip():
+            title = body
+    while note := _TITLE_NOTE_RE.search(title):
+        title = title[:note.start()] + title[_group(title, note.end() - 1):]
+    # A comma of a formula, a thin space or a number is not one of the sentence.
+    title = re.sub(r"\$[^$]*\$|\\\(.*?\\\)", "x", title, flags=re.S).replace("\\,", " ").replace("{,}", "")
     title = re.sub(r"\s+", " ", paper_consistency._readable(title)).strip()
     if not title:
         return _entry("title-comma", [], rule, reason="TITLE_UNREAD")
@@ -920,6 +932,8 @@ def check_title_comma(segs, inputs: dict) -> dict:
 
 # -------------------------------------------------- list outside contributions
 
+#: Text LaTeX never prints.
+_HIDDEN_RE = re.compile(r"\\begin\{comment\}.*?\\end\{comment\}|\\iffalse\b.*?\\fi\b", re.S)
 #: Lists a section may hold: the introduction its contributions, the methods
 #: their roster. A section not named here (back matter, supplement, the
 #: criteria lists of other paper lines) is not read.
@@ -933,6 +947,7 @@ def check_list_outside_contributions(segs, inputs: dict) -> dict:
     found: dict[str, list[str]] = {}
     for section, text in segs:
         if section in _LISTS_ALLOWED:
+            text = _HIDDEN_RE.sub(" ", text)
             found.setdefault(section, []).extend(
                 text[m.start():m.start() + 400]
                 for m in re.finditer(r"\\begin\{(?:itemize|enumerate|description)\}", text))
@@ -949,6 +964,7 @@ _ECHO_SECTIONS = ("abstract", "introduction", "related-work", "results-and-discu
 _ECHO_IGNORED = frozenset(
     "section sections figure figures table tables equation equations appendix across because before between during "
     "through whereas whether within without against another further rather second should towards".split())
+_LISTING_RE = re.compile(r"\\begin\{(algorithm|algorithmic|lstlisting|verbatim)(\*?)\}.*?\\end\{\1\2\}", re.S)
 _ECHO_SUFFIXES = ("alities", "ality", "ities", "ally", "ings", "ing", "ies", "ity", "als", "ed", "es", "ly", "al", "s")
 
 
@@ -966,6 +982,7 @@ def check_word_echo(segs, inputs: dict) -> dict:
     for section, text in segs:
         if section not in _ECHO_SECTIONS:
             continue
+        text = _LISTING_RE.sub(" ", _HIDDEN_RE.sub(" ", text))
         for paragraph in re.split(r"\n\s*\n", paper_coherence._prose(text)):
             sentences = paper_coherence.sentences(re.sub(r"\s+", " ", paragraph))
             words = [[w for w in re.findall(r"[a-z]{6,}", paper_consistency._readable(s).lower()) if w not in _ECHO_IGNORED]
@@ -986,7 +1003,14 @@ def check_word_echo(segs, inputs: dict) -> dict:
 
 # ---------------------------------------------------------- citation-only cell
 
-_CITE_RE = re.compile(r"\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}")
+_CITE_RE = re.compile(r"\\(?:text|paren|auto|foot)?cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}")
+_GRID_RE = re.compile(r"\\begin\{(tabular[xy]?|tabulary|longtable)(\*?)\}(.*?)\\end\{\1\2\}", re.S)
+_ROW_END_RE = re.compile(r"\\\\\*?(?:\s*\[[^\]]*\])?|\\tabularnewline\b")
+#: Rules, spacing and colours of a row, and the arguments of a cell command before its text.
+_ROW_LAYOUT_RE = re.compile(
+    r"\\(?:cmidrule\s*(?:\[[^\]]*\])?\s*(?:\([^)]*\))?\s*\{[^}]*\}|cline\s*\{[^}]*\}|addlinespace\s*(?:\[[^\]]*\])?"
+    r"|(?:row|cell)color\s*(?:\[[^\]]*\])?\s*\{[^}]*\}|multicolumn\s*\{[^}]*\}\s*\{[^}]*\}"
+    r"|multirow\s*(?:\[[^\]]*\])?\s*\{[^}]*\}\s*(?:\[[^\]]*\])?\s*\{[^}]*\}|makecell\s*(?:\[[^\]]*\])?)")
 
 
 def check_citation_only_cell(segs, inputs: dict) -> dict:
@@ -996,8 +1020,9 @@ def check_citation_only_cell(segs, inputs: dict) -> dict:
     for section, text in segs:
         if section != "related-work":
             continue
-        for table in paper_consistency._TABULAR_RE.finditer(text):
-            for row in re.split(r"\\\\", table.group(2)):
+        for table in _GRID_RE.finditer(_HIDDEN_RE.sub(" ", text)):
+            for row in _ROW_END_RE.split(table.group(3)):
+                row = _ROW_LAYOUT_RE.sub(" ", row)
                 for cell in re.split(r"(?<!\\)&", row):
                     cites = _CITE_RE.findall(cell)
                     if cites and not re.search(r"\w", paper_consistency._readable(_CITE_RE.sub(" ", cell))):
@@ -1006,6 +1031,9 @@ def check_citation_only_cell(segs, inputs: dict) -> dict:
 
 
 # ---------------------------------------------------------- diagram is a table
+
+_EVERY_PATH_RE = re.compile(r"every (?:path|edge)/\.(?:append )?style\s*=\s*\{")
+
 
 def check_diagram_is_a_table(segs, inputs: dict) -> dict:
     rule = (f"a printed diagram is a matrix of text joined by fewer than {MIN_FLOW_ARROWS} arrows: it reads as a table; draw "
@@ -1018,6 +1046,9 @@ def check_diagram_is_a_table(segs, inputs: dict) -> dict:
         source = re.sub(r"(?<!\\)%.*", "", tex)
         if re.search(r"matrix of nodes|\\begin\{tabular", source):
             arrows = diagram_load(tex)["arrows"]
+            if any(re.search(r"->|-\{|-Latex|-Stealth|-stealth|-latex", source[m.end() - 1:_group(source, m.end() - 1)])
+                   for m in _EVERY_PATH_RE.finditer(source)):
+                arrows = max(arrows, len(re.findall(r"\\(?:draw|path)(?![A-Za-z])", source)))
             if arrows < MIN_FLOW_ARROWS:
                 findings.append({"figure": name, "arrows": arrows})
     return _entry("diagram-is-a-table", findings, rule)

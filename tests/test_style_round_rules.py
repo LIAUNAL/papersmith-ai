@@ -3,6 +3,7 @@ list only, no word echoed through consecutive sentences, works named in the
 synthesis table, diagrams that are not tables, and the paper at a short address."""
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -24,19 +25,23 @@ class TitleCommaTests(unittest.TestCase):
         return entry["verdict"], entry["unmeasured_reason"]
 
     def test_a_comma_in_the_title_is_reported(self) -> None:
-        entry = check("title-comma", doc(head="\\title{Stable Models, Local Maps, and Bands for Yield Forecasting}"))
+        entry = check("title-comma", doc(head="\\title{Stable Lenses, Local Maps, and Filters for Cell Counting}"))
         self.assertEqual((entry["verdict"], entry["findings"][0]["commas"]), ("warn", 2))
 
     def test_a_title_without_commas_passes(self) -> None:
-        for title in ("\\title{Stable Pooled Forecasting of Yield with Local Maps}",
-                      "\\title[Short, form]{Stable {Pooled} Forecasting of Yield\\thanks{Funded by A, B and C.}}",
-                      "% \\title{Old, title}\n\\title{Stable Forecasting of Yield}",
-                      "\\title{}\n\\title{Stable Forecasting of Yield}"):
+        for title in ("\\title{Stable Optical Counting of Cells with Local Maps}",
+                      "\\title[Short [a], form]{Stable {Optical} Counting of Cells\\thanks {Funded by A, B and C.}}",
+                      "\\title{Counting $f(x,y)$ Cells in 10{,}000\\,Fields\\footnote{One, two.}\\tnoteref{t1,t2}}",
+                      "\\Title{Stable Optical Counting}",
+                      "% \\title{Old, title}\n\\title{Stable Counting of Cells}",
+                      "\\title{}\n\\title{Stable Counting of Cells}"):
             with self.subTest(title):
                 self.assertEqual(self.verdict(title), ("pass", None))
 
     def test_no_title_is_unmeasured(self) -> None:
-        self.assertEqual(self.verdict(""), ("unmeasured", "TITLE_UNREAD"))
+        for title in ("", "\\title{Never closed, and on it goes"):
+            with self.subTest(title):
+                self.assertEqual(self.verdict(title), ("unmeasured", "TITLE_UNREAD"))
 
 
 class ListOutsideContributionsTests(unittest.TestCase):
@@ -51,22 +56,23 @@ class ListOutsideContributionsTests(unittest.TestCase):
         self.assertEqual(len(found), 4)
         self.assertEqual(found[0], "introduction")
 
-    def test_back_matter_lists_pass(self) -> None:
-        self.assertEqual(self.sections(back=ITEMS), [])
+    def test_back_matter_and_hidden_lists_pass(self) -> None:
+        self.assertEqual(self.sections(back=ITEMS, results=f"\\iffalse {ITEMS} \\fi",
+                                       setup=f"\\begin{{comment}}\n{ITEMS}\n\\end{{comment}}"), [])
 
 
 class WordEchoTests(unittest.TestCase):
-    ECHO = ("The seasonal start sets the seasonal levels of each site. Its seasonal pattern follows the season of the "
-            "group. A seasonal penalty keeps the pattern small.")
+    ECHO = ("The optical head sets the optical path of each slide. Its optical filter follows the opticals of the "
+            "bench. An optical stop keeps the glare small.")
 
     def test_a_word_five_times_in_three_sentences_is_reported_once(self) -> None:
         entry = check("word-echo", doc(intro=self.ECHO))
         self.assertEqual([(f["section"], f["times"]) for f in entry["findings"]], [("introduction", 5)])
-        self.assertEqual(entry["findings"][0]["forms"], ["season", "seasonal"])
+        self.assertEqual(entry["findings"][0]["forms"], ["optical", "opticals"])
 
     def test_spread_out_uses_and_pointers_pass(self) -> None:
         roadmap = " ".join(f"Section~\\ref{{s{n}}} gives part {n} of the section." for n in range(6))
-        apart = "The seasonal start is set. " + "Yields were read by plot. " * 3
+        apart = "The optical head is set. " + "Slides were read by hand. " * 3
         self.assertEqual(check("word-echo", doc(intro=roadmap, conclusions=apart * 5))["findings"], [])
 
     def test_the_methods_may_repeat_a_defined_term(self) -> None:
@@ -81,6 +87,16 @@ class CitationOnlyCellTests(unittest.TestCase):
     def test_a_cell_that_holds_only_a_citation_is_reported(self) -> None:
         found = self.rows("Trees & \\cite{a2020} & \\checkmark \\\\ & ~\\citep{b2021,c2022} & -- \\\\")
         self.assertEqual([f["cites"] for f in found], ["a2020", "b2021,c2022"])
+
+    def test_row_layout_and_cell_commands_do_not_hide_it(self) -> None:
+        for row in ("A & Forest~\\cite{b} & -- \\\\[2pt] \\cite{a2020} & x & -- \\\\",
+                    "A & x & -- \\\\ \\cmidrule(lr){1-2} \\cite{a2020} & x & -- \\\\",
+                    "\\multicolumn{2}{l}{\\cite{a2020}} & -- \\\\",
+                    "\\multirow{2}{*}{\\citep[see][]{a2020}} & x & -- \\\\",
+                    "A & \\makecell[l]{\\cite{a2020}} & -- \\tabularnewline",
+                    "\\rowcolor{gray} \\textcite{a2020} & x & -- \\\\"):
+            with self.subTest(row):
+                self.assertEqual([f["cites"] for f in self.rows(row)], ["a2020"])
 
     def test_a_name_beside_the_citation_passes(self) -> None:
         self.assertEqual(self.rows("Trees & Honest forest~\\cite{a2020} & \\checkmark \\\\"), [])
@@ -103,6 +119,10 @@ class DiagramIsATableTests(unittest.TestCase):
     def test_a_matrix_whose_cells_are_connected_passes(self) -> None:
         self.assertEqual(self.verdict(self.MATRIX + "\\draw[->] (a) -- (b);\n" * 4), "pass")
 
+    def test_arrows_set_for_every_path_are_counted(self) -> None:
+        head = "\\tikzset{every path/.style={->}}\n"
+        self.assertEqual(self.verdict(head + self.MATRIX + "\\draw (a) -- (b);\n" * 4), "pass")
+
     def test_a_flow_without_a_matrix_passes(self) -> None:
         self.assertEqual(self.verdict("\\begin{tikzpicture}\\node[draw] (a) {A};\\end{tikzpicture}"), "pass")
 
@@ -114,9 +134,14 @@ class ShortAddressTests(unittest.TestCase):
         self.site = Path(holder.name)
 
     def test_the_snapshot_pdf_is_served_at_the_root(self) -> None:
-        pdf = self.site / "snapshot" / "en" / "api" / "pdf.pdf"
-        pdf.parent.mkdir(parents=True)
-        pdf.write_bytes(b"%PDF-1.7 paper")
+        api = self.site / "snapshot" / "es" / "api"
+        api.mkdir(parents=True)
+        (api / "pdf__0a4d.pdf").write_bytes(b"%PDF-1.7 paper")
+        (api / "venue.pdf").write_bytes(b"%PDF-1.7 venue")
+        entry = {"type": "application/pdf", "status": 200}
+        (self.site / "snapshot" / "manifest.json").write_text(json.dumps({"entries": {
+            "/api/pdf?lang=es&venue=x": {"file": "snapshot/es/api/venue.pdf", **entry},
+            "/api/pdf?lang=es": {"file": "snapshot/es/api/pdf__0a4d.pdf", **entry}}}), encoding="utf-8")
         self.assertTrue(pages.add_short_pdf(self.site))
         self.assertEqual((self.site / "paper.pdf").read_bytes(), b"%PDF-1.7 paper")
 

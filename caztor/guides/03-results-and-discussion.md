@@ -188,7 +188,7 @@ to read the data, or a **behaviour already established** that the result agrees 
 - Interpretation of a result no artefact contains.
 - The main comparison read over more than one evaluation window: the methods are compared on
   one evaluation window, or one held-out set, and another period enters only for an
-  analysis that needs it.
+  analysis the setup declared.
 - A comparison closed without its outcome (*no claim is made*, *exploratory*): say which
   method had the better value, by how much and with which test value; when the test does not
   separate two methods, one sentence says so. What limits the comparison goes once, in the

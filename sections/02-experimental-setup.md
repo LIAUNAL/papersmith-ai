@@ -185,8 +185,8 @@ Each half then makes its own pass through the blocks that follow.
 comparison is swept, each with its structure table — layers, shapes, parameter counts
 — and its citation. The axis is as much part of the protocol as the metric.
 
-**4. The competing methods.** One list item each, one citation each, and where
-possible **its own defining equation**. Do not merely name a baseline: formalize it.
+**4. The competing methods.** Cohesive paragraphs that group them by family, one citation
+each, and where possible **its own defining equation**. Do not merely name a baseline: formalize it.
 A competitor written as an objective leaves no doubt about which version was run.
 
 **5. The quantitative metrics.** Each defined by a numbered equation, with its symbol
@@ -332,8 +332,8 @@ it is scored and tested.
 
 Let the sentence's own content carry the relation, as the house style asks: a stock
 connector at the head of every paragraph (*Moreover*, *Furthermore*, *In addition*)
-is the same outline in other words. The competing methods may still form a list; its
-items open on each method's name in plain text. `write` refuses a draft of this
+is the same outline in other words. The competing methods are paragraphs too, grouped by
+family, each method named in plain text where it is introduced. `write` refuses a draft of this
 section that opens a paragraph or an item on emphasis (`DRAFT_BOLD_LEAD_IN`).
 
 ## Every artefact is referenced before it appears
@@ -531,8 +531,7 @@ ablation here — the rest surface them in the results, which this contract forb
 - A paragraph or list item that opens on a bold label or a run-in heading.
 - The closing diagram missing.
 - A closing diagram that reads as a table: a grid of sentences joined by few or no arrows.
-- An `itemize` or `enumerate` list where a paragraph carries the same content: the
-  paper's list is the introduction's contributions.
+- An `itemize` or `enumerate` list where a paragraph carries the same content.
 - A results table or figure that cannot be located in the closing diagram.
 - A box shared between the closing diagram and the methods diagram.
 - Any element of execution in the closing diagram other than the repetition unit.
