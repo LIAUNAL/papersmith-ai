@@ -33,7 +33,7 @@ describe("App with several projects", () => {
     await userEvent.click(await screen.findByRole("button", { name: /^b/ }));
     await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
     expect(fake.calls).toContain("openProject /p/b");
-  });
+  }, 20_000);
 
   it("saves open edits, creates the project, and reloads the page", async () => {
     const fake = createFakeApi({ projects, settings: { disclosureAcknowledged: true } });

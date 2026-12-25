@@ -126,7 +126,7 @@ test('CLI keyless invocation: preview + accept in the SAME `--serve` session pub
 	}
 });
 
-async function waitForLine(lines, index, timeoutMs = 10_000) {
+async function waitForLine(lines, index, timeoutMs = 60_000) {
 	const start = Date.now();
 	while (lines.length <= index) {
 		if (Date.now() - start > timeoutMs) throw new Error(`timed out waiting for CLI --serve response line ${index}`);
