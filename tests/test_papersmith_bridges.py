@@ -7,6 +7,7 @@ import ast
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -290,3 +291,53 @@ class BridgesTests(unittest.TestCase):
         assert len(responses) == 1
         assert responses[0]["status"] == "ok"
         assert responses[0]["operation"] == "STATUS"
+
+    def test_python_and_node_bridges_whitelist_parent_environment(self) -> None:
+        tmp_path = self.new_tmp()
+        injected = {
+            "PATH": os.environ.get("PATH", "/usr/bin"),
+            "HOME": str(tmp_path),
+            "LANG": "C.UTF-8",
+            "LC_ALL": "C.UTF-8",
+            "XDG_CONFIG_HOME": str(tmp_path / "xdg"),
+            "VIRTUAL_ENV": str(tmp_path / "venv"),
+            "CONDA_PREFIX": str(tmp_path / "conda"),
+            "PYTEST_CURRENT_TEST": "bridge-test",
+            "HTTPS_PROXY": "http://proxy.invalid:8080",
+            "PAPERSMITH_KIT_ROOT": str(tmp_path),
+            "AWS_SECRET_ACCESS_KEY": "leaked-aws-secret",
+            "ANTHROPIC_API_KEY": "leaked-anthropic-key",
+            "GITHUB_TOKEN": "leaked-github-token",
+            "KAGGLE_API_TOKEN": "leaked-kaggle-token",
+            "PAPERSMITH_CUSTOM_TOKEN": "leaked-prefixed-token",
+            "UNRELATED_PARENT_VAR": "should-not-leak",
+        }
+        with mock.patch.dict(os.environ, injected, clear=True):
+            py_env = python_bridge.script_environment({"CUSTOM_EXPLICIT": "ok"})
+            node_env = node._environment(tmp_path)
+
+        for child_env in (py_env, node_env):
+            for allowed in (
+                "PATH", "HOME", "LANG", "LC_ALL", "XDG_CONFIG_HOME",
+                "VIRTUAL_ENV", "CONDA_PREFIX", "PYTEST_CURRENT_TEST",
+                "HTTPS_PROXY", "PAPERSMITH_KIT_ROOT",
+            ):
+                assert child_env.get(allowed) == injected[allowed], allowed
+            for blocked in (
+                "AWS_SECRET_ACCESS_KEY", "ANTHROPIC_API_KEY", "GITHUB_TOKEN",
+                "KAGGLE_API_TOKEN", "PAPERSMITH_CUSTOM_TOKEN", "UNRELATED_PARENT_VAR",
+            ):
+                assert blocked not in child_env, blocked
+        assert py_env["PYTHONDONTWRITEBYTECODE"] == "1"
+        assert py_env["CUSTOM_EXPLICIT"] == "ok"
+        assert node_env["PROPOSAL_DELIBERATION_PROJECT_ROOT"] == str(tmp_path)
+
+        probe = tmp_path / "probe_env.py"
+        probe.write_text("import json, os; print(json.dumps(dict(os.environ)))", encoding="utf-8")
+        with mock.patch.dict(os.environ, injected, clear=True):
+            result = python_bridge.run_script(tmp_path, probe)
+        assert result.returncode == 0, result.stderr
+        child_actual = json.loads(result.stdout)
+        assert child_actual.get("LC_ALL") == "C.UTF-8"
+        assert "AWS_SECRET_ACCESS_KEY" not in child_actual
+        assert "UNRELATED_PARENT_VAR" not in child_actual
