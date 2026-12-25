@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ..bridges.python import run_script
 from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
-from ..errors import ExecutionError, UserError
+from ..errors import UserError
 from . import config
 
 
@@ -68,8 +68,8 @@ def check_target(workspace: str | Path, name: str | None = None) -> tuple[int, d
         }
     if provider == "remote-ssh":
         host = ssh_destination(target.get("host"), missing_message=f"target {target_name} has no host")
-        result = subprocess.run(
-            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "--", host, "true"],
+        result = subprocess.run(  # noqa: S603 - explicit list argv, no shell
+            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "--", host, "true"],  # noqa: S607 - fixed executable name resolved via PATH
             cwd=root, capture_output=True, text=True, check=False,
         )
         return (SUCCESS if result.returncode == 0 else EXECUTION_ERROR), {

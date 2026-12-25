@@ -70,7 +70,7 @@ def call_engine(workspace: Path, requests: Iterable[dict[str, Any]], *, timeout:
     command = [node, str(engine), "--serve"]
     payload = "".join(json.dumps(request, separators=(",", ":")) + "\n" for request in requests)
     try:
-        completed = subprocess.run(
+        completed = subprocess.run(  # noqa: S603 - explicit list argv, no shell
             command,
             cwd=workspace,
             env=_environment(workspace),
@@ -96,7 +96,7 @@ def call_engine_with_acceptance(workspace: Path, preview: dict[str, Any], *, tim
     command = [node, str(engine), "--serve"]
     process: subprocess.Popen[str] | None = None
     try:
-        process = subprocess.Popen(
+        process = subprocess.Popen(  # noqa: S603 - explicit list argv, no shell
             command,
             cwd=workspace,
             env=_environment(workspace),
@@ -106,8 +106,8 @@ def call_engine_with_acceptance(workspace: Path, preview: dict[str, Any], *, tim
             text=True,
             bufsize=1,
         )
-        assert process.stdin is not None
-        assert process.stdout is not None
+        if process.stdin is None or process.stdout is None:
+            raise ExecutionError("deliberation subprocess pipes unavailable")
         preview_turn = dict(preview)
         preview_turn.pop("acceptSuccessor", None)
         preview_turn.pop("successorAcceptanceToken", None)
@@ -155,7 +155,7 @@ def run_engine_passthrough(workspace: Path) -> int:
     """Run the engine's native interactive serve mode with inherited stdio."""
     node, engine = ensure_node_engine(workspace)
     try:
-        return subprocess.run(
+        return subprocess.run(  # noqa: S603 - explicit list argv, no shell
             [node, str(engine), "--serve"],
             cwd=workspace,
             env=_environment(workspace),

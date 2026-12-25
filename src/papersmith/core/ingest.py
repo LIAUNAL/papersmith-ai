@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ..bridges.python import mapped_returncode, run_script
-from ..core.exit_codes import EXECUTION_ERROR, USER_ERROR
+from ..core.exit_codes import USER_ERROR
 from ..errors import ExecutionError, UserError
 from . import fs
 
@@ -40,7 +40,7 @@ NON_PDF_ROUTES = (
 )
 
 
-def classify_source(source: str) -> dict[str, str]:
+def classify_source(source: str) -> dict[str, str]:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     """Classify local/PDF/arXiv/OpenReview inputs without network access."""
     parsed = urllib.parse.urlparse(source)
     if parsed.scheme not in {"http", "https"}:
@@ -71,10 +71,16 @@ def classify_source(source: str) -> dict[str, str]:
         f"URL must point to a PDF, arXiv /abs or /pdf route, or an OpenReview forum: {NON_PDF_ROUTES}")
 
 
+def _http_request(url: str) -> urllib.request.Request:
+    if urllib.parse.urlparse(url).scheme not in {"http", "https"}:
+        raise UserError(f"unsupported URL scheme: {url}")
+    return urllib.request.Request(url, headers={"User-Agent": "papersmith/0.1"})  # noqa: S310 - scheme validated above as http/https
+
+
 def _download(url: str, destination: Path) -> None:
-    request = urllib.request.Request(url, headers={"User-Agent": "papersmith/0.1"})
+    request = _http_request(url)
     try:
-        with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
+        with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:  # noqa: S310 - scheme validated in _http_request
             shutil.copyfileobj(response, output)
     except (OSError, urllib.error.URLError) as exc:
         raise ExecutionError(f"could not download literature source: {exc}") from exc
@@ -86,9 +92,9 @@ def _openreview_pdf(url: str) -> tuple[str, str]:
     if not identifier:
         raise UserError("OpenReview forum URL has no id query parameter")
     api = f"https://api2.openreview.net/notes?id={urllib.parse.quote(identifier)}"
-    request = urllib.request.Request(api, headers={"User-Agent": "papersmith/0.1"})
+    request = _http_request(api)
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - scheme validated in _http_request
             payload = json.loads(response.read().decode("utf-8"))
     except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
         raise ExecutionError(f"could not resolve OpenReview PDF: {exc}") from exc

@@ -12,10 +12,10 @@ before advancing to manuscript drafting.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from pathlib import Path
-from typing import Any
 
 from ..errors import UserError
 from .exit_codes import SUCCESS
@@ -30,12 +30,10 @@ def _get_novelty_gate(root: Path | None = None):
     candidates: list[Path] = []
     if root:
         candidates.append(root / "skills" / "_core" / "results" / "novelty_gate.py")
-    try:
+    with contextlib.suppress(Exception):
         from ..kit import resolve_kit_root
         kit_root = resolve_kit_root()
         candidates.append(kit_root / "skills" / "_core" / "results" / "novelty_gate.py")
-    except Exception:
-        pass
 
     # Repo fallback (when running directly from a papersmith-ai clone)
     repo_cand = Path(__file__).resolve().parents[3] / "skills" / "_core" / "results" / "novelty_gate.py"

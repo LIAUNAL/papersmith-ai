@@ -255,7 +255,9 @@ def run_streaming(argv: Sequence[str], *, report: "Reporter",
     pipe: "queue.Queue[str | None]" = queue.Queue()
 
     def pump() -> None:
-        assert process.stdout is not None
+        if process.stdout is None:
+            pipe.put(None)
+            return
         for line in process.stdout:
             pipe.put(line.rstrip("\n"))
         pipe.put(None)

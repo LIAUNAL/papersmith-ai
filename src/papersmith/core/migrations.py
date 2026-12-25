@@ -592,7 +592,7 @@ class AstaConnectorRoles(Migration):
     def _stamped(self, workspace: Path) -> bool:
         return fs.is_regular_file(workspace / self.STAMP)
 
-    def _probe(self, workspace: Path) -> dict | None:
+    def _probe(self, workspace: Path) -> dict | None:  # noqa: C901 - pre-existing orchestration complexity outside H-01
         """``{lines, roles, resolution, discovery}`` or ``None`` when there is
         nothing this migration may touch. ``resolution``/``discovery`` are
         ``"insert"``, ``"named"`` (already names asta), ``"custom"`` or ``None``
@@ -695,7 +695,8 @@ class AstaConnectorRoles(Migration):
             try:
                 parsed = yamllite.loads(text.replace("\r\n", "\n"))
                 roles = parsed["paper_writing"]["roles"]
-                assert all(roles[role][0] == "asta" for role, _ in edits)
+                if not all(roles[role][0] == "asta" for role, _ in edits):
+                    raise ValueError("edited roles verification failed")
             except Exception as exc:  # noqa: BLE001 - never write what does not read back
                 return [], [f"{self.CONFIG} was left unchanged: the edited roles did not read back ({exc})"]
             if not fs.replace_bytes(workspace / self.CONFIG, text.encode("utf-8")):

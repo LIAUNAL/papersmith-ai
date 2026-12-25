@@ -116,7 +116,7 @@ def _parse_scalar(text: str, line: int):
     return _coerce_plain(text)
 
 
-def _parse_flow_sequence(text: str, line: int) -> list:
+def _parse_flow_sequence(text: str, line: int) -> list:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     inner = text[1:-1].strip()
     if not inner:
         return []

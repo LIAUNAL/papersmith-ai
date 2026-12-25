@@ -100,7 +100,7 @@ def find_cli() -> str | None:
 def cli_version(executable: str) -> str | None:
     env = {key: os.environ[key] for key in ("PATH", "HOME") if os.environ.get(key)}
     try:
-        completed = subprocess.run([executable, *VERSION_ARGS], env=env, stdin=subprocess.DEVNULL,
+        completed = subprocess.run([executable, *VERSION_ARGS], env=env, stdin=subprocess.DEVNULL,  # noqa: S603 - explicit list argv, no shell
                                    capture_output=True, text=True, timeout=VERSION_TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError):
         return None
@@ -116,7 +116,7 @@ def signed_in(executable: str, config_dir: Path) -> tuple[str, str]:
     discarded unread.
     """
     try:
-        completed = subprocess.run(cli_argv(executable, config_dir, STATUS_ARGS),
+        completed = subprocess.run(cli_argv(executable, config_dir, STATUS_ARGS),  # noqa: S603 - explicit list argv, no shell
                                    env=child_env(config_dir), stdin=subprocess.DEVNULL,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                    timeout=STATUS_TIMEOUT_SECONDS)
@@ -200,7 +200,7 @@ def run_login(args) -> int:
     if env["note"]:
         print(f"note: {env['note']}")
     print(f"running: {shell_command(config_dir)}", flush=True)
-    completed = subprocess.run(cli_argv(executable, config_dir, LOGIN_ARGS), env=child_env(config_dir))
+    completed = subprocess.run(cli_argv(executable, config_dir, LOGIN_ARGS), env=child_env(config_dir))  # noqa: S603 - explicit list argv, no shell
     if completed.returncode != 0:
         print(f"the Colab CLI exited {completed.returncode}; nothing was signed in. "
               f"Retry with `smith colab login --owner {member['owner']}`.")

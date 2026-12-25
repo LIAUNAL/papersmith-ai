@@ -124,7 +124,7 @@ def spawn(argv: list[str], *, cwd: Path, timeout: float | None = None) -> ChildR
     env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     env.setdefault("PYTHONUNBUFFERED", "1")
     try:
-        completed = subprocess.run(
+        completed = subprocess.run(  # noqa: S603 - explicit list argv, no shell
             argv,
             cwd=str(cwd),
             env=env,

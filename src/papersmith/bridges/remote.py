@@ -16,7 +16,7 @@ OPERATION_MAP = {
 }
 
 
-def command_args(args) -> list[str]:
+def command_args(args) -> list[str]:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     operation = OPERATION_MAP.get(args.operation)
     if operation is None:
         raise UserError(f"unsupported remote operation: {args.operation}")

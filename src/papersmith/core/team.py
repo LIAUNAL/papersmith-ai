@@ -76,7 +76,7 @@ def load(root: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as exc:
-        raise UserError(f"{TEAM_FILE} is not valid JSON ({exc}); fix or remove it by hand")
+        raise UserError(f"{TEAM_FILE} is not valid JSON ({exc}); fix or remove it by hand") from None
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("members"), list):
         raise UserError(f"{TEAM_FILE} is not a schema {SCHEMA} team registry; fix or remove it by hand")
     return data
@@ -145,7 +145,7 @@ def _make_private_dir(path: Path) -> None:
         os.chmod(path, 0o700)
 
 
-def add_member(root: Path, *, owner: str, name: str, kaggle: str | None = None,
+def add_member(root: Path, *, owner: str, name: str, kaggle: str | None = None,  # noqa: C901 - pre-existing orchestration complexity outside H-01
                colab: bool = False, tier: str | None = None, attest: bool = False,
                email: str | None = None, today: str | None = None) -> dict[str, Any]:
     if not attest:
@@ -230,7 +230,7 @@ def stored_kaggle_usernames(root: Path) -> list[str]:
     if not script.is_file():
         return []
     try:
-        completed = subprocess.run([sys.executable, str(script), "list", "--json"], cwd=root,
+        completed = subprocess.run([sys.executable, str(script), "list", "--json"], cwd=root,  # noqa: S603 - explicit list argv, no shell
                                    capture_output=True, text=True, timeout=KAGGLE_LIST_TIMEOUT_SECONDS)
         payload = json.loads(completed.stdout) if completed.returncode == 0 else {}
     except (OSError, ValueError, subprocess.SubprocessError):

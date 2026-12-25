@@ -266,8 +266,10 @@ def _skill_rows(root: Path, wiring: dict[str, Any], tools: list[str]) -> list[di
         if skill.get("state") != "WIRED":
             rows.append(_row("skills", name, "fail", f"{skill.get('path')} absent"))
             continue
-        unprojected = _missing_projections(
-            root, tools, lambda tool: f"{links[tool]}/{name}/SKILL.md" if tool in links else None)
+        def _skill_target(tool: str, _name: str = name) -> str | None:
+            return f"{links[tool]}/{_name}/SKILL.md" if tool in links else None
+
+        unprojected = _missing_projections(root, tools, _skill_target)
         cli = clis.get(name)
         problems = []
         if unprojected:
@@ -296,8 +298,10 @@ def _agent_rows(root: Path, wiring: dict[str, Any], tools: list[str]) -> list[di
             rows.append(_row("agents", name, "fail", agent.get("detail") or "absent"))
             continue
         problems = [] if state == "WIRED" else [agent.get("detail") or str(state)]
-        unprojected = _missing_projections(
-            root, tools, lambda tool: f"{AGENT_DIRS[tool]}/{name}.md" if tool in AGENT_DIRS else None)
+        def _agent_target(tool: str, _name: str = name) -> str | None:
+            return f"{AGENT_DIRS[tool]}/{_name}.md" if tool in AGENT_DIRS else None
+
+        unprojected = _missing_projections(root, tools, _agent_target)
         if unprojected:
             problems.append("not projected to " + ", ".join(unprojected))
         rows.append(_row("agents", name, "warn" if problems else "ok",
@@ -390,7 +394,7 @@ def load_backend(root: Path) -> tuple[dict[str, Any] | None, str | None]:
         return None, "skills/_core/command_center/doctor_view.py is absent: run `smith upgrade`"
     interpreter = workspace_interpreter(root)
     try:
-        done = subprocess.run(
+        done = subprocess.run(  # noqa: S603 - explicit list argv, no shell
             [interpreter, "-m", "skills._core.command_center.doctor_view", str(root)],
             cwd=str(root), capture_output=True, text=True, timeout=BACKEND_TIMEOUT_SECONDS)
     except (OSError, subprocess.TimeoutExpired) as exc:

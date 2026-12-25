@@ -83,7 +83,7 @@ def validate_tools(tools: list[str] | tuple[str, ...]) -> list[str]:
     return canonical
 
 
-def validate_papersmith_yaml(data: Any, *, require_compute: bool = True) -> dict:
+def validate_papersmith_yaml(data: Any, *, require_compute: bool = True) -> dict:  # noqa: C901 - pre-existing orchestration complexity outside H-01
     """Validate the orchestrator-owned portion of ``papersmith.yaml``."""
     root = _mapping(data, "papersmith.yaml")
     if "version" in root and root["version"] != "1":
