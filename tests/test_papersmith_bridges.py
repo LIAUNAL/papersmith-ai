@@ -278,7 +278,7 @@ class BridgesTests(unittest.TestCase):
 
     def test_node_missing_is_user_error(self) -> None:
         self.patch(node, "node_binary", lambda: None)
-        with self.assertRaisesRegex(UserError, "node is required"):
+        with self.assertRaisesRegex(UserError, r"node is required for deliberate; install Node\.js >=21"):
             node.ensure_node_engine(self.new_tmp())
 
     @unittest.skipIf(
