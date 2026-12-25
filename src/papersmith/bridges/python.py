@@ -47,8 +47,12 @@ def script_environment(extra: dict[str, str] | None = None) -> dict[str, str]:
     return environment
 
 
+#: Default safety timeout (seconds) for ``run_script`` child processes.
+DEFAULT_SCRIPT_TIMEOUT: float = 300.0
+
+
 def run_script(workspace: Path, script: str | Path, args: Sequence[str] = (), *,
-               prefer_micromamba: bool = False, timeout: float | None = None,
+               prefer_micromamba: bool = False, timeout: float | None = DEFAULT_SCRIPT_TIMEOUT,
                env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     """Run a workspace-relative Python script with list-based argv."""
     root = workspace.expanduser().resolve()
