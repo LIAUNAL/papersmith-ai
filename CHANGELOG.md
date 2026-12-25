@@ -11,6 +11,52 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.14
+
+### Added
+
+- **The citation cadence is a rule of every contract, and `verify` reads it.** A
+  source is cited where its section first uses it, once per section and in at
+  most three sections, tables and figures apart; a later sentence on the same
+  work refers back in words or points to the section that introduced it. No
+  paragraph of the introduction or the related work goes uncited, except the
+  contribution list, the roadmap, the preamble, the closing and the lead-in of a
+  table. Two warnings report the rest: `repeated-citation` and
+  `uncited-paragraph`. `citation_policy.cite_once` stays the stricter opt-in.
+- **Short notes and full subsections in the results.** `long-float-note` reports
+  a table or figure note of more than 60 words, about three lines, and
+  `short-subsection` a results subsection of one or two paragraphs.
+- **Three more warnings from the same round.** `unexplained-dash` reports a table
+  dash that neither the caption nor the note explains, `undefined-unit` an
+  abbreviated unit (`pp`, `bps`) printed before it is spelled out or in a float
+  that does not spell it out, and `conclusion-paragraphs` conclusions of more
+  than five paragraphs. The results contract also asks that a rank or a count can
+  be checked in the float it cites. None of the seven changes `clean`.
+
+### Changed
+
+- **The introduction's block 5 cites what it names.** A comparison method, a
+  dataset or an instrument named there carries its reference unless an earlier
+  paragraph already cites it, so the block now runs under the `resolution`
+  regime and `write` asks for its evidence set.
+- **Units are spelled out.** The results contract asks for an abbreviated unit to
+  be written in full at its first use and in every float that prints it.
+- **The conclusions take four paragraphs by default**: the proposal, the findings,
+  the consequence and the future work. Findings of several contributions share a
+  paragraph instead of taking one each.
+- The redactor and the paper reviewer apply these rules, and the Spanish copies
+  of the contracts and caztor's guides carry them.
+
+
+### Fixed
+
+- **`proposal-implementation` reads a repository that lives under a hidden
+  folder.** Its notebooks and undeclared records were skipped when any folder
+  above the clone started with a dot; only hidden folders inside it are skipped now.
+- Four tests no longer fail on a loaded machine: the cost of the paper clusters is
+  checked by its growth, and the Colab launch, the keyless deliberation session
+  and Caztor's project switch wait longer for their processes.
+
 ## 0.92.13
 
 ### Added
