@@ -11,7 +11,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from ..core.exit_codes import map_child_rc
 from ..errors import UserError
 from .python import emit_result, run_script
 

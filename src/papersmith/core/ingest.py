@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ..bridges.python import mapped_returncode, run_script
-from ..core.exit_codes import EXECUTION_ERROR, USER_ERROR
+from ..core.exit_codes import USER_ERROR
 from ..errors import ExecutionError, UserError
 from . import fs
 
@@ -44,25 +44,25 @@ def classify_source(source: str) -> dict[str, str]:
     """Classify local/PDF/arXiv/OpenReview inputs without network access."""
     parsed = urllib.parse.urlparse(source)
     if parsed.scheme not in {"http", "https"}:
-        path = Path(source)
-        if path.suffix.lower() != ".pdf":
+        local_path = Path(source)
+        if local_path.suffix.lower() != ".pdf":
             raise UserError(f"ingest source must be a PDF path: {NON_PDF_ROUTES}")
-        return {"kind": "file", "url": "", "slug": _slug(path.stem)}
+        return {"kind": "file", "url": "", "slug": _slug(local_path.stem)}
     host = parsed.netloc.lower()
-    path = parsed.path.rstrip("/")
+    url_path = parsed.path.rstrip("/")
     if "arxiv.org" in host:
-        if path.startswith("/abs/"):
-            identifier = path.removeprefix("/abs/")
+        if url_path.startswith("/abs/"):
+            identifier = url_path.removeprefix("/abs/")
             return {"kind": "url", "url": f"https://arxiv.org/pdf/{identifier}.pdf", "slug": _slug(identifier)}
-        if path.startswith("/pdf/"):
-            identifier = path.removeprefix("/pdf/")
+        if url_path.startswith("/pdf/"):
+            identifier = url_path.removeprefix("/pdf/")
             if not identifier.endswith(".pdf"):
                 identifier += ".pdf"
             return {"kind": "url", "url": f"https://arxiv.org/pdf/{identifier}", "slug": _slug(identifier.removesuffix(".pdf"))}
     if "openreview.net" in host:
-        if path.startswith("/pdf") or path.endswith(".pdf"):
-            return {"kind": "url", "url": source, "slug": _slug(parsed.query or Path(path).stem)}
-        if path == "/forum" and urllib.parse.parse_qs(parsed.query).get("id"):
+        if url_path.startswith("/pdf") or url_path.endswith(".pdf"):
+            return {"kind": "url", "url": source, "slug": _slug(parsed.query or Path(url_path).stem)}
+        if url_path == "/forum" and urllib.parse.parse_qs(parsed.query).get("id"):
             identifier = urllib.parse.parse_qs(parsed.query)["id"][0]
             return {"kind": "openreview", "url": source, "slug": _slug(identifier)}
     if Path(parsed.path).suffix.lower() == ".pdf":

@@ -8,21 +8,20 @@ from typing import Sequence
 
 from ..errors import SourceError, UserError
 from ..generators import (
+    FOREIGN_AGENT_FILES,
+    PI_SETTINGS_FILE,
     RETIRED_STATIC,
     UNSYNCHRONIZED,
     apply_generated,
     context_for_workspace,
+    ensure_mcp_servers,
     read_workspace_version,
     render_files,
-    PI_SETTINGS_FILE,
-    ensure_mcp_servers,
     seed_pi_settings,
-    FOREIGN_AGENT_FILES,
 )
 from ..kit import resolve_and_validate_origin
 from ..schema import validate_tools
-from . import kaggle_mcp
-from . import config, fs, manifest, migrations, provenance, wiring
+from . import config, fs, kaggle_mcp, manifest, migrations, provenance, wiring
 from .exit_codes import EXECUTION_ERROR
 
 #: Dynamic rendered outputs — one file per discovered skill, so their membership

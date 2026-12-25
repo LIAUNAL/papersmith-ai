@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ..bridges.python import run_script
 from ..core.exit_codes import EXECUTION_ERROR, SUCCESS
-from ..errors import ExecutionError, UserError
+from ..errors import UserError
 from . import config
 
 

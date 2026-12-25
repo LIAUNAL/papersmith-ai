@@ -245,7 +245,11 @@ def run_status(args) -> int:
         print("No team owner lists a Colab account; add one with "
               "`smith team add --owner <slug> --name \"<display>\" --colab --colab-tier <tier> --attest`.")
     for row in rows:
-        signed = {"yes": "signed in", "no": "not signed in"}.get(row["signedIn"], "sign-in unknown")
+        signed_in_state = row.get("signedIn")
+        signed = {"yes": "signed in", "no": "not signed in"}.get(
+            signed_in_state if isinstance(signed_in_state, str) else "",
+            "sign-in unknown",
+        )
         split = "split campaigns: eligible" if row["splitCampaignEligible"] else \
             "split campaigns: not eligible (free tier: interactive work only)"
         print(f"  {row['owner']}: {signed} ({row['detail']}); tier {row['tier']}; {split}")

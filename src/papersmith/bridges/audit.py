@@ -5,11 +5,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from ..core import manifest
-from ..core import paper_qa
+from ..core import fs, manifest, paper_qa
 from ..core.exit_codes import DRIFT_ERROR, SUCCESS
 from ..errors import UserError
-from ..core import fs
 from ..generators import (
     ALL_TOOLS,
     RETIRED_STATIC,

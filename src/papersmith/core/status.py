@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -352,8 +352,9 @@ def run_cli(args) -> int:
     snapshot["update"] = release.notice()
     if getattr(args, "verbose", False):
         print_notes(snapshot["framework"]["generator_notes"])
-    if release.message() and not args.as_json:
-        print_notes([release.message()])
+    notice_message = release.message()
+    if notice_message and not args.as_json:
+        print_notes([notice_message])
     if args.as_json:
         print(json.dumps(snapshot, indent=2, sort_keys=True))
     else:

@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import argparse
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 from ..core.exit_codes import EXECUTION_ERROR, SUCCESS, USER_ERROR
-from ..errors import ExecutionError, PapersmithError, UserError
+from ..errors import UserError
 from .node import call_engine, call_engine_with_acceptance, run_engine_passthrough
 
 ACTION_OPERATIONS = {
@@ -67,9 +65,9 @@ def build_request(args) -> dict[str, Any]:
     operation = ACTION_OPERATIONS.get(action, action.upper())
     if operation not in REAL_OPERATIONS:
         raise UserError(f"unsupported deliberate action: {action}")
-    request: dict[str, Any] = {"operation": operation}
+    payload: dict[str, Any] = {"operation": operation}
     if args.instruction is not None:
-        request["instruction"] = args.instruction
+        payload["instruction"] = args.instruction
     elif operation not in {"STATUS", "RESOLVE_TARGET"}:
         raise UserError(f"--instruction is required for deliberate action {action}")
     if operation == "ADOPT_INITIAL_REVISION" and args.revision is None:
@@ -78,33 +76,33 @@ def build_request(args) -> dict[str, Any]:
         raise UserError(f"--revision is required for deliberate action {action}: "
                         "the .md file in proposals/ to adopt as v1")
     if args.revision is not None:
-        request["sourceFilename"] = args.revision
+        payload["sourceFilename"] = args.revision
     if args.query:
         if len(args.query) == 1:
-            request["query"] = args.query[0]
+            payload["query"] = args.query[0]
         else:
-            request["queries"] = [{"query": query} for query in args.query]
+            payload["queries"] = [{"query": query} for query in args.query]
     if args.selected_entry_id:
         if len(args.selected_entry_id) == 1:
-            request["selectedEntryId"] = args.selected_entry_id[0]
+            payload["selectedEntryId"] = args.selected_entry_id[0]
         else:
-            request["selectedEntryIds"] = list(args.selected_entry_id)
+            payload["selectedEntryIds"] = list(args.selected_entry_id)
     if args.decisions is not None:
         decisions = _json_file(args.decisions)
         if not isinstance(decisions, list):
             raise UserError("--decisions must point to a JSON array")
-        request["resolvedDecisions"] = decisions
+        payload["resolvedDecisions"] = decisions
     if args.accept:
-        request["acceptSuccessor"] = True
+        payload["acceptSuccessor"] = True
     if args.acceptance_token is not None:
-        request["successorAcceptanceToken"] = args.acceptance_token
+        payload["successorAcceptanceToken"] = args.acceptance_token
     if args.withdrawal_operation_id is not None:
-        request["withdrawalOperationId"] = args.withdrawal_operation_id
+        payload["withdrawalOperationId"] = args.withdrawal_operation_id
     if args.withdrawal_reason is not None:
-        request["withdrawalReason"] = args.withdrawal_reason
+        payload["withdrawalReason"] = args.withdrawal_reason
     if args.prior_conclusion is not None:
-        request["priorConclusion"] = args.prior_conclusion
-    return request
+        payload["priorConclusion"] = args.prior_conclusion
+    return payload
 
 
 def _response_code(responses: list[dict[str, Any]]) -> int:
