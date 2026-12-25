@@ -751,6 +751,7 @@ def run_publish_pages(args, workspace: Path, interpreter: str) -> int:
         code = _run_child(argv, workspace)
         if code != SUCCESS or not (site / "snapshot" / "manifest.json").is_file():
             raise UserError("the snapshot export failed, so nothing was published")
+        short_pdf = pages.add_short_pdf(site)
         summary = pages.site_summary(site)
         print(f"{prog} ui: about to publish a read-only snapshot of {workspace.name} to the "
               f"{branch} branch of {owner}/{repo} ({remote})")
@@ -771,6 +772,8 @@ def run_publish_pages(args, workspace: Path, interpreter: str) -> int:
     print(f"{prog} ui: pushed {sha[:12]} to {remote} {branch}")
     ok, site_url = pages.ensure_pages(owner, repo, branch)
     print(f"{prog} ui: site: {site_url}")
+    if short_pdf:
+        print(f"{prog} ui: paper: {site_url.rstrip('/')}/{pages.SHORT_PDF}")
     print(f"{prog} ui: GitHub Pages takes a minute or two to build the site after a push")
     return SUCCESS if ok else USER_ERROR
 

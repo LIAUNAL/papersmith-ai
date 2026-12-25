@@ -69,7 +69,8 @@ state. Do not rebuild the board's artifacts by hand before publishing;
    branch with `--force`, and makes Pages serve that branch (`gh api
    repos/<owner>/<repo>/pages`: created when missing, repointed when it
    serves another branch).
-4. **Report** the site URL the command printed and that GitHub takes a minute
+4. **Report** the site URL the command printed, the paper's own short address when it
+   printed one (`<site>/paper.pdf`, the snapshot's copy of `paper/main.pdf`), and that GitHub takes a minute
    or two to build it. If `gh` is missing or not authenticated, the branch is
    still published: relay the exact `gh api ... /pages` command it printed so
    the operator enables Pages once.

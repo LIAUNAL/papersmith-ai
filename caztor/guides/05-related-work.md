@@ -196,6 +196,7 @@ this section is the formulation.
 - The closing paragraph missing.
 - Fronts named in the closing that do not match the number of blocks.
 - The synthesis artefact missing.
+- A work of the synthesis table shown by its citation alone: its cell opens with the name or key concept of the work, then the citation.
 - An artefact whose dimensions are not the properties the proposal declares.
 - Dimensions named only in the table header and not in the body.
 - An artefact that appears before any reference to it, or that nothing references at

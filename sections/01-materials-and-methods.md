@@ -139,7 +139,7 @@ that tie is what keeps the section from re-arguing the paper.
 | 1 — The dataset, when this section owns it | 1 or 2 | 3–12 | 300–1000 | the application named in the motivation; the datasets it named |
 | Problem setup (opens the formal part) | 0 or 1 | 1–4 | 80–350 | the problem, formalized |
 | 2 — The borrowed machinery | 1 to 3, one per pillar | 3–12 each | 180–1480 | the pillars, one to one, in the introduction's order |
-| 3 — **The proposal** | 1 to 3, one per contribution or one with the roster | 3–12 each | 380–1420 | the novelty: each contribution, under the property it delivers |
+| 3 — **The proposal** | one per contribution, up to four; or one with the roster | 3–12 each | 380–1420 | the novelty: each contribution, under the property it delivers |
 
 **What never appears here:** the motivation (zero sentences), the evaluation of the
 proposal, and anything measured. Training, hyperparameter search, metrics, baselines,
@@ -236,8 +236,11 @@ leaking in.
 
 ## Slot 3 — The proposal
 
-Always last. The least cited part of the paper. One to three subsections: one per
-contribution, or one that carries them all and closes on the roster.
+Always last. The least cited part of the paper. One subsection per contribution, up
+to four, titled with the contribution's name: this is the default, and it closes on the
+pointer and the diagram with no numbered list after the last equation. One subsection
+that carries them all and closes on the roster is the exception, for contributions too
+short to stand alone.
 
 **Interpretability is a contribution of this section when the paper claims it.** Its
 mechanism — the attribution map, the relevance score, the readable parameter — is

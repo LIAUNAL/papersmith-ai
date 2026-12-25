@@ -78,6 +78,10 @@ One block's draft and its section contract. You re-read every time.
    paragraphs, and sentence pairs whose content words overlap by 60% or
    more. Report each with every location; decide nothing about which copy
    to keep.
+   Report too, with `verify`'s `word-echo` and `list-outside-contributions`
+   findings when the caller passes them: a content word carried through
+   consecutive sentences or items, a contribution item that restates its
+   announcing paragraph, and a list where a paragraph would carry the content.
 5. **Plain reading**: list every phrase a reader outside the project could
    not restate in their own words after one reading, quoted, with a plainer
    version beside it. Look for a verdict compressed into a noun phrase

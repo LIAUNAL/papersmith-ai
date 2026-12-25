@@ -107,16 +107,17 @@ class BackMatterTests(unittest.TestCase):
         self.assertNotIn("optional", self.blocks["bm-ai-use-declaration"])
         self.assertIn("**Always present.**", self.text)
 
-    def test_the_venue_templates_are_quoted_verbatim(self) -> None:
+    def test_the_venue_wordings_carry_the_framework_sentence(self) -> None:
         flat = " ".join(self.text.split())
         for template in (
             "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
-            "During the preparation of this work the author(s) used [NAME OF TOOL / SERVICE] in order to "
-            "[REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed "
-            "and take(s) full responsibility for the content of the published article.",
-            "During the preparation of this manuscript/study, the author(s) used [tool name, version "
-            "information] for the purposes of [description of use]. The authors have reviewed and edited the "
-            "output and take full responsibility for the content of this publication.",
+            "During the preparation of this work the authors used AI agents orchestrated by the > papersmith "
+            "framework~\\cite{perezrosero2026papersmith}",
+            "After using papersmith, the authors > reviewed and edited the content as needed at its approval gates",
+            "During the preparation of this manuscript/study, the authors used AI agents orchestrated by the "
+            "papersmith framework~\\cite{perezrosero2026papersmith}",
+            "The authors have reviewed and edited the output at its approval gates and take full responsibility "
+            "for the content of this publication.",
         ):
             with self.subTest(template=template[:40]):
                 self.assertIn(template, flat)

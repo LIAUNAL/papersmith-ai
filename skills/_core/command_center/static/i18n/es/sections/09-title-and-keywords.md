@@ -107,6 +107,9 @@ serie de términos de igual rango se lee como modificador del último.
 Ningún número, ningún porcentaje, ningún comparativo, ninguna afirmación de superioridad. El título enuncia
 qué es la cosa, no qué tan bien le fue.
 
+Tampoco ninguna coma: un título es un solo sintagma nominal, y una serie de términos unidos por
+comas se lee como una lista de partes. Lo que no cabe va a las palabras clave.
+
 Mayúsculas de título (Title Case), con preposiciones y artículos en minúscula.
 
 ## Palabras clave
@@ -206,6 +209,7 @@ acrónimo aparece en el resumen y en el cuerpo.
 - Ningún mecanismo nombrado.
 - Ninguna tarea nombrada.
 - Un número, un porcentaje o una afirmación de superioridad.
+- [block: title] Una coma en el título.
 - [block: title] Un acrónimo en el título sin dos puntos, o uno que el resumen no desarrolla.
 - Un dominio o lugar nombrado cuando el trabajo no está ligado a él.
 - Un guion corto donde los términos de igual rango en una serie necesitan una raya media.

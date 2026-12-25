@@ -279,3 +279,5 @@ La sección matemática llega a este bloque ya transpuesta, como las propias con
   revés.
 - Una figura, una tabla o una ecuación.
 - Un ítem sobre una prueba intermedia, un piloto o una ronda de iteración que no llegó a ser un experimento definitivo del artículo.
+- Un diseño final elegido con los resultados de la evaluación ya conocidos, sin una oración aquí
+  que lo diga.

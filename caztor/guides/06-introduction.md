@@ -326,6 +326,9 @@ It is a fixed formula:
 - Block 3 written as a summary of a Related Work section that does not yet exist.
 - A panorama paragraph added to the introduction.
 - The count announced in 4a not matching the number of items in 4b.
+- An item that restates the paragraph of 4a, or one content word
+  carried through consecutive sentences or items: the paragraph gives the idea, each item
+  adds what its component does.
 - The list in 4b differing in count, order, or naming from the components of the
   methods section.
 - A contribution motivated by no problem in block 2.

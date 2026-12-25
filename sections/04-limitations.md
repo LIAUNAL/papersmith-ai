@@ -280,3 +280,5 @@ The mathematical section reaches this block already transposed, as the methods s
 - A figure, a table, or an equation.
 - An item about an intermediate test, pilot or iteration round that did not become a
   definitive experiment of the paper.
+- A final design chosen with the evaluation results already known, and no sentence here
+  that says so.

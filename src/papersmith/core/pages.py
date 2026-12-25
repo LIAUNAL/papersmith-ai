@@ -34,6 +34,8 @@ from ..errors import UserError
 
 DEFAULT_BRANCH = "gh-pages"
 DEFAULT_REMOTE = "origin"
+#: The paper, beside the dashboard, at ``<site>/paper.pdf``.
+SHORT_PDF = "paper.pdf"
 
 #: ``https://github.com/o/r(.git)``, ``ssh://git@github.com/o/r.git``,
 #: ``git@github.com:o/r.git``. Anything else is not a GitHub remote.
@@ -96,6 +98,30 @@ def site_summary(site: Path) -> dict:
     except (OSError, ValueError, AttributeError):
         pass
     return {"files": len(files), "bytes": total, "ai_history": ai_history}
+
+
+def add_short_pdf(site: Path) -> bool:
+    """Serve the snapshot's own paper PDF at ``paper.pdf`` too, an address a
+    reader can type. Only a PDF the snapshot already carries is copied, so
+    nothing new becomes public; ``False`` when it carries none."""
+    try:
+        manifest = json.loads((site / "snapshot" / "manifest.json").read_text(encoding="utf-8"))
+        entries = [(key, manifest["entries"][key]) for key in sorted(manifest["entries"])]
+        entries = [(key, entry) for key, entry in entries if isinstance(entry, dict)]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+    root = (site / "snapshot").resolve()
+    for key, entry in entries:
+        # `/api/pdf?venue=<slug>` is a venue's copy, not the paper.
+        if key.partition("?")[0] != "/api/pdf" or "venue=" in key:
+            continue
+        if entry.get("type") != "application/pdf" or entry.get("status") != 200:
+            continue
+        pdf = site / str(entry.get("file"))
+        if pdf.is_file() and not pdf.is_symlink() and root in pdf.resolve().parents:
+            shutil.copyfile(pdf, site / SHORT_PDF)
+            return True
+    return False
 
 
 def human_size(count: int) -> str:
@@ -231,6 +257,6 @@ def _html_url(text: str) -> str | None:
 
 
 __all__ = [
-    "DEFAULT_BRANCH", "DEFAULT_REMOTE", "parse_github_remote", "remote_url", "site_summary",
+    "DEFAULT_BRANCH", "DEFAULT_REMOTE", "SHORT_PDF", "add_short_pdf", "parse_github_remote", "remote_url", "site_summary",
     "push_snapshot", "ensure_pages", "commit_message", "default_site_url", "pages_commands",
 ]

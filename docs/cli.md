@@ -826,8 +826,9 @@ as a directory. In order, it:
    repository or has no remote of that name;
 2. exports a fresh snapshot with the workspace's own backend into a temporary
    directory outside the workspace (`--snapshot-lang` and `--no-ai-history`
-   apply; the AI history is included by default), and refuses if the export
-   fails;
+   apply; the AI history is included by default), refuses if the export
+   fails, and copies the snapshot's paper PDF, when it has one, to `paper.pdf`
+   at the root, so `<site>/paper.pdf` opens the paper;
 3. prints what it is about to publish: that the site is PUBLIC, whether the
    AI history is included, the file count and size, and that the PDF and
    figures are published as they are; then it asks `[y/N]`, or needs `--yes`

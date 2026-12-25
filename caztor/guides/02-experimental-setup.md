@@ -43,8 +43,8 @@ Each half then makes its own pass through the blocks that follow.
 comparison is swept, each with its structure table — layers, shapes, parameter counts
 — and its citation. The axis is as much part of the protocol as the metric.
 
-**4. The competing methods.** One list item each, one citation each, and where
-possible **its own defining equation**. Do not merely name a baseline: formalize it.
+**4. The competing methods.** Cohesive paragraphs that group them by family, one citation
+each, and where possible **its own defining equation**. Do not merely name a baseline: formalize it.
 A competitor written as an objective leaves no doubt about which version was run.
 
 **5. The quantitative metrics.** Each defined by a numbered equation, with its symbol
@@ -141,6 +141,10 @@ That repetition unit is the only element of execution admitted into the diagram.
 Without it a cell of the diagram cannot be read as a cell of a table. Everything else
 about execution stays in Training Details, which is where it gets consulted.
 
+**Drawn as a flow, never as a table.** Boxes carry a name of a few words or a small
+sketch (a series, a bar, a map), and arrows say what feeds what. A grid of sentences
+with a header row reads as a table: the sentences belong to the text.
+
 **Its obligation to the results section:** every table and every figure there must be
 locatable in this diagram. A reported cell the diagram does not contain is a cell the
 design never declared.
@@ -174,6 +178,8 @@ box appearing in both means one of them is wrong.
 - No leakage-control statement.
 - A result, a measured comparison, or a performance figure.
 - The closing diagram missing.
+- A closing diagram that reads as a table: a grid of sentences joined by few or no arrows.
+- An `itemize` or `enumerate` list where a paragraph carries the same content.
 - A results table or figure that cannot be located in the closing diagram.
 - A box shared between the closing diagram and the methods diagram.
 - Any element of execution in the closing diagram other than the repetition unit.

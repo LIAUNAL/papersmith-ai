@@ -504,6 +504,13 @@ explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna
   escalada a `\textwidth`.
 - Una tabla con reglas verticales, o una tabla cuya leyenda queda debajo de ella.
 - Una ronda, un intento, una corrida piloto, una prueba de concepto o un experimento reemplazado narrado o discutido: solo aparecen los experimentos finales aprobados y sus resultados.
+- La comparación principal leída en más de una ventana de evaluación: los métodos se comparan en una
+  sola ventana de evaluación, o un solo conjunto reservado, y otro periodo entra solo para un
+  análisis que el diseño experimental declaró.
+- Una comparación cerrada sin su resultado (*no claim is made*, *exploratory*): diga qué método
+  tuvo el mejor valor, por cuánto y con qué valor de la prueba; cuando la prueba no separa dos
+  métodos, una oración lo dice. Lo que limita la comparación va una sola vez, en las limitaciones.
+- Una lista `itemize` o `enumerate` donde un párrafo lleva el mismo contenido.
 - Una idea, un modelo o un resultado discutido que ninguna figura ni tabla del artículo muestra.
 - Un párrafo que no sirve a ningún problema ni contribución declarados y que ningún
   bloque de este contrato exige: pasa al suplemento o se elimina.

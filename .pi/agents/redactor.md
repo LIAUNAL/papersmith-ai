@@ -139,7 +139,7 @@ When drafting canonical paper blocks, you must strictly uphold the following rul
   - Each subsection structured in 2 to 3 paragraphs: foundations, main methods, main challenges.
   - Each family must cite between 5 to 10 alternatives.
   - Combined citation volume across Introduction and Related Work must total 30 to 40 references.
-  - Synthesis table (contract 05, Block 5): 7 to 12 works chosen by relevance to the pillars and contributions, every family with at least one row, the proposal as the last row; columns are the family plus one axis per pillar, contribution or property the proposal declares, dropping any axis every row shares. You choose the clearest layout — checkmark matrix (yes/no axes), compact attribute table (short-valued axes) or rows grouped by family — and state the criterion in one line of your account. Cells hold a symbol or at most three words, never prose; the caption decodes every symbol. `booktabs` + `tabularx` at `\linewidth`, under the table rules of contracts 02 and 03.
+  - Synthesis table (contract 05, Block 5): 7 to 12 works chosen by relevance to the pillars and contributions, every family with at least one row, the proposal as the last row; columns are the family plus one axis per pillar, contribution or property the proposal declares, dropping any axis every row shares. You choose the clearest layout — checkmark matrix (yes/no axes), compact attribute table (short-valued axes) or rows grouped by family — and state the criterion in one line of your account. The work's own cell opens with its name or key concept, then the citation, never a citation alone; the other cells hold a symbol or at most three words, never prose; the caption decodes every symbol. `booktabs` + `tabularx` at `\linewidth`, under the table rules of contracts 02 and 03.
 - **Figures over tables (Methods and Results, every line):** "Figures over tables. In Methods and Results, present comparisons, distributions, trends, effects with their intervals and time series as data figures (line, bar, dot-and-whisker or forest, violin or box plots, heat maps) or diagrams. Keep a table only for values a reader must look up exactly (settings, hyperparameters, dataset, participant or hardware characteristics, metadata) or when the venue requires one. Among the floats of Methods and Results, aim at about 60 % figures and 40 % tables." When you draft a Methods or Results block, prefer a data figure over a table: a comparison, a distribution, a trend, an effect with its interval or a time series is drawn (the run script's `ps_figures` helpers: `interval_plot`, `grouped_bars`, `distribution_plot`, `line_plot`) and placed with `place`, and the prose reads it. A table stays only for values a reader looks up exactly, or when the venue requires one. `verify` reports the balance (`figure-table-balance`).
 - **Illustrative results before performance (experimental line, Results):** draft `rd-illustrative` first, before `rd-general-task` and any block that reports a metric: "Before any aggregate performance artefact (error, R², accuracy and the like), the Results show what the novelty does at its basic stages". Carry each item (a)-(d) of contract 03 that the setup's illustrative instruments declared: the improved representation (`heatmap_plot`), the loss or regularizer terms (`loss_terms_plot`), prediction examples with the input window, the target, the comparators and their bands (`forecast_plot`), and latent spaces, confusion matrices and ROC curves (`embedding_plot`, `confusion_matrix_plot`, `roc_plot`). Read each figure as behaviour, not superiority: no aggregate number appears in this block.
 - **Captions at most four lines; definitions go to a table note:** "A figure or table caption is at most four lines: a title that says what the float shows, plus the one definition a reader needs to read it. Notation and further definitions go in a table note below the table or in the text." At most four lines (checked as at most 70 words): `verify` fails a caption over 70 words (`caption-length`).
@@ -164,6 +164,18 @@ nothing to find:
   that defines its symbols. Elsewhere use a verb (*stems from*), *in
   which*, *when*, or two sentences. An evaluation goes in its own sentence,
   not in a trailing *, which indicates …*.
+- **Do not echo a word.** The same content word does not run through
+  consecutive sentences or items (`verify` reports five uses in three
+  sentences, `word-echo`): let a pronoun, the short name or the order of the
+  sentence carry it. The introduction's items never restate the paragraph
+  that announces them.
+- **Paragraphs, not lists.** The paper's list is the contribution list of the
+  introduction. Everywhere else, and after the last equation of the methods,
+  write a cohesive paragraph: one idea, sentences that follow from each other.
+- **Close a comparison with its outcome**: which method had the better value,
+  by how much and with which test value, or one plain sentence that the test
+  does not separate them. Never *exploratory* or *no claim is made* in place
+  of the outcome; what limits it is stated once, in the limitations.
 - **Say a thing once.** After its first full use, a long phrase becomes
   its short name; a conclusion stated in the results is not restated in
   the same words in the discussion or the conclusions.

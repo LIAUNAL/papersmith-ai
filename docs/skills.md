@@ -3471,7 +3471,8 @@ the workspace's tree, index or branch, and Pages enabled or repointed with
 **What it asks first.** The site is PUBLIC even for a private repository, so
 the skill confirms with the operator the public URL and whether to include the
 masked AI history (default yes; `--no-ai-history` leaves it out) before it adds
-`--yes`. The paper PDF and figures are published as they are.
+`--yes`. The paper PDF and figures are published as they are, and the PDF also
+opens at `<site>/paper.pdf`.
 
 **What it refuses.** A workspace without the remote, a remote that is not on
 github.com, a failed export, and a non-interactive run without `--yes`; each
