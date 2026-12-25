@@ -17,50 +17,25 @@ prints what the store says.
 from __future__ import annotations
 
 import getpass
-import importlib.util
 import json
 import os
 import sys
-from pathlib import Path
 from typing import Any
 
-from ..errors import SourceError, UserError
+from ..bridges.keys_store import MIN_API_VERSION, MODULE_NAME, KeyStore, load_kit_key_store
+from ..errors import UserError
 from .exit_codes import SUCCESS, USER_ERROR
 
 #: The providers the parser offers, kept here so that ``smith --help`` never
 #: loads the kit. A test holds it equal to ``api_keys.PROVIDERS``.
 KNOWN_PROVIDERS = ("asta", "openalex")
-#: The name the kit's file is loaded under in this process.
-MODULE_NAME = "papersmith_kit_api_keys"
-MIN_API_VERSION = 1
 #: One line of stdin, at most.
 MAX_STDIN_BYTES = 4096
 
 
-def load_api_keys():
-    """The kit's ``skills/_core/api_keys.py``, loaded once."""
-    module = sys.modules.get(MODULE_NAME)
-    if module is not None:
-        return module
-    from ..kit import resolve_and_validate
-
-    source = resolve_and_validate() / "skills" / "_core" / "api_keys.py"
-    if not source.is_file():
-        raise SourceError(f"{source} is missing: run `smith upgrade`, or reinstall papersmith-ai")
-    spec = importlib.util.spec_from_file_location(MODULE_NAME, source)
-    if spec is None or spec.loader is None:
-        raise SourceError(f"cannot load {source}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[MODULE_NAME] = module
-    try:
-        spec.loader.exec_module(module)
-    except Exception as exc:  # noqa: BLE001 - a broken kit file is a source error
-        sys.modules.pop(MODULE_NAME, None)
-        raise SourceError(f"cannot load {source}: {type(exc).__name__}: {exc}") from None
-    if getattr(module, "API_VERSION", 0) < MIN_API_VERSION:
-        sys.modules.pop(MODULE_NAME, None)
-        raise SourceError(f"{source} is older than this smith expects: run `smith upgrade`")
-    return module
+def load_api_keys() -> KeyStore:
+    """Resolve and validate the kit's ``skills/_core/api_keys.py`` through the bridge."""
+    return load_kit_key_store(module_name=MODULE_NAME, min_api_version=MIN_API_VERSION)
 
 
 def register(subparsers) -> None:
@@ -121,8 +96,8 @@ def _read_value(args, keys, meta: dict[str, str]) -> str:
     return getpass.getpass(f"{meta['label']} API key (hidden): ")
 
 
-def run_set(args) -> int:
-    keys = load_api_keys()
+def run_set(args, *, store: KeyStore | None = None) -> int:
+    keys = store if store is not None else load_api_keys()
     meta = keys.PROVIDERS[args.provider]
     raw = _read_value(args, keys, meta)
     try:
@@ -167,8 +142,8 @@ def _describe(state: dict[str, Any]) -> str:
             f"Doctor → API keys; request one at {state['request_url']}")
 
 
-def run_status(args) -> int:
-    keys = load_api_keys()
+def run_status(args, *, store: KeyStore | None = None) -> int:
+    keys = store if store is not None else load_api_keys()
     names = [args.provider] if args.provider else list(keys.PROVIDERS)
     shell = _shell()
     states = []
@@ -220,8 +195,8 @@ def run_status(args) -> int:
     return code
 
 
-def run_clear(args) -> int:
-    keys = load_api_keys()
+def run_clear(args, *, store: KeyStore | None = None) -> int:
+    keys = store if store is not None else load_api_keys()
     try:
         removed = keys.clear(args.provider)
     except keys.KeyRefused as exc:
@@ -236,10 +211,10 @@ def run_clear(args) -> int:
     return SUCCESS
 
 
-def key_rows() -> list[dict[str, str]]:
+def key_rows(*, store: KeyStore | None = None) -> list[dict[str, str]]:
     """Offline ``smith doctor`` rows: one per provider, never a value, never ``fail``."""
     try:
-        keys = load_api_keys()
+        keys = store if store is not None else load_api_keys()
     except Exception as exc:  # noqa: BLE001 - doctor reports, never raises
         return [{"area": "tools", "item": f"{name} key", "state": "warn",
                  "detail": f"key store unavailable: {exc}"} for name in KNOWN_PROVIDERS]
@@ -268,5 +243,5 @@ def key_rows() -> list[dict[str, str]]:
     return rows
 
 
-__all__ = ["KNOWN_PROVIDERS", "load_api_keys", "register", "run_set", "run_status", "run_clear",
-           "key_rows"]
+__all__ = ["KNOWN_PROVIDERS", "KeyStore", "MIN_API_VERSION", "MODULE_NAME",
+           "load_api_keys", "register", "run_set", "run_status", "run_clear", "key_rows"]
