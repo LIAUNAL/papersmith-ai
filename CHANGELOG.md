@@ -11,6 +11,43 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.13
+
+### Added
+
+- **Five editorial checks from a full style round.** `verify` reports, as
+  warnings: `title-comma` (a comma in the title), `list-outside-contributions`
+  (a list besides the introduction's contributions and one methods roster),
+  `word-echo` (one content word five times or more within three consecutive
+  sentences), `citation-only-cell` (a work of a related-work table shown by its
+  citation alone) and `diagram-is-a-table` (a printed diagram that is a matrix
+  of text with almost no arrows). None changes `clean`.
+- **The published paper has a short address.** `smith ui --publish-pages` also
+  serves the snapshot's paper PDF at `<site>/paper.pdf` and prints that address.
+
+### Changed
+
+- **Contracts of the experimental line.** The methods give each contribution its
+  own subsection, up to four, with no list after the last equation. The synthesis
+  table opens each work's cell with its name or key concept, then the citation.
+  The closing diagram of the setup is drawn as a flow, never as a table. The main
+  comparison reads one evaluation window and closes with its outcome; what limits
+  it is said once, in the limitations, which also say when the final design was
+  chosen with the evaluation results known. Competing methods are paragraphs
+  grouped by family, not a list. Contribution items do not restate the
+  paragraph that announces them, the title carries no comma, and the AI-use
+  declaration names every model that worked on the paper. The guides and the
+  Spanish copies carry the same rules.
+- **Agents.** `redactor`, `ai-auditor`, `diagram-author` and
+  `figure-visual-reviewer` follow those rules; a diagram is read again whenever
+  the method, the data or the protocol it shows changes.
+
+### Upgrade notes
+
+- `smith upgrade` keeps a section contract edited in the workspace, so an edited
+  contract does not receive the new rules until they are merged by hand or taken
+  with `--force`.
+
 ## 0.92.12
 
 ### Added
