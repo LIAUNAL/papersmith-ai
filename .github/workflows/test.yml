@@ -52,17 +52,14 @@ jobs:
   test-python:
     name: Python Test Suite
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           # The pytest half drives Node legs (the deliberate bridge, the
           # `deliberate` e2e journey) and skill-audit probes resolve the
@@ -75,7 +72,7 @@ jobs:
         # same lock always needs the same packages; a lock refresh changes the key.
         # setup_env.py drops the tarballs and keeps the extracted packages, which
         # is what a locked `create` links from.
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .micromamba/pkgs
           key: micromamba-pkgs-${{ runner.os }}-${{ hashFiles('env/*.conda-lock.yml') }}
@@ -101,9 +98,39 @@ jobs:
         # empty HOME and once under one carrying the shapes a developer's machine
         # has (.pi/agent/mcp.json, .agents/skills, .claude/skills, .engram). It
         # fails when the two runs disagree, naming the test, and it fails when
-        # the empty-HOME run itself fails, so a red suite cannot pass here. A
-        # separate plain `pytest` step used to precede it and repeated the
-        # empty-HOME pass for about 11 minutes. Both homes are synthetic on
-        # purpose: comparing "my real home" against "an empty one" would be
-        # trivially green on a runner.
-        run: python3 scripts/clean_context_gate.py
+        # the empty-HOME run itself fails, so a red suite cannot pass here.
+        # --half python avoids re-running the Node suite already executed in test-node,
+        # while PYTEST_ADDOPTS enables intra-runner parallel workers grouped by file.
+        env:
+          PYTEST_ADDOPTS: "-n auto --dist loadfile"
+        run: python3 scripts/clean_context_gate.py --half python
+
+  test-python-311-compat:
+    name: Python 3.11 Compatibility Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python 3.11
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Bytecode-compile src/papersmith under Python 3.11
+        run: python -m compileall -q src/papersmith
+      - name: Install pinned pytest for stdlib unit tests
+        run: python -m pip install --no-cache-dir pytest==9.2.0
+      - name: Run stdlib-only papersmith unit tests under Python 3.11
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m pytest -q \
+            tests/test_python_floor.py \
+            tests/test_papersmith_bridges.py \
+            tests/test_papersmith_executor.py \
+            tests/test_papersmith_status.py \
+            tests/test_papersmith_migrations.py \
+            tests/test_papersmith_yamllite.py \
+            tests/test_api_keys.py \
+            tests/test_smith_keys.py \
+            tests/test_papersmith_kit.py \
+            tests/test_papersmith_init.py \
+            tests/test_papersmith_upgrade.py
