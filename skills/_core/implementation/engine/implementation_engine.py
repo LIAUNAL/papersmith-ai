@@ -2862,7 +2862,7 @@ def records_state(target: Path, name: str, contract: dict) -> tuple[list, list]:
     covered = [(product / entry).resolve() for entry in declared]
     undeclared = []
     for path in sorted(results.rglob("*")):
-        if not path.is_file() or any(part.startswith(".") for part in path.parts):
+        if not path.is_file() or any(part.startswith(".") for part in path.relative_to(results).parts):
             continue
         resolved = path.resolve()
         if any(resolved == c or c in resolved.parents for c in covered):
@@ -3721,7 +3721,7 @@ def baseline_environment(target: Path, baselines: list[str], name_of_ours: str =
     ours = f"{name_of_ours}/" if name_of_ours else None
     for notebook in sorted(target.rglob("*.ipynb")):
         rel = str(notebook.relative_to(target))
-        if any(part.startswith(".") for part in notebook.parts):
+        if any(part.startswith(".") for part in notebook.relative_to(target).parts):
             continue
         if ours and rel.startswith(ours):
             continue  # the proposal's own notebooks are not prior work

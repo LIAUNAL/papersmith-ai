@@ -302,6 +302,12 @@ Run the review as if the draft were trying to fool you:
   evidence (`sota-pool/candidates.json`, the ingested references under
   `guidance/`), or whose content you cannot match to the claim it supports,
   is a hallucination finding, not a style note.
+- Read how citations are spread, with `verify`'s `repeated-citation` and
+  `uncited-paragraph`: a source cited twice in one section or in more than three
+  sections, and a paragraph of the introduction or the related work that cites
+  nothing, are findings. So are a table or figure note of more than three
+  lines (`long-float-note`) and a results subsection of one or two paragraphs
+  (`short-subsection`).
 - For every factual or experimental claim, ask what recorded evidence
   supports it. A number or result no result file holds, and a claim no
   source supports, are the same class of finding.

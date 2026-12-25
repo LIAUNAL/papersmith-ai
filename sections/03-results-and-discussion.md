@@ -340,7 +340,7 @@ a table only for the exact values beside it.
 
 Never for a result: the paper's own numbers carry no citation. A citation here
 credits **an instrument** used to read the data, or **supports an idea the discussion
-relies on**, and those ideas are cited every time:
+relies on**, and those ideas are cited where the section first uses them:
 
 - an **interpretive** explanation — the mechanism a result is *consistent with* or
   *due to* — cites the work that established that mechanism or that behaviour;
@@ -350,6 +350,12 @@ relies on**, and those ideas are cited every time:
 - a **qualitative** interpretability argument — that an attribution map, a saliency
   pattern or a learned structure is plausible — cites the domain knowledge it is
   checked against (physiology, physics, the application's literature).
+
+**Each source once per section, and in at most three sections.** The citation goes
+where the section first uses the source. A later sentence on the same work refers
+back in words (*that study*, *the same network*) or points to the section that
+introduced it, without the marker, and is not an uncited claim. Citations inside
+tables and figures do not count. `verify` reports the rest (`repeated-citation`).
 
 The corroborative register always carries its citation: what the result *confirms*
 is named with its source. The citation attaches to the idea it supports, inside the
@@ -387,6 +393,8 @@ document): never smaller, and never larger than the body size.
   cells are words no chart can carry.
 - Figures over tables. In Methods and Results, present comparisons, distributions, trends, effects with their intervals and time series as data figures (line, bar, dot-and-whisker or forest, violin or box plots, heat maps) or diagrams. Keep a table only for values a reader must look up exactly (settings, hyperparameters, dataset, participant or hardware characteristics, metadata) or when the venue requires one. Among the floats of Methods and Results, aim at about 60 % figures and 40 % tables.
 - A figure or table caption is at most four lines: a title that says what the float shows, plus the one definition a reader needs to read it. Notation and further definitions go in a table note below the table or in the text.
+- A table or figure note is at most three lines: it decodes the units, abbreviations and marks the float prints and nothing else. A test value, a robustness check or a reading goes in the paragraph that discusses the float. An abbreviated unit is spelled out where the text first uses it and in every float that prints it (*percentage points (pp)*). An empty cell carries a dash, and the note or the caption says what the dash means.
+- **A rank or a count is checkable in the float the sentence cites.** *Fifth of eight* needs a table that lists the eight; *lower in 18 of 28* needs the rows that add to 18, or the reason they add to another number.
 
 ## LIA house style
 
@@ -403,6 +411,9 @@ interpretability included; ablation and sensitivity; limitations, last. Eight of
 merge results and discussion; six open on a controlled scenario; seven report a
 significance test and seven an interpretability analysis, but only two an explicit
 ablation. Subsections close on a *Taken together* synthesis; no section closes on one.
+A subsection holds at least three paragraphs: two analyses that would leave one or two
+paragraphs each share a subsection, which opens on what joins them and still names the
+contribution each one validates.
 
 **Writing.**
 
@@ -483,6 +494,8 @@ ablation. Subsections close on a *Taken together* synthesis; no section closes o
 - A conceded loss paired with an asserted gain instead of a measured one.
 - A deficiency or restriction developed here instead of in the limitations section.
 - A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
+- A source cited more than once in the block, tables and figures apart. A later
+  mention that names a work already cited is not an uncited claim.
 - A citation credited to a result.
 - A table used for a pattern, or a table used for a comparison a figure could carry when no reader must look up its values exactly.
 - Limitations placed anywhere but last.
@@ -495,6 +508,9 @@ ablation. Subsections close on a *Taken together* synthesis; no section closes o
   faithfulness measure for it.
 - The section closing on a synthesis paragraph.
 - A table with values in bold whose caption does not say what the bold marks.
+- A table with dashes in place of values whose note and caption do not say what the dash means.
+- A rank or a count that the float it cites does not let the reader check: the float omits
+  one of the cases compared, or shows another number with no reason given.
 - A table that runs past `\textwidth`, or whose text prints below 0.70 or above 1.00
   times the body font size.
 - A table scaled with `\resizebox`, `\scalebox` or `adjustbox` below 0.85, or scaled

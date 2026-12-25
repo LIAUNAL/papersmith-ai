@@ -152,6 +152,12 @@ lands in one of two places:
 - **On the fact that the problem is known** in the literature, when the item stops at
   movement 4.
 
+**Each source once per section, and in at most three sections.** The citation goes
+where the section first uses the source. A later sentence on the same work refers
+back in words (*that study*, *the same network*) or points to the section that
+introduced it, without the marker, and is not an uncited claim. Citations inside
+tables and figures do not count. `verify` reports the rest (`repeated-citation`).
+
 ## Two sweeps, two kinds of gap
 
 Items come from two places, and both sweeps are made. Some papers have items from
@@ -264,6 +270,8 @@ The mathematical section reaches this block already transposed, as the methods s
 
 - The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - An item naming no decision in the formulation and none in the experimental design.
+- A source cited more than once in the block, tables and figures apart. A later
+  mention that names a work already cited is not an uncited claim.
 - An item with no citation.
 - An item that stops before movement 4 — the consequence for the claim left unstated.
 - An item that concedes no benefit, which makes it read as an oversight rather than a

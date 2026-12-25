@@ -181,7 +181,7 @@
         }
       ],
       "requires_declarations": [],
-      "citations": "none"
+      "citations": "resolution"
     },
     {
       "id": "block-6",
@@ -514,7 +514,7 @@ name, the component cannot be referred to again later.
 contribution introduces and what function it performs come from the formulation; the
 effect it is claimed to achieve comes from the measurement.
 
-**One citation only, in 4a.** Paragraph 4a may cite the prior work the proposal extends, attached to it; from 4b to the end of the introduction, cite nothing.
+**Block 4 cites only in 4a.** Paragraph 4a may cite the prior work the proposal extends, attached to it; the items of 4b cite nothing.
 
 ## Block 5 — Evaluation of the proposal
 
@@ -533,10 +533,10 @@ and the axes over which the comparison is swept. Name the complementary analyses
 because they are what answer the properties no contribution covers — typically the
 ones that are not about performance.
 
-**Naming a dataset here does not credit it.** No citation appears in this block. An
-external dataset carries a credit obligation, and it is discharged where the dataset
-is described — in the datasets subsection — with its reference there. Naming it here
-without a reference is correct; leaving it unreferenced where it is described is not.
+**What is external is cited here.** A comparison method, a dataset or its source, or an
+evaluation instrument named in this block carries its citation, attached to the name,
+unless an earlier paragraph of the introduction already cites it. The datasets
+subsection still credits each dataset where it describes it.
 
 **Every property declared in block 4 must have its identifiable form of evaluation
 here.** Performance, robustness, interpretability, stability, efficiency, coherence,
@@ -612,14 +612,23 @@ the subject of a sentence.
 - **Do not use the citation as a noun phrase** — *the work in [N] does X*, *the
   method of [N] combines*. It turns the argument into a catalogue of individual works
   instead of an account of families.
-- **Density:** one citation every one or two sentences in blocks 1 to 3; **no
-  citations from block 4 onward, except the prior work 4a extends**.
+- **Density:** one citation every one or two sentences in blocks 1 to 3; the prior work
+  4a extends; the external methods, data and instruments block 5 names; **none in 4b and
+  in block 6**.
+- **No paragraph without a citation**, except the contribution list and the roadmap
+  (`verify`: `uncited-paragraph`).
 - **Every assertion about the field carries a citation.** Assertions about the
   proposal itself carry none.
 - **Expand acronyms on first appearance**, the acronym alone thereafter — including
   the proposal's own.
 - **State the count before enumerating**, in any block that enumerates.
 - **No equations, figures, or tables anywhere in the section.**
+
+**Each source once per section, and in at most three sections.** The citation goes
+where the section first uses the source. A later sentence on the same work refers
+back in words (*that study*, *the same network*) or points to the section that
+introduced it, without the marker, and is not an uncited claim. Citations inside
+tables and figures do not count. `verify` reports the rest (`repeated-citation`).
 
 ## Disqualifiers
 
@@ -651,8 +660,13 @@ the subject of a sentence.
 - [block: block-2, block-4a, block-4b, block-5] A property named differently in blocks 2, 4 and 5 — a synonym instead of the same
   words.
 - [block: block-5] A figure, percentage, or value in block 5.
-- [block: block-4a, block-4b, block-5, block-6] A citation anywhere from block 4 onward, other than 4a's citation of the prior work the proposal extends.
-- A citation placed anywhere but at the end of the sentence it supports.
+- [block: block-4a, block-4b, block-6] A citation in 4b or in block 6, or one in 4a other than the prior work the proposal extends.
+- [block: block-1, block-2, block-3] A paragraph with no citation.
+- [block: block-5] A block 5 with no citation.
+- A source cited more than once in the block, tables and figures apart. A later
+  mention that names a work already cited is not an uncited claim.
+- A citation placed anywhere but at the end of the sentence it supports, except in
+  block 5, where it is attached to the external name it credits.
 - A citation used as a noun phrase.
 - Block 6 missing, or naming sections that do not exist, or repeating one.
 - [block: block-2, block-3, block-4b] A completed 4b whose achieved effects were not checked back against block 2 and,

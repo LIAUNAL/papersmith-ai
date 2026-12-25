@@ -259,22 +259,27 @@ class ContractTests(unittest.TestCase):
         seen = [key for c in answer["clusters"] for key in c["keys"]] + answer["unclustered"]
         self.assertCountEqual(seen, [p["key"] for p in papers])
 
-    def test_five_hundred_papers_stay_fast(self) -> None:
-        rng = random.Random(11)
-        topics = [[f"topic{t}word{w}" for w in range(40)] for t in range(12)]
-        common = [f"commonword{w}" for w in range(200)]
-        papers = []
-        for n in range(500):
-            words = topics[n % 12]
-            papers.append({"key": f"k{n}", "title": " ".join(rng.sample(words, 8)),
-                           "abstract": " ".join(rng.sample(words, 30) + rng.sample(common, 120)),
-                           "keywords": rng.sample(words, 4), "family": f"f{n % 5}",
-                           "ideas": [{"idea": f"I{n % 40}", "why": ""}]})
-        cocited = [[f"k{n}", f"k{n + 12}", f"k{n + 24}"] for n in range(0, 450, 3)]
-        start = time.perf_counter()
-        answer = cluster_papers(papers, cocited)
-        elapsed = time.perf_counter() - start
-        self.assertLess(elapsed, 2.0)
+    def test_the_cost_grows_no_faster_than_the_pairs_of_papers(self) -> None:
+        # A bound in seconds fails on a loaded machine; the growth from 250 to 500 papers does not.
+        def cost(count: int) -> tuple[float, dict]:
+            rng = random.Random(11)
+            topics = [[f"topic{t}word{w}" for w in range(40)] for t in range(12)]
+            common = [f"commonword{w}" for w in range(200)]
+            papers = []
+            for n in range(count):
+                words = topics[n % 12]
+                papers.append({"key": f"k{n}", "title": " ".join(rng.sample(words, 8)),
+                               "abstract": " ".join(rng.sample(words, 30) + rng.sample(common, 120)),
+                               "keywords": rng.sample(words, 4), "family": f"f{n % 5}",
+                               "ideas": [{"idea": f"I{n % 40}", "why": ""}]})
+            cocited = [[f"k{n}", f"k{n + 12}", f"k{n + 24}"] for n in range(0, count - 50, 3)]
+            start = time.process_time()
+            answer = cluster_papers(papers, cocited)
+            return time.process_time() - start, answer
+
+        half, _ = cost(250)
+        whole, answer = cost(500)
+        self.assertLess(whole, 7 * half)
         self.assertGreater(len(answer["clusters"]), 1)
 
 

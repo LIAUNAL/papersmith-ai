@@ -368,10 +368,19 @@ is left to synthesize.
 - **Never as a noun phrase.**
 - **Two to six per paragraph.** That is the actionable number; the total of distinct
   references is the consequence, not the target.
-- **Every limitation attributed to prior work carries a citation**, preferably one
+- **No paragraph without a citation**, except the preamble, the closing and the lead-in
+  of the synthesis table (`verify`: `uncited-paragraph`).
+- **Every limitation attributed to prior work is credited**: by its own citation, or by
+  naming a work the section already cited. A new citation is preferably one
   from that literature rather than from the authors themselves.
 - This section is not necessarily more cited than the introduction. What changes is
   the depth per family.
+
+**Each source once per section, and in at most three sections.** The citation goes
+where the section first uses the source. A later sentence on the same work refers
+back in words (*that study*, *the same network*) or points to the section that
+introduced it, without the marker, and is not an uncited claim. Citations inside
+tables and figures do not count. `verify` reports the rest (`repeated-citation`).
 
 ## LIA house style
 
@@ -438,7 +447,8 @@ same thing at different depths.
 - A paragraph that does not close on a limitation.
 - [block: rw-problem-blocks] A block that does not close on what none of its families resolved.
 - A block that does not start from the close of the previous one.
-- A limitation attributed without a citation.
+- A limitation attributed to no work: neither a citation nor the name of a work the
+  section already cited.
 - A paragraph over 300 words.
 - Blocks of grossly unequal weight.
 - The closing paragraph missing.
@@ -453,6 +463,9 @@ same thing at different depths.
 - [block: rw-problem-blocks, rw-synthesis-artefact] A work of the synthesis table shown by its citation alone, or under the name of a method it only applies.
 - An artefact that appears before any reference to it, or that nothing references at
   all.
+- A source cited more than once in the block, tables and figures apart. A later
+  mention that names a work already cited is not an uncited claim.
+- [block: rw-panorama, rw-problem-blocks] A paragraph with no citation.
 - A citation used as a noun phrase.
 - A citation anywhere but at the end of the sentence it supports.
 - An equation.

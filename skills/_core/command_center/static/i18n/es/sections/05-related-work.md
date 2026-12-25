@@ -370,10 +370,19 @@ por sintetizar.
 - **Nunca como sintagma nominal.**
 - **De dos a seis por párrafo.** Ese es el número accionable; el total de referencias
   distintas es la consecuencia, no el objetivo.
-- **Toda limitación atribuida a trabajos previos lleva una cita**, preferiblemente una
+- **Ningún párrafo sin cita**, salvo el preámbulo, el cierre y la entrada de la tabla de
+  síntesis (`verify`: `uncited-paragraph`).
+- **Toda limitación atribuida a trabajos previos se acredita**: con su propia cita o
+  nombrando un trabajo que la sección ya citó. Una cita nueva es preferiblemente una
   de esa literatura y no de los propios autores.
 - Esta sección no está necesariamente más citada que la introducción. Lo que cambia es
   la profundidad por familia.
+
+**Cada fuente una vez por sección, y en tres secciones como máximo.** La cita va donde
+la sección usa la fuente por primera vez. Una oración posterior sobre el mismo trabajo
+lo retoma con palabras (*that study*, *the same network*) o remite a la sección que lo
+presentó, sin la marca, y no es una afirmación sin cita. Las citas dentro de tablas y
+figuras no cuentan. `verify` informa el resto (`repeated-citation`).
 
 ## Estilo de la casa LIA
 
@@ -440,7 +449,8 @@ mismo a distintas profundidades.
 - Un párrafo que no cierra con una limitación.
 - [block: rw-problem-blocks] Un bloque que no cierra con lo que ninguna de sus familias resolvió.
 - Un bloque que no parte del cierre del anterior.
-- Una limitación atribuida sin cita.
+- Una limitación que no se atribuye a ningún trabajo: ni una cita ni el nombre de un
+  trabajo que la sección ya citó.
 - Un párrafo de más de 300 palabras.
 - Bloques de peso groseramente desigual.
 - La ausencia del párrafo de cierre.
@@ -455,6 +465,9 @@ mismo a distintas profundidades.
 - [block: rw-problem-blocks, rw-synthesis-artefact] Un trabajo de la tabla de síntesis mostrado solo por su cita, o con el nombre de un método que solo aplica.
 - Un artefacto que aparece antes de cualquier referencia a él, o que nada referencia en
   absoluto.
+- Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
+  mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
+- [block: rw-panorama, rw-problem-blocks] Un párrafo sin ninguna cita.
 - Una cita usada como sintagma nominal.
 - Una cita en cualquier lugar que no sea el final de la oración que respalda.
 - Una ecuación.

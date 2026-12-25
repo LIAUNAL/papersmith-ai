@@ -70,6 +70,12 @@ examples. Without it the metric for that half means nothing.
 architecture swept, one per qualitative instrument, and one per **non-standard**
 metric.
 
+**Each source once per section, and in at most three sections.** The citation goes
+where the section first uses the source. A later sentence on the same work refers
+back in words (*that study*, *the same network*) or points to the section that
+introduced it, without the marker, and is not an uncited claim. Citations inside
+tables and figures do not count.
+
 **Standard metrics carry an equation, not a citation.** The same asymmetry as the
 methods section: what is borrowed is cited, what is conventional is defined.
 
@@ -159,6 +165,8 @@ box appearing in both means one of them is wrong.
 - The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
 - A metric named but not defined.
 - A metric glossary placed before its equation instead of after.
+- A source cited more than once in the block, tables and figures apart. A later
+  mention that names a work already cited is not an uncited claim.
 - A citation on a standard metric, or a missing citation on a non-standard one.
 - A competing method named without a citation, or named without being formalized
   where a formalization exists.

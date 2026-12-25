@@ -158,6 +158,14 @@ takes figures and may carry no table.
 Almost none — and never for a result. A citation here credits **an instrument** used
 to read the data, or a **behaviour already established** that the result agrees with.
 
+**Each source once per section, and in at most three sections.** The citation goes
+where the section first uses the source. A later sentence on the same work refers
+back in words (*that study*, *the same network*) or points to the section that
+introduced it, without the marker, and is not an uncited claim. Citations inside
+tables and figures do not count.
+
+**Notes and subsections.** A table or figure note is at most three lines: it decodes the units, abbreviations and marks the float prints, and the rest goes in the paragraph that discusses the float. An abbreviated unit is spelled out at its first use in the text and in every float that prints it. A dash in place of a value is explained in the note or the caption, and a rank or a count can be checked in the float the sentence cites. A subsection holds at least three paragraphs; two shorter analyses share one and each still names the contribution it validates.
+
 ## Disqualifiers
 
 - The proposal referred to by anything but its acronym once the methods define it — a generic noun such as the model, the hybrid or our method, or its full name again — or a table or figure that reports it under another label.
@@ -182,6 +190,8 @@ to read the data, or a **behaviour already established** that the result agrees 
 - A conceded loss paired with an asserted gain instead of a measured one.
 - A deficiency or restriction developed here instead of in the limitations section.
 - A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
+- A source cited more than once in the block, tables and figures apart. A later
+  mention that names a work already cited is not an uncited claim.
 - A citation credited to a result.
 - A table used for a pattern, or a figure used for a comparison grid.
 - Limitations placed anywhere but last.

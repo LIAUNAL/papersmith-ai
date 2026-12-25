@@ -181,7 +181,7 @@
         }
       ],
       "requires_declarations": [],
-      "citations": "none"
+      "citations": "resolution"
     },
     {
       "id": "block-6",
@@ -514,7 +514,7 @@ nombre, no es posible volver a referirse al componente más adelante.
 contribución introduce y qué función cumple provienen de la formulación; el
 efecto que se afirma que logra proviene de la medición.
 
-**Una sola cita, en 4a.** El párrafo 4a puede citar el trabajo previo que la propuesta extiende, adherida a él; desde 4b hasta el final de la introducción, no cite nada.
+**El bloque 4 solo cita en 4a.** El párrafo 4a puede citar el trabajo previo que la propuesta extiende, adherida a él; los ítems de 4b no citan nada.
 
 ## Bloque 5 — Evaluación de la propuesta
 
@@ -533,10 +533,10 @@ y los ejes sobre los que se barre la comparación. Nombre también los análisis
 porque son los que responden a las propiedades que ninguna contribución cubre — típicamente las
 que no tratan sobre el desempeño.
 
-**Nombrar aquí un conjunto de datos no le otorga crédito.** Ninguna cita aparece en este bloque. Un
-conjunto de datos externo conlleva una obligación de crédito, y esta se cumple donde se describe el conjunto de datos
-— en la subsección de conjuntos de datos — con su referencia allí. Nombrarlo aquí
-sin referencia es correcto; dejarlo sin referencia donde se describe no lo es.
+**Lo externo se cita aquí.** Un método de comparación, un conjunto de datos o su fuente, o un
+instrumento de evaluación nombrado en este bloque lleva su cita, adjunta al nombre, salvo que un
+párrafo anterior de la introducción ya lo cite. La subsección de conjuntos de datos sigue
+acreditando cada uno donde lo describe.
 
 **Cada propiedad declarada en el bloque 4 debe tener aquí su forma identificable de evaluación.** Desempeño, robustez, interpretabilidad, estabilidad, eficiencia, coherencia,
 generalización: si se prometió, se evalúa, y aquí es donde se nombra el instrumento
@@ -611,14 +611,23 @@ es el sujeto de una oración.
 - **No use la cita como frase nominal** — *el trabajo en [N] hace X*, *el
   método de [N] combina*. Convierte el argumento en un catálogo de trabajos individuales
   en lugar de un recuento de familias.
-- **Densidad:** una cita cada una o dos oraciones en los bloques 1 a 3; **ninguna
-  cita a partir del bloque 4, salvo el trabajo previo que extiende 4a**.
+- **Densidad:** una cita cada una o dos oraciones en los bloques 1 a 3; el trabajo previo
+  que extiende 4a; los métodos, datos e instrumentos externos que nombra el bloque 5;
+  **ninguna en 4b ni en el bloque 6**.
+- **Ningún párrafo sin cita**, salvo la lista de contribuciones y la hoja de ruta
+  (`verify`: `uncited-paragraph`).
 - **Toda afirmación sobre el campo lleva una cita.** Las afirmaciones sobre la
   propia propuesta no llevan ninguna.
 - **Desarrolle los acrónimos en su primera aparición**, y en adelante use solo el acrónimo — incluido
   el de la propia propuesta.
 - **Enuncie el conteo antes de enumerar**, en cualquier bloque que enumere.
 - **Ninguna ecuación, figura ni tabla en ninguna parte de la sección.**
+
+**Cada fuente una vez por sección, y en tres secciones como máximo.** La cita va donde
+la sección usa la fuente por primera vez. Una oración posterior sobre el mismo trabajo
+lo retoma con palabras (*that study*, *the same network*) o remite a la sección que lo
+presentó, sin la marca, y no es una afirmación sin cita. Las citas dentro de tablas y
+figuras no cuentan. `verify` informa el resto (`repeated-citation`).
 
 ## Descalificadores
 
@@ -650,8 +659,13 @@ es el sujeto de una oración.
 - [block: block-2, block-4a, block-4b, block-5] Una propiedad nombrada de manera distinta en los bloques 2, 4 y 5 — un sinónimo en lugar de las mismas
   palabras.
 - [block: block-5] Una cifra, porcentaje o valor en el bloque 5.
-- [block: block-4a, block-4b, block-5, block-6] Una cita en cualquier parte a partir del bloque 4, distinta de la cita de 4a al trabajo previo que la propuesta extiende.
-- Una cita ubicada en cualquier lugar que no sea el final de la oración que respalda.
+- [block: block-4a, block-4b, block-6] Una cita en 4b o en el bloque 6, o una en 4a distinta del trabajo previo que la propuesta extiende.
+- [block: block-1, block-2, block-3] Un párrafo sin ninguna cita.
+- [block: block-5] Un bloque 5 sin ninguna cita.
+- Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
+  mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
+- Una cita ubicada en cualquier lugar que no sea el final de la oración que respalda,
+  salvo en el bloque 5, donde va unida al nombre externo que acredita.
 - Una cita usada como frase nominal.
 - El bloque 6 ausente, o que nombra secciones que no existen, o que repite una.
 - [block: block-2, block-3, block-4b] Un 4b completado cuyos efectos logrados no se verificaron de vuelta contra el bloque 2 y,
