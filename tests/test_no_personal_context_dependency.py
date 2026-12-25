@@ -622,6 +622,28 @@ class DifferentialControlTests(unittest.TestCase):
             "so the differential control would run a different pytest than the "
             "gate it claims to re-run")
 
+    def test_coverage_flags_skip_gracefully_without_pytest_cov(self):
+        """Local contributors without pytest-cov installed can still run the
+        gate with coverage flags without failing."""
+        control = self.module()
+        with tempfile.TemporaryDirectory() as holder:
+            stage = Path(holder) / "noop_stage.py"
+            stage.write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+            stages = mock.patch.object(control, "half_stages", lambda half: [[sys.executable, str(stage)]])
+            no_cov = mock.patch.object(control, "pytest_cov_available", lambda: False)
+            previous = signal.getsignal(signal.SIGTERM)
+            if previous is not None:
+                self.addCleanup(signal.signal, signal.SIGTERM, previous)
+            out = io.StringIO()
+            with stages, no_cov, contextlib.redirect_stdout(out):
+                code = control.main([
+                    "--half", "python",
+                    "--coverage-xml", str(Path(holder) / "coverage.xml"),
+                    "--cov-fail-under", "70",
+                ])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("pytest-cov is not installed", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

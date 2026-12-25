@@ -161,3 +161,8 @@ sota-pool/*
 # Playwright browser-check output (ui-local; see ui/playwright.config.ts)
 ui/test-results/
 ui/playwright-report/
+
+# Coverage outputs generated locally or in CI
+.coverage
+.coverage.*
+coverage.xml
