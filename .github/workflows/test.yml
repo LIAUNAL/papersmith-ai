@@ -107,3 +107,52 @@ jobs:
         # purpose: comparing "my real home" against "an empty one" would be
         # trivially green on a runner.
         run: python3 scripts/clean_context_gate.py
+
+  security:
+    name: Security Scan (SCA & SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.x
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+            caztor/package-lock.json
+      - name: Cache micromamba's packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .micromamba/pkgs
+          key: micromamba-pkgs-${{ runner.os }}-${{ hashFiles('env/*.conda-lock.yml') }}
+          restore-keys: |
+            micromamba-pkgs-${{ runner.os }}-
+      - name: Provision the forge environment (micromamba, from the cpu lock)
+        run: python3 scripts/setup_env.py install --no-ingestion
+      - name: Install SCA and SAST scanners
+        run: .micromamba/envs/papersmith/bin/python -m pip install --no-cache-dir pip-audit==2.10.1 bandit==1.9.4
+      - name: Audit root Node.js dependencies (blocking on high/critical)
+        run: npm audit --audit-level=high
+      - name: Audit dashboard UI Node.js dependencies (blocking on high/critical)
+        run: npm --prefix ui audit --audit-level=high
+      - name: Audit Caztor Node.js dependencies (report only until undici upgrade)
+        # Known high-severity advisory in transitive `undici`; reported without
+        # blocking main until caztor/package-lock.json is upgraded in a dedicated PR.
+        continue-on-error: true
+        run: npm --prefix caztor audit --audit-level=high
+      - name: Audit Python dependencies (report only against frozen conda lock)
+        # Audits the provisioned cpu lock environment; non-blocking while
+        # env/*.conda-lock.yml remains frozen across security remediation PRs.
+        continue-on-error: true
+        run: .micromamba/envs/papersmith/bin/python -m pip_audit
+      - name: Run Bandit SAST (blocking on high severity)
+        run: .micromamba/envs/papersmith/bin/python -m bandit -r src/ -x src/papersmith/_kit,src/papersmith/_caztor -lll
+      - name: Run Bandit SAST (full severity report)
+        continue-on-error: true
+        run: .micromamba/envs/papersmith/bin/python -m bandit -r src/ -x src/papersmith/_kit,src/papersmith/_caztor
