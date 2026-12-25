@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
 from .. import __version__
 from ..bridges.node import call_engine, ensure_node_engine
-from ..bridges.python import run_script
+from ..bridges.python import has_micromamba, micromamba_env_dir, run_script
 from ..errors import PapersmithError, UserError
 from ..generators import read_workspace_version
 from ..kit import resolve_and_validate
@@ -221,14 +221,11 @@ def _runtime_status(root: Path) -> dict[str, Any]:
     import os
     import sys
     node = shutil.which("node") is not None
-    mamba_name = "micromamba.exe" if os.name == "nt" else "micromamba"
-    mamba_local = root / ".micromamba" / "bin" / mamba_name
-    fallback_local = root / ".micromamba" / "bin" / "micromamba"
-    micromamba = fs.is_regular_file(mamba_local) or fs.is_regular_file(fallback_local) or shutil.which("micromamba") is not None
+    micromamba = has_micromamba(root, allow_global=True)
     # `setup_env.py install` puts llama-server in the workspace environment,
     # which is not on PATH: look there too, or status reports a missing engine
     # that is installed.
-    env_bin = root / ".micromamba" / "envs" / "papersmith" / ("Library/bin" if os.name == "nt" else "bin")
+    env_bin = micromamba_env_dir(root) / ("Library/bin" if os.name == "nt" else "bin")
     llama = (shutil.which("llama-server") is not None or os.environ.get("LLAMA_CPP_BINARY") is not None
              or any(fs.is_regular_file(env_bin / name) for name in ("llama-server", "llama-server.exe")))
     return {

@@ -9,9 +9,39 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from ..core.exit_codes import map_child_rc
 from ..core import fs
-from ..errors import ExecutionError, SourceError, UserError
+from ..core.exit_codes import map_child_rc
+from ..errors import ExecutionError, SourceError
+
+
+def micromamba_env_dir(workspace: Path) -> Path:
+    """Return the workspace's local ``papersmith`` micromamba environment path."""
+    return workspace / ".micromamba" / "envs" / "papersmith"
+
+
+def local_micromamba(workspace: Path) -> Path | None:
+    """Return the workspace-local micromamba binary path if present."""
+    candidates = ("micromamba.exe", "micromamba") if os.name == "nt" else ("micromamba",)
+    bin_dir = workspace / ".micromamba" / "bin"
+    for name in candidates:
+        candidate = bin_dir / name
+        if fs.is_regular_file(candidate):
+            return candidate
+    return None
+
+
+def has_micromamba(workspace: Path, *, allow_global: bool = False) -> bool:
+    """True when a workspace-local (or optionally PATH) micromamba binary exists."""
+    return local_micromamba(workspace) is not None or (
+        allow_global and shutil.which("micromamba") is not None
+    )
+
+
+def micromamba_env_ready(workspace: Path, *, allow_global: bool = False) -> bool:
+    """True when the workspace micromamba environment and binary are available."""
+    return fs.is_dir(micromamba_env_dir(workspace)) and has_micromamba(
+        workspace, allow_global=allow_global
+    )
 
 
 def interpreter_for(workspace: Path, *, prefer_micromamba: bool = False) -> list[str]:
@@ -21,12 +51,8 @@ def interpreter_for(workspace: Path, *, prefer_micromamba: bool = False) -> list
     environment when it exists. Pure-stdlib skill commands can use the host
     interpreter, which keeps status/audit usable before environment setup.
     """
-    mamba_name = "micromamba.exe" if os.name == "nt" else "micromamba"
-    mamba = workspace / ".micromamba" / "bin" / mamba_name
-    if not fs.is_regular_file(mamba) and os.name == "nt":
-        mamba = workspace / ".micromamba" / "bin" / "micromamba"
-    env_dir = workspace / ".micromamba" / "envs" / "papersmith"
-    if prefer_micromamba and fs.is_regular_file(mamba) and fs.is_dir(env_dir):
+    mamba = local_micromamba(workspace)
+    if prefer_micromamba and mamba is not None and fs.is_dir(micromamba_env_dir(workspace)):
         return [str(mamba), "run", "-n", "papersmith", "python"]
     return [sys.executable]
 
