@@ -340,7 +340,7 @@ y una tabla solo para los valores exactos que la acompañan.
 
 Nunca para un resultado: los números propios del artículo no llevan cita. Una cita aquí
 acredita **un instrumento** usado para leer los datos, o **sustenta una idea en la que se
-apoya la discusión**, y esas ideas se citan siempre:
+apoya la discusión**, y esas ideas se citan donde la sección las usa por primera vez:
 
 - una explicación **interpretativa** (el mecanismo con el que un resultado *es consistente* o
   al que *se debe*) cita el trabajo que estableció ese mecanismo o ese comportamiento;
@@ -350,6 +350,12 @@ apoya la discusión**, y esas ideas se citan siempre:
 - un argumento de interpretabilidad **cualitativa** (que un mapa de atribución, un patrón de
   saliencia o una estructura aprendida es plausible) cita el conocimiento del dominio contra
   el que se contrasta (fisiología, física, la literatura de la aplicación).
+
+**Cada fuente una vez por sección, y en tres secciones como máximo.** La cita va donde
+la sección usa la fuente por primera vez. Una oración posterior sobre el mismo trabajo
+lo retoma con palabras (*that study*, *the same network*) o remite a la sección que lo
+presentó, sin la marca, y no es una afirmación sin cita. Las citas dentro de tablas y
+figuras no cuentan. `verify` informa el resto (`repeated-citation`).
 
 El registro corroborativo siempre lleva su cita: lo que el resultado *confirma* se nombra con
 su fuente. La cita se adjunta a la idea que sustenta, dentro de la oración que la enuncia.
@@ -389,6 +395,8 @@ que el cuerpo.
   sean palabras que ninguna gráfica puede llevar.
 - Figuras antes que tablas. En Métodos y Resultados, presente las comparaciones, las distribuciones, las tendencias, los efectos con sus intervalos y las series de tiempo como figuras de datos (de líneas, de barras, de punto y bigote o de bosque, de violín o de caja, mapas de calor) o como diagramas. Conserve una tabla solo para los valores que el lector debe consultar con exactitud (configuraciones, hiperparámetros, conjunto de datos, características de los participantes o del hardware, metadatos) o cuando la revista exija una. Entre los flotantes de Métodos y Resultados, apunte a cerca de 60 % de figuras y 40 % de tablas.
 - La leyenda de una figura o una tabla tiene como máximo cuatro renglones: un título que dice qué muestra el flotante, más la única definición que el lector necesita para leerlo. La notación y las demás definiciones van en una nota debajo de la tabla o en el texto.
+- La nota de una tabla o una figura tiene como máximo tres renglones: explica las unidades, abreviaturas y marcas que el flotante imprime y nada más. El valor de una prueba, una comprobación de robustez o una lectura va en el párrafo que discute el flotante. Una unidad abreviada se escribe completa donde el texto la usa por primera vez y en cada flotante que la imprime (*percentage points (pp)*). Una celda vacía lleva un guion, y la nota o la leyenda dice qué significa el guion.
+- **Un rango o un conteo se puede comprobar en el flotante que cita la oración.** *Quinto de ocho* necesita una tabla que liste los ocho; *menor en 18 de 28* necesita las filas que suman 18, o la razón por la que suman otro número.
 
 ## Estilo de la casa LIA
 
@@ -405,6 +413,9 @@ incluida la interpretabilidad; ablación y sensibilidad; limitaciones, al final.
 fusionan resultados y discusión; seis abren con un escenario controlado; siete reportan una
 prueba de significancia y siete un análisis de interpretabilidad, pero solo dos una ablación
 explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna sección cierra con una.
+Una subsección tiene al menos tres párrafos: dos análisis que dejarían uno o dos párrafos
+cada uno comparten una subsección, que abre con lo que los une y sigue nombrando la
+contribución que valida cada uno.
 
 **Redacción.**
 
@@ -486,6 +497,8 @@ explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna
 - Una pérdida concedida emparejada con una ganancia afirmada en lugar de una medida.
 - Una deficiencia o restricción desarrollada aquí en lugar de en la sección de limitaciones.
 - Un veredicto sobre una hipótesis (respaldada, parcialmente respaldada, no respaldada, no concluyente) enunciado en lugar del resultado medido en que se apoya.
+- Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
+  mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
 - Una cita acreditada a un resultado.
 - Una tabla usada para un patrón, o una tabla usada para una comparación que una figura podría llevar cuando ningún lector debe consultar sus valores con exactitud.
 - Las limitaciones ubicadas en cualquier lugar que no sea el final.
@@ -498,6 +511,8 @@ explícita. Las subsecciones cierran con una síntesis *Taken together*; ninguna
   medida de fidelidad para ella.
 - La sección cerrando con un párrafo de síntesis.
 - Una tabla con valores en negrita cuya leyenda no dice qué marca la negrita.
+- Una tabla con guiones en lugar de valores cuya nota y cuya leyenda no dicen qué significa el guion.
+- Un rango o un conteo que el flotante citado no permite comprobar: omite uno de los casos comparados o muestra otro número sin dar la razón.
 - Una tabla que excede `\textwidth`, o cuyo texto se imprime por debajo de 0,70 o por
   encima de 1,00 veces el tamaño de la fuente del cuerpo.
 - Una tabla escalada con `\resizebox`, `\scalebox` o `adjustbox` por debajo de 0,85, o

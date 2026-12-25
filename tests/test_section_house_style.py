@@ -62,16 +62,16 @@ class HouseStyleTests(unittest.TestCase):
 
     def test_the_conclusions_extent_follows_the_group(self) -> None:
         text = body(SECTIONS / "07-conclusions.md")
-        self.assertIn("**Extent** 350–950 words · 3 to 6 paragraphs", text)
+        self.assertIn("**Extent** 350–950 words · 4 paragraphs, 3 when block 3 closes block 2, 5 at most", text)
         self.assertEqual(state_extractor._extent(text), (350, 950))
 
     def test_the_conclusions_answer_each_contribution_once(self) -> None:
         text = body(SECTIONS / "07-conclusions.md")
-        self.assertIn("**One paragraph per contribution, in the order the methods and the results", text)
+        self.assertIn("**One finding per contribution, in the order the methods and the results", text)
         self.assertIn("**At most one headline number per contribution, identical to the results.**", text)
         disqualifiers = text.split("\n## Disqualifiers\n", 1)[1]
         for rule in ("A number that differs from the results section",
-                     "New evidence:", "A contribution with no finding paragraph"):
+                     "New evidence:", "A contribution with no finding in block 2"):
             with self.subTest(rule=rule):
                 self.assertIn(rule, disqualifiers)
 

@@ -152,6 +152,12 @@ ubica en uno de dos lugares:
 - **En el hecho de que el problema es conocido** en la literatura, cuando el ítem se detiene en
   el movimiento 4.
 
+**Cada fuente una vez por sección, y en tres secciones como máximo.** La cita va donde
+la sección usa la fuente por primera vez. Una oración posterior sobre el mismo trabajo
+lo retoma con palabras (*that study*, *the same network*) o remite a la sección que lo
+presentó, sin la marca, y no es una afirmación sin cita. Las citas dentro de tablas y
+figuras no cuentan. `verify` informa el resto (`repeated-citation`).
+
 ## Dos recorridos, dos tipos de vacío
 
 Los ítems provienen de dos lugares, y se hacen ambos recorridos. Algunos artículos tienen ítems de
@@ -264,6 +270,8 @@ La sección matemática llega a este bloque ya transpuesta, como las propias con
 
 - La propuesta designada con algo distinto de su acrónimo una vez que los métodos la definen —un sustantivo genérico como el modelo, el híbrido o nuestro método, o de nuevo su nombre completo—, o una tabla o figura que la reporta bajo otra etiqueta.
 - Un ítem que no nombra ninguna decisión en la formulación ni ninguna en el diseño experimental.
+- Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
+  mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
 - Un ítem sin cita.
 - Un ítem que se detiene antes del movimiento 4 — la consecuencia para la afirmación sin enunciar.
 - Un ítem que no concede ningún beneficio, lo que hace que se lea como un descuido en lugar de una

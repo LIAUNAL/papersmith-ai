@@ -119,6 +119,7 @@ section, because it compresses it.
 - Limitations developed here instead of in the results section.
 - A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
 - Over 500 or under 375 words.
+- More than five paragraphs, or a paragraph after the future work.
 - A section that cannot be read without having read the paper.
 
 ## Shared conventions

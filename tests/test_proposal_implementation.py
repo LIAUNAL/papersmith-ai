@@ -1498,6 +1498,20 @@ class AcquisitionTests(unittest.TestCase):
         self.assertIn("cloned from a repository", how)
         self.assertIn("fetched with gdown", how)
 
+    def test_a_hidden_folder_above_the_repository_hides_nothing(self):
+        # Only a hidden folder inside the repository is skipped; where the clone lives is not its content.
+        with tempfile.TemporaryDirectory() as raw:
+            box = Path(raw) / ".work" / "repo"
+            for relative in ("Prior/Notebooks/Run.ipynb", ".cache/Skipped.ipynb"):
+                path = box / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(self.notebook("sets = datasets.MNIST(root=R, download=True)\n"), encoding="utf-8")
+            (box / "src/Prior").mkdir(parents=True)
+            (box / "src/Prior/m.py").write_text("x = 1\n", encoding="utf-8")
+            env = impl.baseline_environment(box, ["Prior"], "Method")
+            self.assertEqual({a["how"] for a in env["acquisition"]}, {"downloads itself"})
+            self.assertNotIn(".cache/Skipped.ipynb", json.dumps(env))
+
     def test_a_self_downloading_source_is_recognized_as_obtainable(self):
         box = self.repo({"src/Prior/m.py": "x = 1\n",
                          "Prior/Notebooks/Run.ipynb": self.notebook(
@@ -4350,6 +4364,13 @@ class UndeclaredRecordsTests(unittest.TestCase):
             state = self.build(root, "        'records': ['Results/summary.json'],\n")
             self.assertEqual(state["undeclaredRecords"],
                              ["Results/Benchmark/undercuts.json"])
+
+    def test_a_hidden_folder_above_the_repository_hides_no_record(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw) / ".work" / "repo"
+            self.results(root, "Benchmark/undercuts.json", ".cache/skipped.json")
+            state = self.build(root, "        'records': [],\n")
+            self.assertEqual(state["undeclaredRecords"], ["Results/Benchmark/undercuts.json"])
 
     def test_it_does_not_filter_by_format(self):
         """Filtering by `.json` would give a silent pass to whoever records in

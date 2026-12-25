@@ -255,6 +255,12 @@ su ausencia en los resultados sea una decisión, no una omisión.
 arquitectura barrida, una por instrumento cualitativo, una por método ilustrativo de banda
 o de incrustación y una por métrica **no estándar**.
 
+**Cada fuente una vez por sección, y en tres secciones como máximo.** La cita va donde
+la sección usa la fuente por primera vez. Una oración posterior sobre el mismo trabajo
+lo retoma con palabras (*that study*, *the same network*) o remite a la sección que lo
+presentó, sin la marca, y no es una afirmación sin cita. Las citas dentro de tablas y
+figuras no cuentan. `verify` informa el resto (`repeated-citation`).
+
 **Las métricas estándar llevan una ecuación, no una cita.** La misma asimetría que en la
 sección de métodos: lo que se toma prestado se cita, lo que es convencional se define.
 
@@ -506,6 +512,8 @@ ablación — el resto los presenta en los resultados, lo que este contrato proh
   comparación enunciado sin una cita que lo use o lo justifique.
 - Una métrica nombrada pero no definida.
 - Un glosario de métrica ubicado antes de su ecuación en lugar de después.
+- Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
+  mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
 - Una cita en una métrica estándar, o una cita faltante en una no estándar.
 - Un método competidor nombrado sin cita, o nombrado sin ser formalizado
   cuando existe una formalización.

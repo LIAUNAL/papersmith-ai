@@ -81,7 +81,7 @@
 ---
 # Conclusiones
 
-**Extensión** 350–950 palabras · 3 a 6 párrafos
+**Extensión** 350–950 palabras · 4 párrafos, 3 cuando el bloque 3 cierra el bloque 2, 5 como máximo
 **No contiene** ecuaciones, figuras ni tablas
 **Contiene** citas en un solo lugar: el bloque de trabajo futuro
 
@@ -93,13 +93,15 @@ por sí solas. No añaden nada — toda afirmación aquí ya existe antes, con m
 | Bloque | Párrafos | Palabras |
 |---|---|---|
 | 1 — La propuesta y sus componentes | 1, siempre el primero | 60–226 |
-| 2 — Los hallazgos, uno por contribución | 1 por contribución | 80–180 cada uno |
+| 2 — Los hallazgos, uno por contribución | 1, o 2 cuando los hallazgos no caben en uno | 80–180 cada uno |
 | 3 — La consecuencia más allá del método (opcional) | párrafo propio, o el cierre del bloque 2 | ~50–120 |
 | 4 — Trabajo futuro | 1, siempre el último | 55–180 |
 
 Los bloques 2 y 3 pueden compartir un párrafo; los bloques 1 y 4 nunca se fusionan con nada.
-El número de párrafos sigue al número de contribuciones: tres contribuciones con un
-párrafo de implicación suman seis.
+**Cuatro párrafos por defecto**: la propuesta, los hallazgos, la consecuencia y el
+trabajo futuro. Los hallazgos de varias contribuciones comparten un párrafo, en el orden de
+las contribuciones, con una o dos oraciones cada uno; el número de párrafos no crece con las
+contribuciones.
 
 ## Bloque 1 — La propuesta y sus componentes
 
@@ -120,14 +122,14 @@ depende.
 
 ## Bloque 2 — Los hallazgos, uno por contribución
 
-**Un párrafo por contribución, en el orden en que la presentan los métodos y los
-resultados.** Cada párrafo enuncia, para su contribución, el resultado medido que los
+**Un hallazgo por contribución, en el orden en que la presentan los métodos y los
+resultados.** Cada hallazgo enuncia, para su contribución, el resultado medido que los
 resultados reportaron, lo que hay de nuevo en él y su contraste con los comparadores
 (el estado del arte): competidores con nombre, ejes con nombre y las condiciones bajo
 las cuales se cumplió el hallazgo. Un hallazgo nunca es un veredicto sobre una
 hipótesis: aquí no se declara ninguna hipótesis respaldada, no respaldada o no
-concluyente, y una restricción del hallazgo pertenece a la sección de limitaciones. Una contribución sin párrafo de hallazgo es una contribución que las
-conclusiones olvidaron; un párrafo de hallazgo que no responde a ninguna contribución
+concluyente, y una restricción del hallazgo pertenece a la sección de limitaciones. Una contribución sin hallazgo es una contribución que las
+conclusiones olvidaron; un hallazgo que no responde a ninguna contribución
 es un resultado que el artículo no prometió.
 
 **Como máximo una cifra principal por contribución, idéntica a la de los resultados.**
@@ -258,7 +260,7 @@ una fila de cadena interna.
   la sección de resultados no contiene ya.
 - Una lista de componentes que discrepa de la introducción o de la sección de métodos en número,
   orden o nombres.
-- [block: concl-block-2] Una contribución sin párrafo de hallazgo en el bloque 2.
+- [block: concl-block-2] Una contribución sin hallazgo en el bloque 2.
 - El bloque 1 que no va primero, o el bloque 4 que no va al final.
 - [block: concl-block-1] El bloque 1 que cierra con un número en lugar de con la propiedad distintiva.
 - Un número que difiere de la sección de resultados, en valor, unidad o precisión.
@@ -272,6 +274,7 @@ una fila de cadena interna.
 - Limitaciones desarrolladas aquí en lugar de en la sección de limitaciones.
 - Un veredicto sobre una hipótesis (respaldada, parcialmente respaldada, no respaldada, no concluyente) enunciado en lugar del resultado medido en que se apoya.
 - Más de 950 o menos de 350 palabras.
+- Más de cinco párrafos, o un párrafo después del trabajo futuro.
 - Una sección que no puede leerse sin haber leído el artículo.
 - Una mención de la iteración detrás de los experimentos finales: rondas, intentos, corridas piloto o una prueba de concepto.
 - [block: concl-block-1] La propuesta o uno de sus componentes enunciado de nuevo con

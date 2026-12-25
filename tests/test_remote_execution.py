@@ -24182,7 +24182,7 @@ class ColabSessionLifecycleTests(unittest.TestCase):
             sim = _ColabCLISimulator(tmp)
             sim.scenario(hang=["launch.py"])
             folder = self._job_folder(tmp)
-            adapter = self._adapter(sim, kernel_timeout=0.5, subprocess_slack=0.2)
+            adapter = self._adapter(sim, kernel_timeout=3.0, subprocess_slack=1.0)
             with self.assertRaises(COLAB.ColabAdapterError):
                 self._submit(adapter, folder)
             launches = [

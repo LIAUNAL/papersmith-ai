@@ -446,6 +446,12 @@ Se citan cinco cosas:
 4. la justificación de que una variable importa, en la subsección del conjunto de datos;
 5. una propiedad afirmada sobre el método que otros ya establecieron.
 
+**Cada fuente una vez por sección, y en tres secciones como máximo.** La cita va donde
+la sección usa la fuente por primera vez. Una oración posterior sobre el mismo trabajo
+lo retoma con palabras (*that study*, *the same network*) o remite a la sección que lo
+presentó, sin la marca, y no es una afirmación sin cita. Las citas dentro de tablas y
+figuras no cuentan. `verify` informa el resto (`repeated-citation`).
+
 **Lo prestado se cita, lo propio no.** Ninguna ecuación de la propuesta lleva una cita.
 
 ## Evitar volver a motivar
@@ -599,6 +605,8 @@ Nada aquí espera a un experimento. Pero sí espera a que exista el código.
 - Una ecuación ambigua que queda con ambas lecturas abiertas.
 - Un tamaño de lote, una tasa de aprendizaje, un calendario o un detalle de hardware enunciado aquí.
 - Un argumento de convergencia trasladado a la configuración experimental.
+- Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
+  mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
 - Una cita en una ecuación de la propuesta.
 - Una definición prestada cuya oración de anuncio no lleva cita.
 - Un conjunto de datos descrito aquí y dejado sin referencia.

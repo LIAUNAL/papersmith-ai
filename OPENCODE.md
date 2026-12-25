@@ -232,7 +232,14 @@ instead.
    of concept or superseded revisions behind them. A limitation names a
    restriction of what the paper reports; a future-work direction answers one
    and cites a reference that supports it (`verify` warns with
-   `iteration-history` and `future-work-uncited`). `refs.bib` comes from
+   `iteration-history` and `future-work-uncited`). Each source is cited once
+   per section and in at most three sections, no paragraph of the introduction
+   or the related work goes uncited, a table or figure note takes at most three
+   lines, a results subsection at least three paragraphs, the conclusions four, and
+   a table dash and an abbreviated unit are explained where they are printed
+   (`verify` warns with `repeated-citation`, `uncited-paragraph`,
+   `long-float-note`, `short-subsection`, `unexplained-dash`, `undefined-unit`
+   and `conclusion-paragraphs`). `refs.bib` comes from
    `bib build`, never from hand edits. After the citations change, run
    `resolve --references`: it stores each cited paper's metadata and abstract
    in `paper/.paper-writing/references.json`, and `verify` fails while a cited

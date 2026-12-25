@@ -81,7 +81,7 @@
 ---
 # Conclusions
 
-**Extent** 350–950 words · 3 to 6 paragraphs
+**Extent** 350–950 words · 4 paragraphs, 3 when block 3 closes block 2, 5 at most
 **Does not carry** equations, figures, or tables
 **Carries** citations in one place only: the future-work block
 
@@ -93,13 +93,15 @@ alone. They add nothing — every claim here already exists earlier, in more det
 | Block | Paragraphs | Words |
 |---|---|---|
 | 1 — The proposal and its components | 1, always the first | 60–226 |
-| 2 — The findings, one per contribution | 1 per contribution | 80–180 each |
+| 2 — The findings, one per contribution | 1, or 2 when the findings do not fit one | 80–180 each |
 | 3 — The consequence beyond the method (optional) | own paragraph, or the close of block 2 | ~50–120 |
 | 4 — Future work | 1, always last | 55–180 |
 
 Blocks 2 and 3 may share a paragraph; blocks 1 and 4 never merge with anything.
-The paragraph count follows the contribution count: three contributions with an
-implication paragraph make six.
+**Four paragraphs by default**: the proposal, the findings, the consequence and the
+future work. The findings of several contributions share a paragraph, in the order of
+the contributions, one or two sentences each; the count does not grow with the
+contributions.
 
 ## Block 1 — The proposal and its components
 
@@ -120,14 +122,14 @@ not depend on.
 
 ## Block 2 — The findings, one per contribution
 
-**One paragraph per contribution, in the order the methods and the results present
-them.** Each paragraph states, for its contribution, the measured result the results
+**One finding per contribution, in the order the methods and the results present
+them.** Each finding states, for its contribution, the measured result the results
 reported, what is new in it and how it contrasts with the comparators (the state of
 the art): named competitors, named axes, and the conditions under which the finding
 held. A finding is never a hypothesis verdict: no hypothesis is declared supported,
 not supported or inconclusive here, and a restriction of the finding belongs to the
 limitations section. A contribution with no finding
-paragraph is a contribution the conclusions forgot; a finding paragraph that answers
+is a contribution the conclusions forgot; a finding that answers
 no contribution is a result the paper did not promise.
 
 **At most one headline number per contribution, identical to the results.** Quote a
@@ -254,7 +256,7 @@ an internal-chain row.
   section does not already hold.
 - A component list disagreeing with the introduction or the methods section in count,
   order, or naming.
-- [block: concl-block-2] A contribution with no finding paragraph in block 2.
+- [block: concl-block-2] A contribution with no finding in block 2.
 - Block 1 not first, or block 4 not last.
 - [block: concl-block-1] Block 1 closing on a number instead of on the distinguishing property.
 - A number that differs from the results section — in value, unit, or precision.
@@ -268,6 +270,7 @@ an internal-chain row.
 - Limitations developed here instead of in the limitations section.
 - A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
 - Over 950 or under 350 words.
+- More than five paragraphs, or a paragraph after the future work.
 - A section that cannot be read without having read the paper.
 - A mention of the iteration behind the final experiments: rounds, attempts, pilot
   runs or a proof of concept.

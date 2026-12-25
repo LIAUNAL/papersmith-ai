@@ -153,6 +153,13 @@ themselves.
 - `word-echo`: one content word (its plural and *-al* forms together) five times or more within three consecutive sentences of a paragraph, list items included. The methods and the set-up repeat defined terms on purpose and are not read; a term the paper is about can be reported and kept.
 - `citation-only-cell`: a cell of a related-work table holds a citation and nothing else. Open it with the name or key concept of the work.
 - `diagram-is-a-table`: a printed TikZ diagram is a matrix of text joined by fewer than four arrows.
+- `repeated-citation`: a source is cited more than once in one section, or in more than three sections. Cite it where the section first uses it, then refer back in words or point to the section that introduced it. Citations inside tables and figures do not count; the abstract, the back matter and the sections only other paper lines have (`results`, `methods`) are not read. `citation_policy.cite_once` stays the stricter opt-in: once in the whole paper.
+- `uncited-paragraph`: a paragraph of the introduction or the related work cites nothing. The proposal with its contribution list, the roadmap, the opening and closing paragraphs of the related work and the lead-in of its table pass.
+- `long-float-note`: the note of a table or figure has more than 60 words, about three lines. Keep in it what decodes the float (units, abbreviations, marks) and discuss the rest in the text.
+- `short-subsection`: a subsection of the results has fewer than three paragraphs. Join it to the one it belongs with.
+- `unexplained-dash`: a table prints a dash in place of a value and neither its caption nor its note says what the dash means.
+- `undefined-unit`: an abbreviated unit (`pp`, `bps`) is printed before the text spells it out, or in a table or figure that does not spell it out.
+- `conclusion-paragraphs`: the conclusions have more than five paragraphs. Four is the default: the proposal, the findings, the consequence and the future work.
 
 **Study checks (S7).** In a workspace with a study protocol (a managed revision under `protocol/`, `study/protocol.lock.json` or `analysis/log.jsonl`), `verify` also reports, under its own `study` key, four checks computed by `paper_coherence.run_study` from the manuscript, its `outcomes` fact and the disk read of `skills/_core/empirical/analysis_log.py` (`manuscript_inputs`). An applied-AI or review workspace has none of these files and gets no `study` key: its report is unchanged. In a study workspace whose kit does not ship that module, or whose module fails, the four checks are still reported, `unmeasured` (`CHECK_FAILED`) with the reason under `evidence.unavailable`, so the hard check never disappears silently.
 
