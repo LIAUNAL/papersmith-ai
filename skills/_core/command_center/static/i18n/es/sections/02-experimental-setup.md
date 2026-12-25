@@ -372,6 +372,11 @@ Esa unidad de repetición es el único elemento de ejecución admitido en el dia
 Sin ella, una celda del diagrama no puede leerse como una celda de una tabla. Todo lo demás
 sobre la ejecución permanece en Detalles de Entrenamiento, que es donde se consulta.
 
+**Se dibuja como un flujo, nunca como una tabla.** Las cajas llevan un nombre de pocas
+palabras o un pequeño esquema (una serie, una barra, un mapa), y las flechas dicen qué
+alimenta a qué. Una cuadrícula de oraciones con fila de encabezado se lee como una tabla:
+las oraciones pertenecen al texto.
+
 **Su obligación con la sección de resultados:** cada tabla y cada figura de allí debe poder
 ubicarse en este diagrama. Una celda reportada que el diagrama no contiene es una celda que el
 diseño nunca declaró.
@@ -531,6 +536,9 @@ ablación — el resto los presenta en los resultados, lo que este contrato proh
 - Un escenario que no dice qué propiedad del problema exige.
 - Un párrafo o elemento de lista que abre con un rótulo en negrita o un encabezado en línea.
 - La ausencia del diagrama de cierre.
+- Un diagrama de cierre que se lee como una tabla: una cuadrícula de oraciones unidas por pocas flechas o ninguna.
+- Una lista `itemize` o `enumerate` donde un párrafo lleva el mismo contenido: la lista del
+  artículo es la de las contribuciones de la introducción.
 - Una tabla o figura de resultados que no puede ubicarse en el diagrama de cierre.
 - Una caja compartida entre el diagrama de cierre y el diagrama de métodos.
 - Cualquier elemento de ejecución en el diagrama de cierre distinto de la unidad de repetición.

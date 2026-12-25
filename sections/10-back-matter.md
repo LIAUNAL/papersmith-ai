@@ -362,7 +362,9 @@ never less and never more.
 Name the tools and, when the record carries it, their version; state what they were
 used for (the phases and the sections they drafted); state that the authors reviewed
 and edited the output at the recorded approval gates and take full responsibility.
-Where a version is not in the record, the operator supplies it.
+Where a version is not in the record, the operator supplies it. **Name every model that
+worked on the paper, with its version**, not only the last one used: a project that runs for
+weeks changes models, and the session transcripts of each harness record them.
 
 Name the framework that ran the pipeline, **cite its paper**, and give its release and
 repository, from the record's `framework` field. Every declaration, whatever the venue,
@@ -460,6 +462,8 @@ because back matter renders after every body section and constrains no other sec
 - An author with no role.
 - A role attributed without the author confirming it.
 - An AI tool listed as an author, or holding a CRediT role.
+- [block: bm-ai-use-declaration] An AI-use declaration that omits a model the record shows,
+  or gives a framework release older than the one that produced the paper.
 - A grant title or code reproduced from memory rather than copied.
 - Funding placed against the venue's rule — a separate block where the venue puts it in
   the acknowledgements, or the reverse.

@@ -325,7 +325,13 @@ de su informe:**
 como máximo tres palabras. Ninguna oración, ninguna cláusula, ninguna celda que sea solo
 una cita. La leyenda nombra lo que la tabla compara; una nota debajo de la tabla es la
 clave: decodifica cada símbolo y abreviatura que usan las celdas, de modo que la tabla se
-lee sin el cuerpo. La cita va en la celda del propio trabajo, una sola vez.
+lee sin el cuerpo.
+
+**La celda del propio trabajo abre con el nombre o concepto clave del trabajo y luego su cita,
+una sola vez:** el nombre del método cuando sus autores le dieron uno; si no, de dos a cinco
+palabras para lo que propone (`Honest regression forest~\cite{...}`). El nombre dice lo que ese
+trabajo propone, nunca un método que solo aplica. Un número entre corchetes sin más obliga al
+lector a ir a la lista de referencias para saber qué es la fila.
 
 - La leyenda de una figura o una tabla tiene como máximo cuatro renglones: un título que dice qué muestra el flotante, más la única definición que el lector necesita para leerlo. La notación y las demás definiciones van en una nota debajo de la tabla o en el texto.
 
@@ -446,6 +452,7 @@ mismo a distintas profundidades.
 - [block: rw-problem-blocks, rw-synthesis-artefact] Una familia de esta sección sin fila en la tabla de síntesis.
 - [block: rw-problem-blocks, rw-synthesis-artefact] Una columna de la tabla de síntesis no vinculada a un pilar, contribución o propiedad que declara la propuesta, o una que comparten todas las filas.
 - [block: rw-problem-blocks, rw-synthesis-artefact] Una oración o una cláusula como prosa en una celda de la tabla de síntesis, o un símbolo que ni la leyenda ni la nota de la tabla decodifican.
+- [block: rw-problem-blocks, rw-synthesis-artefact] Un trabajo de la tabla de síntesis mostrado solo por su cita, o con el nombre de un método que solo aplica.
 - Un artefacto que aparece antes de cualquier referencia a él, o que nada referencia en
   absoluto.
 - Una cita usada como sintagma nominal.

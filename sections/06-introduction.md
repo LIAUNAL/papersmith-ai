@@ -661,6 +661,9 @@ the subject of a sentence.
 - [block: block-3] Block 3 presenting fewer than 3 or more than 7 methodological families or alternatives, or omitting their strengths and issues.
 - [block: block-4a, block-4b] Block 4 presenting fewer than 3 or more than 4 contribution items.
 - A contribution item that opens in bold or as a description label.
+- [block: block-4a, block-4b] An item that restates the paragraph of 4a, or one content word
+  carried through consecutive sentences or items: the paragraph gives the idea, each item
+  adds what its component does.
 - [block: block-5] Block 5 omitting the comparison methods, evaluation criteria, or potential impact.
 - An introduction deviating from the canonical seven-paragraph sequence.
 - [block: block-4a, block-4b] A contribution stated with a concession about its result

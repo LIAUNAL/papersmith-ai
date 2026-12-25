@@ -107,6 +107,9 @@ co-equal series reads as a modifier of the last.
 No number, no percentage, no comparative, no claim of superiority. The title states
 what the thing is, not how well it did.
 
+No comma either: a title is one noun phrase, and a series of terms joined by commas reads
+as a list of parts. What does not fit goes to the keywords.
+
 Title case, with prepositions and articles in lower case.
 
 ## Keywords
@@ -206,6 +209,7 @@ acronym appears in the abstract and the body.
 - No mechanism named.
 - No task named.
 - A number, a percentage, or a claim of superiority.
+- [block: title] A comma in the title.
 - [block: title] An acronym in the title without a colon, or one the abstract does not expand.
 - A domain or place named when the work is not bound to it.
 - A hyphen where co-equal terms in a series need an en dash.

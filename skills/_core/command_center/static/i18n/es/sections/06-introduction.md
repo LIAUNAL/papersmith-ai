@@ -660,6 +660,9 @@ es el sujeto de una oración.
 - [block: block-3] El bloque 3 presentando menos de 3 o más de 7 familias metodológicas o alternativas, u omitiendo sus fortalezas y problemas.
 - [block: block-4a, block-4b] El bloque 4 presentando menos de 3 o más de 4 elementos de contribución.
 - Un elemento de contribución que abre en negrita o como etiqueta de descripción.
+- [block: block-4a, block-4b] Un elemento que repite el párrafo de 4a, o una misma palabra de
+  contenido arrastrada por oraciones o elementos consecutivos: el párrafo da la idea, cada
+  elemento agrega lo que hace su componente.
 - [block: block-5] El bloque 5 omitiendo los métodos de comparación, los criterios de evaluación o el impacto potencial.
 - Una introducción que se desvía de la secuencia canónica de siete párrafos.
 - [block: block-4a, block-4b] Una contribución enunciada con una concesión sobre su

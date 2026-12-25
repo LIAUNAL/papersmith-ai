@@ -323,8 +323,13 @@ its account:**
 **Cells are concise and exact:** a symbol (`\checkmark`, `--`, a partial mark) or at
 most three words. No sentence, no clause, no citation-only cell. The caption names
 what the table compares; a table note below the table is the legend: it decodes every
-symbol and abbreviation the cells use, so the table reads without the body. The
-citation goes in the work's own cell, once.
+symbol and abbreviation the cells use, so the table reads without the body.
+
+**The work's own cell opens with the name or key concept of the work, then its
+citation, once:** the method's name when its authors gave one, else two to five words for
+what it proposes (`Honest regression forest~\cite{...}`). A name says what that work
+proposes, never a method it only applies. A bracketed number alone sends the reader to the
+reference list to learn what the row is.
 
 - A figure or table caption is at most four lines: a title that says what the float shows, plus the one definition a reader needs to read it. Notation and further definitions go in a table note below the table or in the text.
 
@@ -445,6 +450,7 @@ same thing at different depths.
 - [block: rw-problem-blocks, rw-synthesis-artefact] A family of this section with no row in the synthesis table.
 - [block: rw-problem-blocks, rw-synthesis-artefact] A synthesis-table column not tied to a pillar, contribution or property the proposal declares, or one every row shares.
 - [block: rw-problem-blocks, rw-synthesis-artefact] A sentence or clause as prose in a synthesis-table cell, or a symbol neither the caption nor the table note decodes.
+- [block: rw-problem-blocks, rw-synthesis-artefact] A work of the synthesis table shown by its citation alone, or under the name of a method it only applies.
 - An artefact that appears before any reference to it, or that nothing references at
   all.
 - A citation used as a noun phrase.

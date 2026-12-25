@@ -91,6 +91,8 @@ paper.
 - A missing access date on the URL.
 - A data availability statement claiming public data that is not public.
 - A known interested affiliation left undeclared.
+- An AI-use declaration that does not name every model that worked on the paper, with its
+  version.
 - An appendix that no body section references.
 - Appendix content that contradicts the experimental setup.
 

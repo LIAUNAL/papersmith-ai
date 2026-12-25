@@ -366,7 +366,9 @@ declaración enuncia lo que muestra, nunca menos y nunca más.
 Nombre las herramientas y, cuando el registro la contiene, su versión; indique para qué
 se usaron (las fases y las secciones que redactaron); indique que los autores revisaron
 y editaron el resultado en las compuertas de aprobación registradas y asumen plena
-responsabilidad. Cuando una versión no está en el registro, la aporta el operador.
+responsabilidad. Cuando una versión no está en el registro, la aporta el operador. **Nombre
+todos los modelos que trabajaron en el artículo, con su versión**, no solo el último: un proyecto
+que dura semanas cambia de modelo, y las sesiones de cada harness lo registran.
 
 Nombre el framework que ejecutó el flujo, **cite su artículo** e indique su versión y su
 repositorio, a partir del campo `framework` del registro. Toda declaración, sea cual sea
@@ -469,6 +471,8 @@ restringe ninguna otra sección.
 - Un autor sin rol.
 - Un rol atribuido sin que el autor lo confirme.
 - Una herramienta de IA listada como autora, o que desempeña un rol CRediT.
+- [block: bm-ai-use-declaration] Una declaración de uso de IA que omite un modelo que el registro
+  muestra, o que da una versión del framework anterior a la que produjo el artículo.
 - Un título o código de subvención reproducido de memoria en lugar de copiado.
 - Financiamiento ubicado contra la regla de la revista: un bloque aparte donde la revista
   lo pone en los agradecimientos, o al revés.

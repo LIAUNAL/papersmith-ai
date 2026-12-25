@@ -53,6 +53,16 @@ In report order (`EDITORIAL_CHECKS`):
 - `pointer-holds-the-number`: a sentence gives at least two decimals, or one of
   three digits, and cites tables or figures that print none of them while
   another one prints all; or a ranking (`10 of 15`) does not say of what.
+- `title-comma`: the title carries a comma.
+- `list-outside-contributions`: a list environment besides the contribution list
+  of the introduction and one roster in the methods.
+- `word-echo`: one content word `ECHO_TIMES` times or more within
+  `ECHO_SENTENCES` consecutive sentences of a paragraph. The methods and the
+  set-up are not read.
+- `citation-only-cell`: a cell of a related-work table that holds a citation
+  and no name.
+- `diagram-is-a-table`: a printed diagram that is a matrix of text joined by
+  fewer than `MIN_FLOW_ARROWS` arrows.
 
 `run` is pure over its inputs; `gather` is the only disk read.
 """
@@ -76,17 +86,22 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
     "citation-command-fits-style", "contribution-caveat", "abstract-names", "constant-rationale", "inputs-listed",
     "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
+    "title-comma", "list-outside-contributions", "word-echo", "citation-only-cell", "diagram-is-a-table",
 )
 UNMEASURED_REASONS: tuple[str, ...] = (
     "NO_DECLARED_METHODS", "RESULTS_SECTION_ABSENT", "LIMITATIONS_SECTION_ABSENT", "NO_PRINTED_DIAGRAM",
     "METHODS_SECTION_ABSENT", "NO_DECLARED_CONTRIBUTIONS", "TITLE_BLOCK_UNREAD", "NO_CONTRIBUTION_ITEMS",
     "NO_DECLARED_ENTITIES", "ABSTRACT_ABSENT", "NO_MEASURED_VIEWS", "NO_DECLARED_PROPOSAL",
-    "CONCLUSIONS_SECTION_ABSENT", "CHECK_FAILED",
+    "CONCLUSIONS_SECTION_ABSENT", "TITLE_UNREAD", "CHECK_FAILED",
 )
 #: An overview diagram a reader can take in at once.
 MAX_ARROWS = MAX_BOXES = 15
 #: A results paragraph a reader can follow without a table.
 MAX_NUMBERS = 8
+#: The same content word this many times in this many consecutive sentences reads as an echo.
+ECHO_TIMES, ECHO_SENTENCES = 5, 3
+#: A text matrix joined by fewer arrows than this is a table, not a diagram.
+MIN_FLOW_ARROWS = 4
 
 _RESULTS = paper_coherence.RESULTS_SECTIONS
 _AFTER_RESULTS = _RESULTS + ("limitations", "conclusions", "back-matter", "other")
@@ -881,6 +896,133 @@ def check_pointer_holds(segs, inputs: dict) -> dict:
     return _entry("pointer-holds-the-number", findings, rule, evidence={"artifacts": len(held)})
 
 
+# ----------------------------------------------------------------- title comma
+
+def check_title_comma(segs, inputs: dict) -> dict:
+    rule = "the title carries a comma: write one noun phrase, and move what does not fit to the keywords"
+    tex = paper_venue.strip_comments(inputs.get("tex") or "")
+    # A frame leaves an empty `\\title{}` in the preamble; the last filled one is the paper's.
+    filled = list(re.finditer(r"\\title\s*(?:\[[^\]]*\]\s*)?\{(?!\s*\})", tex))
+    if not filled:
+        return _entry("title-comma", [], rule, reason="TITLE_UNREAD")
+    match = filled[-1]
+    title = tex[match.end():_group(tex, match.end() - 1) - 1]
+    thanks = title.find("\\thanks{")
+    while thanks != -1:
+        title = title[:thanks] + title[_group(title, thanks + len("\\thanks")):]
+        thanks = title.find("\\thanks{")
+    title = re.sub(r"\s+", " ", paper_consistency._readable(title)).strip()
+    if not title:
+        return _entry("title-comma", [], rule, reason="TITLE_UNREAD")
+    commas = title.count(",")
+    return _entry("title-comma", [{"commas": commas, "text": title}] if commas else [], rule)
+
+
+# -------------------------------------------------- list outside contributions
+
+#: Lists a section may hold: the introduction its contributions, the methods
+#: their roster. A section not named here (back matter, supplement, the
+#: criteria lists of other paper lines) is not read.
+_LISTS_ALLOWED = {"introduction": 1, "materials-and-methods": 1, "abstract": 0, "related-work": 0,
+                  "experimental-setup": 0, "results-and-discussion": 0, "limitations": 0, "conclusions": 0}
+
+
+def check_list_outside_contributions(segs, inputs: dict) -> dict:
+    rule = ("an itemize, enumerate or description list besides the contribution list of the introduction and the one roster "
+            "of the methods: write a cohesive paragraph")
+    found: dict[str, list[str]] = {}
+    for section, text in segs:
+        if section in _LISTS_ALLOWED:
+            found.setdefault(section, []).extend(
+                text[m.start():m.start() + 400]
+                for m in re.finditer(r"\\begin\{(?:itemize|enumerate|description)\}", text))
+    findings = [{"section": section, "text": paper_coherence._excerpt(
+                    re.sub(r"\s+", " ", paper_consistency._readable(listed)).strip())}
+                for section, lists in found.items() for listed in lists[_LISTS_ALLOWED[section]:]]
+    return _entry("list-outside-contributions", findings, rule)
+
+
+# ------------------------------------------------------------------- word echo
+
+#: The methods and the set-up repeat a defined term on purpose, so they are not read.
+_ECHO_SECTIONS = ("abstract", "introduction", "related-work", "results-and-discussion", "limitations", "conclusions")
+_ECHO_IGNORED = frozenset(
+    "section sections figure figures table tables equation equations appendix across because before between during "
+    "through whereas whether within without against another further rather second should towards".split())
+_ECHO_SUFFIXES = ("alities", "ality", "ities", "ally", "ings", "ing", "ies", "ity", "als", "ed", "es", "ly", "al", "s")
+
+
+def _stem(word: str) -> str:
+    for suffix in _ECHO_SUFFIXES:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 5:
+            return word[:-len(suffix)]
+    return word
+
+
+def check_word_echo(segs, inputs: dict) -> dict:
+    rule = (f"one content word {ECHO_TIMES} times or more within {ECHO_SENTENCES} consecutive sentences: say it once and "
+            "let a pronoun, the short name or the sentence's own order carry the rest")
+    findings = []
+    for section, text in segs:
+        if section not in _ECHO_SECTIONS:
+            continue
+        for paragraph in re.split(r"\n\s*\n", paper_coherence._prose(text)):
+            sentences = paper_coherence.sentences(re.sub(r"\s+", " ", paragraph))
+            words = [[w for w in re.findall(r"[a-z]{6,}", paper_consistency._readable(s).lower()) if w not in _ECHO_IGNORED]
+                     for s in sentences]
+            worst: dict[str, dict] = {}
+            for i in range(max(1, len(sentences) - ECHO_SENTENCES + 1)):
+                window = [w for listed in words[i:i + ECHO_SENTENCES] for w in listed]
+                stems: dict[str, list[str]] = {}
+                for word in window:
+                    stems.setdefault(_stem(word), []).append(word)
+                for stem, forms in stems.items():
+                    if len(forms) >= ECHO_TIMES and len(forms) > worst.get(stem, {}).get("times", 0):
+                        worst[stem] = {"section": section, "forms": sorted(set(forms)), "times": len(forms),
+                                       "text": paper_coherence._excerpt(sentences[i])}
+            findings.extend(worst.values())
+    return _entry("word-echo", findings, rule)
+
+
+# ---------------------------------------------------------- citation-only cell
+
+_CITE_RE = re.compile(r"\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}")
+
+
+def check_citation_only_cell(segs, inputs: dict) -> dict:
+    rule = ("a cell of a related-work table holds a citation and nothing else: open it with the name or key concept of the "
+            "work, then the citation")
+    findings = []
+    for section, text in segs:
+        if section != "related-work":
+            continue
+        for table in paper_consistency._TABULAR_RE.finditer(text):
+            for row in re.split(r"\\\\", table.group(2)):
+                for cell in re.split(r"(?<!\\)&", row):
+                    cites = _CITE_RE.findall(cell)
+                    if cites and not re.search(r"\w", paper_consistency._readable(_CITE_RE.sub(" ", cell))):
+                        findings.append({"section": section, "cites": ",".join(cites)})
+    return _entry("citation-only-cell", findings, rule)
+
+
+# ---------------------------------------------------------- diagram is a table
+
+def check_diagram_is_a_table(segs, inputs: dict) -> dict:
+    rule = (f"a printed diagram is a matrix of text joined by fewer than {MIN_FLOW_ARROWS} arrows: it reads as a table; draw "
+            "the flow with short labels and sketches, or print a table")
+    diagrams = inputs.get("diagrams") or {}
+    if not diagrams:
+        return _entry("diagram-is-a-table", [], rule, reason="NO_PRINTED_DIAGRAM")
+    findings = []
+    for name, tex in sorted(diagrams.items()):
+        source = re.sub(r"(?<!\\)%.*", "", tex)
+        if re.search(r"matrix of nodes|\\begin\{tabular", source):
+            arrows = diagram_load(tex)["arrows"]
+            if arrows < MIN_FLOW_ARROWS:
+                findings.append({"figure": name, "arrows": arrows})
+    return _entry("diagram-is-a-table", findings, rule)
+
+
 _FUNCTIONS = {
     "compared-not-reviewed": check_compared_not_reviewed, "code-style-name": check_code_style_name,
     "spelling-variant": check_spelling_variant, "missing-limitation": check_missing_limitation,
@@ -891,6 +1033,9 @@ _FUNCTIONS = {
     "constant-rationale": check_constant_rationale, "inputs-listed": check_inputs_listed,
     "simpler-variant-discussed": check_simpler_variant, "number-dense-paragraph": check_number_dense,
     "conclusion-repeats-results": check_conclusion_repeats, "pointer-holds-the-number": check_pointer_holds,
+    "title-comma": check_title_comma, "list-outside-contributions": check_list_outside_contributions,
+    "word-echo": check_word_echo, "citation-only-cell": check_citation_only_cell,
+    "diagram-is-a-table": check_diagram_is_a_table,
 }
 
 

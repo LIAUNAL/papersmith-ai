@@ -141,6 +141,10 @@ That repetition unit is the only element of execution admitted into the diagram.
 Without it a cell of the diagram cannot be read as a cell of a table. Everything else
 about execution stays in Training Details, which is where it gets consulted.
 
+**Drawn as a flow, never as a table.** Boxes carry a name of a few words or a small
+sketch (a series, a bar, a map), and arrows say what feeds what. A grid of sentences
+with a header row reads as a table: the sentences belong to the text.
+
 **Its obligation to the results section:** every table and every figure there must be
 locatable in this diagram. A reported cell the diagram does not contain is a cell the
 design never declared.
@@ -174,6 +178,9 @@ box appearing in both means one of them is wrong.
 - No leakage-control statement.
 - A result, a measured comparison, or a performance figure.
 - The closing diagram missing.
+- A closing diagram that reads as a table: a grid of sentences joined by few or no arrows.
+- An `itemize` or `enumerate` list where a paragraph carries the same content: the
+  paper's list is the introduction's contributions.
 - A results table or figure that cannot be located in the closing diagram.
 - A box shared between the closing diagram and the methods diagram.
 - Any element of execution in the closing diagram other than the repetition unit.

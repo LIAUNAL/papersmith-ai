@@ -84,6 +84,20 @@ entries you use from `skills/paper-writing/references/pictograms.tex` into the
 figure's own source (never `\input` it), and draw a new pictogram the same way when
 the domain has none. Every value in the figure comes from the dataset paragraphs.
 
+## Draw a flow, never a table
+
+A diagram earns its place by showing what feeds what. A box carries a name of a
+few words, an equation or a small sketch (a series, bars, a map, a network);
+sentences belong to the text. A `matrix of nodes` with a header row, or a column
+of boxes that each hold a sentence, is a table: redraw it as stages joined by
+arrows, and leave what does not fit to the caption or the section. `verify`
+reports a text matrix with almost no arrows (`diagram-is-a-table`).
+
+**A diagram follows the text it summarizes.** Whenever the method, the data or
+the protocol it shows changes, read it again against the current section: every
+input, stage, condition and equation number in it is in the text, and every one
+the text gives the method is in it or left out on purpose.
+
 ## Size every font for the width it prints at
 
 The audit `render` runs after every successful compile fails the figure, and

@@ -77,7 +77,10 @@ leaking in.
 
 ## Slot 3 — The proposal
 
-Always last. The least cited subsection of the paper.
+Always last. The least cited part of the paper. One subsection per contribution
+(one per contribution, up to four), titled with the contribution's name, with no
+numbered list after the last equation; one subsection that closes on a roster is the
+exception, for contributions too short to stand alone.
 
 **1. Opening: name the method and state its setting.** Where possible, state the
 proposal as a delta on the borrowed machinery, with an explicit reference to the

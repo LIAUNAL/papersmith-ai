@@ -80,6 +80,9 @@ correct rather than incomplete.
    they cannot capture: clarity, whether the composition reads comfortably
    at that size, whether anything is cropped or any text running out of
    bounds of its box or the canvas, whether one block dominates.
+   A diagram that reads as a table (a grid of sentences, few or no arrows)
+   fails this criterion: name the boxes whose text must become a short label
+   or a sketch.
 2. **Centring and balance.** The picture sits balanced in its box; text is
    centred in its own block; the rows read as one deliberate composition.
 3. **Overlaps and crowding.** Nothing a reader would see as a collision —

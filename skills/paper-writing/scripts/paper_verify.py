@@ -1552,6 +1552,7 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "definition-near-use", "results-follow-contributions", "author-names", "pipeline-voice",
     "citation-command-fits-style", "contribution-caveat", "abstract-names", "constant-rationale", "inputs-listed",
     "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
+    "title-comma", "list-outside-contributions", "word-echo", "citation-only-cell", "diagram-is-a-table",
 )
 
 

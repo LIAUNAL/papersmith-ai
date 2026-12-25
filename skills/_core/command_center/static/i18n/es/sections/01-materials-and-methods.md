@@ -139,7 +139,7 @@ ese vínculo es lo que impide que la sección vuelva a argumentar el artículo.
 | 1 — El conjunto de datos, cuando esta sección es su dueña | 1 o 2 | 3–12 | 300–1000 | la aplicación nombrada en la motivación; los conjuntos de datos que nombró |
 | Planteamiento del problema (abre la parte formal) | 0 o 1 | 1–4 | 80–350 | el problema, formalizado |
 | 2 — La maquinaria prestada | 1 a 3, una por pilar | 3–12 cada una | 180–1480 | los pilares, uno a uno, en el orden de la introducción |
-| 3 — **La propuesta** | 1 a 3, una por contribución o una con el listado | 3–12 cada una | 380–1420 | la novedad: cada contribución, bajo la propiedad que aporta |
+| 3 — **La propuesta** | una por contribución, hasta cuatro; o una con el listado | 3–12 cada una | 380–1420 | la novedad: cada contribución, bajo la propiedad que aporta |
 
 **Lo que nunca aparece aquí:** la motivación (cero oraciones), la evaluación de la
 propuesta y cualquier cosa medida. El entrenamiento, la búsqueda de hiperparámetros, las métricas, las líneas base,
@@ -237,8 +237,11 @@ que se filtra.
 
 ## Posición 3 — La propuesta
 
-Siempre al final. La parte menos citada del artículo. De una a tres subsecciones: una por
-contribución, o una que las contiene todas y cierra con el listado.
+Siempre al final. La parte menos citada del artículo. Una subsección por contribución, hasta
+cuatro, titulada con el nombre de la contribución: es el caso por defecto, y cierra con el
+puntero y el diagrama, sin lista numerada después de la última ecuación. Una sola subsección
+que las contiene todas y cierra con el listado es la excepción, para contribuciones
+demasiado cortas para sostenerse solas.
 
 **La interpretabilidad es una contribución de esta sección cuando el artículo la reivindica.** Su
 mecanismo (el mapa de atribución, la puntuación de relevancia, el parámetro legible) se
