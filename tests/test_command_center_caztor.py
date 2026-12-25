@@ -545,6 +545,134 @@ class ShutdownStopsCaztorTests(unittest.TestCase):
         self.assertLessEqual(server.SHUTDOWN_GRACE_SECONDS, 5)
         register.assert_any_call(created.return_value.state.caztor.stop)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX SIGINT and PTY terminal")
+    def test_sigint_with_open_event_and_terminal_streams_shuts_down_without_cancelled_errors(self) -> None:
+        import http.client
+        import re
+        import select
+        import signal
+        import socket
+        import subprocess
+        import sys
+
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+
+        with tempfile.TemporaryDirectory() as holder:
+            root = Path(holder)
+            env = {**os.environ, "PYTHONNOUSERSITE": "1", "SHELL": "/bin/sh"}
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "skills._core.command_center.server",
+                 "--root", str(root), "--host", "127.0.0.1", "--port", str(port),
+                 "--no-browser", "--no-refresh"],
+                cwd=str(Path(__file__).resolve().parent.parent),
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            try:
+                events_conn = None
+                term_conn = None
+                deadline = time.monotonic() + 10.0
+                login_token = None
+                while time.monotonic() < deadline:
+                    if proc.poll() is not None:
+                        break
+                    try:
+                        events_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5.0)
+                        events_conn.request("GET", "/api/events")
+                        events_resp = events_conn.getresponse()
+                        line = events_resp.readline().decode("utf-8", "replace")
+                        if line.startswith("event: ready"):
+                            break
+                        events_conn.close()
+                        events_conn = None
+                    except OSError:
+                        if events_conn is not None:
+                            events_conn.close()
+                            events_conn = None
+                        time.sleep(0.05)
+
+                self.assertIsNotNone(events_conn, "server did not open /api/events in time")
+                # Read the login token printed before uvicorn starts, log in, and
+                # open a terminal SSE stream so both streaming endpoints are live.
+                assert proc.stdout is not None
+                banner = ""
+                banner_deadline = time.monotonic() + 2.0
+                while time.monotonic() < banner_deadline:
+                    if not select.select([proc.stdout], [], [], 0.1)[0]:
+                        if login_token is not None:
+                            break
+                        continue
+                    chunk = proc.stdout.readline()
+                    if not chunk:
+                        break
+                    banner += chunk
+                    match = re.search(r"login\?token=([A-Za-z0-9._~-]+)", banner)
+                    if match:
+                        login_token = match.group(1)
+                        break
+
+                self.assertIsNotNone(login_token, f"missing login URL in output:\n{banner}")
+                login_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5.0)
+                login_conn.request("GET", f"/api/terminal/login?token={login_token}")
+                login_resp = login_conn.getresponse()
+                cookie = login_resp.getheader("Set-Cookie", "").split(";", 1)[0]
+                login_conn.close()
+                self.assertTrue(cookie, "terminal login did not set cookie")
+
+                agents_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5.0)
+                agents_conn.request("GET", "/api/terminal/agents", headers={"Cookie": cookie})
+                agents_data = json.loads(agents_conn.getresponse().read())
+                agents_conn.close()
+                avail = [a["id"] for a in agents_data.get("agents", []) if a.get("available")]
+                self.assertTrue(avail, f"no available terminal agents: {agents_data}")
+                agent_id = "shell" if "shell" in avail else avail[0]
+
+                create_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5.0)
+                create_conn.request(
+                    "POST", "/api/terminal/sessions",
+                    body=json.dumps({"agent": agent_id}),
+                    headers={
+                        "Cookie": cookie,
+                        "Content-Type": "application/json",
+                        "X-Papersmith-Terminal": "1",
+                    },
+                )
+                created_body = json.loads(create_conn.getresponse().read())
+                create_conn.close()
+                sid = created_body.get("id")
+                self.assertTrue(sid, f"failed to create terminal session: {created_body}")
+
+                term_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5.0)
+                term_conn.request(
+                    "GET", f"/api/terminal/sessions/{sid}/stream",
+                    headers={"Cookie": cookie},
+                )
+                term_resp = term_conn.getresponse()
+                self.assertEqual(term_resp.status, 200)
+
+                sent_at = time.monotonic()
+                proc.send_signal(signal.SIGINT)
+                rest_out, _ = proc.communicate(timeout=server.SHUTDOWN_GRACE_SECONDS + 2.0)
+                elapsed = time.monotonic() - sent_at
+                output = banner + rest_out
+                if events_conn is not None:
+                    events_conn.close()
+                if term_conn is not None:
+                    term_conn.close()
+                self.assertEqual(proc.returncode, 0, output)
+                self.assertLess(elapsed, server.SHUTDOWN_GRACE_SECONDS, output)
+                self.assertNotIn("timeout graceful shutdown exceeded", output)
+                self.assertNotIn("Exception in ASGI application", output)
+                self.assertNotIn("CancelledError", output)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5)
+
 
 class SmithUiHandsTheBundledCaztorTests(unittest.TestCase):
     """The dashboard runs in the workspace's environment, which does not hold papersmith; smith ui names Caztor."""

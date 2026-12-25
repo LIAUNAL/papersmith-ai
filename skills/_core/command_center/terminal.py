@@ -635,6 +635,7 @@ class TerminalManager:
         self.agents_by_id = dict(agents) if agents is not None else default_agents()
         self._sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
+        self._shutting_down = False
         if login_token is not None and not valid_login_token(login_token):
             raise LoginTokenError("the login secret does not follow the rule of a token file")
         #: The login secret: the operator's (``--terminal-token-file``) or one
@@ -823,7 +824,23 @@ class TerminalManager:
             except KeyError:
                 pass
 
+    @property
+    def shutting_down(self) -> bool:
+        return self._shutting_down
+
+    def reopen(self) -> None:
+        self._shutting_down = False
+
+    def begin_shutdown(self) -> None:
+        """Wake active terminal streams so they close cleanly before teardown."""
+        self._shutting_down = True
+        with self._lock:
+            sessions = list(self._sessions.values())
+        for session in sessions:
+            session.notify()
+
     def close_all(self) -> None:
+        self.begin_shutdown()
         with self._lock:
             ids = list(self._sessions)
         for sid in ids:

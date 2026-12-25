@@ -251,6 +251,32 @@ class SseFramingTests(unittest.TestCase):
         assert "ready" in frames[0]
         assert "state_update" in frames[1]
 
+    def test_closing_the_event_bus_ends_open_streams_at_once(self) -> None:
+        class FakeRequest:
+            async def is_disconnected(self) -> bool:
+                return False
+
+        async def scenario() -> list[str]:
+            bus = server.EventBus()
+            bus.bind_loop(asyncio.get_running_loop())
+            stream = server._event_stream(FakeRequest(), bus, Path("/tmp/x"))
+            frames = [await anext(stream)]
+
+            async def drain() -> None:
+                async for frame in stream:
+                    frames.append(frame)
+
+            task = asyncio.ensure_future(drain())
+            await asyncio.sleep(0.05)
+            bus.close()
+            await asyncio.wait_for(task, timeout=1.0)
+            assert bus.subscriber_count() == 0
+            return frames
+
+        frames = asyncio.run(scenario())
+        assert len(frames) == 1
+        assert "ready" in frames[0]
+
 
 class BrowserLaunchTests(unittest.TestCase):
     def test_wsl_hands_the_url_to_windows_before_python_webbrowser(self) -> None:
