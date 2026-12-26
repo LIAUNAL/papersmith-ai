@@ -11,6 +11,31 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.16
+
+### Added
+
+- **`verify` warns with `related-work-headings`** when the related work has a
+  subsection, a lower heading, or a paragraph that opens with a label in bold or
+  italics. The warning does not change `clean`.
+
+### Changed
+
+- **The related work is one body of connected prose, without subsections.** Each
+  family of the introduction takes one to three consecutive paragraphs that cover
+  its foundations, main methods and main challenges. The first sentence names the
+  family and says what links it to the one before, and the connector comes from
+  that relation. Before, the contract asked for one subsection per family.
+- The Spanish copy of the contract, the introduction contract, the drafting
+  standards, the redactor, the paper reviewer, the writing template, the harness
+  flow text and caztor's guide carry the rule.
+
+### Upgrade notes
+
+- `smith upgrade` keeps a section contract edited in the workspace, so an edited
+  `sections/05-related-work.md` still asks for subsections until the change is
+  merged by hand or taken with `--force`.
+
 ## 0.92.15
 
 ### Added
