@@ -11,6 +11,32 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.92.15
+
+### Added
+
+- **A table or figure with a statistical test reads alone.** `verify` warns with
+  `unexplained-p-value` when a float labels its test values with a bare *p*
+  instead of *p-value*, does not say against which method a paired test runs, or
+  does not give the level below which a difference is significant; `missing`
+  names which of the three. The results contract asks for the three and for the
+  correction for several comparisons. The warning does not change `clean`.
+
+### Changed
+
+- **`short-subsection` reads the methods and the experimental set-up too**, not
+  only the results. Their contracts ask for at least three paragraphs in a
+  subsection: two shorter contributions share one, titled with both names in
+  their order, which opens on what joins them.
+- The redactor, the paper reviewer, the harness flow text, the Spanish copies of
+  the contracts and caztor's guides carry both rules.
+
+### Upgrade notes
+
+- `smith upgrade` keeps a section contract edited in the workspace, so an edited
+  contract does not receive the new rules until they are merged by hand or taken
+  with `--force`.
+
 ## 0.92.14
 
 ### Added
