@@ -99,6 +99,8 @@ ALLOWLIST = (
     Allow("skills/paper-writing/scripts/paper_verify.py",
           "the Spanish stopwords the citation screen ignores (#182)",
           ("para como entre sobre", "cada otro otra otros")),
+    Allow("skills/paper-writing/scripts/paper_editorial.py",
+          "the Spanish wording of a significance level that the p-value check recognizes", ("_LEVEL_RE = ",)),
     Allow("skills/paper-writing/scripts/paper_language.py",
           "the Spanish lexicon this detector recognizes",
           ('"que los', '"hasta entre', '"más está')),
