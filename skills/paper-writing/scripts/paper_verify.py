@@ -1554,7 +1554,7 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
     "title-comma", "list-outside-contributions", "word-echo", "citation-only-cell", "diagram-is-a-table",
     "repeated-citation", "uncited-paragraph", "long-float-note", "short-subsection",
-    "unexplained-dash", "undefined-unit", "conclusion-paragraphs",
+    "unexplained-dash", "undefined-unit", "conclusion-paragraphs", "unexplained-p-value",
 )
 
 

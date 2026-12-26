@@ -394,6 +394,7 @@ document): never smaller, and never larger than the body size.
 - Figures over tables. In Methods and Results, present comparisons, distributions, trends, effects with their intervals and time series as data figures (line, bar, dot-and-whisker or forest, violin or box plots, heat maps) or diagrams. Keep a table only for values a reader must look up exactly (settings, hyperparameters, dataset, participant or hardware characteristics, metadata) or when the venue requires one. Among the floats of Methods and Results, aim at about 60 % figures and 40 % tables.
 - A figure or table caption is at most four lines: a title that says what the float shows, plus the one definition a reader needs to read it. Notation and further definitions go in a table note below the table or in the text.
 - A table or figure note is at most three lines: it decodes the units, abbreviations and marks the float prints and nothing else. A test value, a robustness check or a reading goes in the paragraph that discusses the float. An abbreviated unit is spelled out where the text first uses it and in every float that prints it (*percentage points (pp)*). An empty cell carries a dash, and the note or the caption says what the dash means.
+- **A table or figure with a statistical test reads alone.** Its values are labelled *$p$-value*, never a bare *$p$*; the header, the caption or the note says against which method each paired test runs (*$p$-value vs. the proposal*, *Wilcoxon signed-rank test of the proposal against each row*), and the note gives the level (*a $p$-value below 0.05 marks a significant difference*) and the correction for several comparisons when there is one. `verify` reports what is missing (`unexplained-p-value`).
 - **A rank or a count is checkable in the float the sentence cites.** *Fifth of eight* needs a table that lists the eight; *lower in 18 of 28* needs the rows that add to 18, or the reason they add to another number.
 
 ## LIA house style
@@ -509,6 +510,9 @@ contribution each one validates.
 - The section closing on a synthesis paragraph.
 - A table with values in bold whose caption does not say what the bold marks.
 - A table with dashes in place of values whose note and caption do not say what the dash means.
+- A table or figure that labels a test value *p* instead of *p-value*, that does not say
+  against which method a paired test runs, or that does not say below which value a
+  difference is significant.
 - A rank or a count that the float it cites does not let the reader check: the float omits
   one of the cases compared, or shows another number with no reason given.
 - A table that runs past `\textwidth`, or whose text prints below 0.70 or above 1.00

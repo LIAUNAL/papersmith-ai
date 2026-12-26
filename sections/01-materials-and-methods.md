@@ -242,6 +242,10 @@ pointer and the diagram with no numbered list after the last equation. One subse
 that carries them all and closes on the roster is the exception, for contributions too
 short to stand alone.
 
+**A subsection holds at least three paragraphs.** Two contributions, or two
+borrowed pieces, that would leave one or two paragraphs each share a subsection, titled
+with both names in their order, which opens on what joins them. `verify` reports the rest (`short-subsection`).
+
 **Interpretability is a contribution of this section when the paper claims it.** Its
 mechanism — the attribution map, the relevance score, the readable parameter — is
 defined here with its equation, like any other contribution. What it reveals on data
@@ -285,7 +289,7 @@ summary — it is the combination itself.
 **The contribution list must be readable as a list, in the diagram's own order.** Two
 structures satisfy that, and only one of them is ever needed:
 
-- **Each contribution is its own subsection.** The sectioning already is the ordered
+- **Each contribution is its own subsection**, or shares one whose title names both. The sectioning already is the ordered
   list — its headings name the contributions, in order, and a reader meets them as
   structure rather than as prose. Nothing further is required, and an `\item` roster
   repeating those same headings a few lines later is redundancy, not a mandate.
@@ -582,6 +586,7 @@ Nothing here waits for an experiment. But it does wait for the code to exist.
   not defined here.
 - Contributions in a different order than the introduction named them.
 - The summary diagram missing.
+- A subsection of one or two paragraphs that another subsection of the section could hold.
 - The contribution list readable in neither form — neither one subsection per
   contribution nor an ordered roster immediately before the closing pointer — or a
   roster written when the contributions are already subsections.
