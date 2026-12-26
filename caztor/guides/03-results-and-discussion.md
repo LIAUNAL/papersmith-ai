@@ -164,7 +164,7 @@ back in words (*that study*, *the same network*) or points to the section that
 introduced it, without the marker, and is not an uncited claim. Citations inside
 tables and figures do not count.
 
-**Notes and subsections.** A table or figure note is at most three lines: it decodes the units, abbreviations and marks the float prints, and the rest goes in the paragraph that discusses the float. An abbreviated unit is spelled out at its first use in the text and in every float that prints it. A dash in place of a value is explained in the note or the caption, and a rank or a count can be checked in the float the sentence cites. A subsection holds at least three paragraphs; two shorter analyses share one and each still names the contribution it validates.
+**Notes and subsections.** A table or figure note is at most three lines: it decodes the units, abbreviations and marks the float prints, and the rest goes in the paragraph that discusses the float. An abbreviated unit is spelled out at its first use in the text and in every float that prints it. A dash in place of a value is explained in the note or the caption, and a rank or a count can be checked in the float the sentence cites. In a float with a statistical test the values are labelled *$p$-value* and not *$p$*, the header, the caption or the note says against which method each paired test runs, and the note gives the level below which a difference is significant. A subsection holds at least three paragraphs; two shorter analyses share one and each still names the contribution it validates.
 
 ## Disqualifiers
 

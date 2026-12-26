@@ -71,14 +71,17 @@ In report order (`EDITORIAL_CHECKS`):
   and closing paragraphs of the related work and the lead-in of a table pass.
 - `long-float-note`: the note of a table or figure of more than
   `MAX_NOTE_WORDS` words, about three typeset lines.
-- `short-subsection`: a subsection of the results with fewer than
-  `MIN_SUBSECTION_PARAGRAPHS` paragraphs, floats and equations apart.
+- `short-subsection`: a subsection of the methods, the set-up or the results
+  with fewer than `MIN_SUBSECTION_PARAGRAPHS` paragraphs, floats apart.
 - `unexplained-dash`: a table with a cell that holds only a dash, and neither
   its caption nor its note says what the dash means.
 - `undefined-unit`: an abbreviated unit (`pp`, `bps`) printed before the text
   spells it out, or in a table or figure that does not spell it out.
 - `conclusion-paragraphs`: conclusions of more than `MAX_CONCLUSION_PARAGRAPHS`
   paragraphs.
+- `unexplained-p-value`: a table or figure with a statistical test that labels
+  its values with a bare `p`, does not say what a paired test compares, or does
+  not give the level below which a difference is significant.
 
 `run` is pure over its inputs; `gather` is the only disk read.
 """
@@ -104,7 +107,7 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "simpler-variant-discussed", "number-dense-paragraph", "conclusion-repeats-results", "pointer-holds-the-number",
     "title-comma", "list-outside-contributions", "word-echo", "citation-only-cell", "diagram-is-a-table",
     "repeated-citation", "uncited-paragraph", "long-float-note", "short-subsection",
-    "unexplained-dash", "undefined-unit", "conclusion-paragraphs",
+    "unexplained-dash", "undefined-unit", "conclusion-paragraphs", "unexplained-p-value",
 )
 UNMEASURED_REASONS: tuple[str, ...] = (
     "NO_DECLARED_METHODS", "RESULTS_SECTION_ABSENT", "LIMITATIONS_SECTION_ABSENT", "NO_PRINTED_DIAGRAM",
@@ -1167,10 +1170,10 @@ def check_long_float_note(segs, inputs: dict) -> dict:
 
 
 def check_short_subsection(segs, inputs: dict) -> dict:
-    rule = (f"a subsection of the results has fewer than {MIN_SUBSECTION_PARAGRAPHS} paragraphs: join it to the one it "
+    rule = (f"a subsection of the methods, the set-up or the results has fewer than {MIN_SUBSECTION_PARAGRAPHS} paragraphs: join it to the one it "
             "belongs with and open that one by saying what the two share")
     findings = []
-    for section, text in _citing_prose(segs, _RESULTS).items():
+    for section, text in _citing_prose(segs, ("materials-and-methods", "experimental-setup") + _RESULTS).items():
         parts = _SUBSECTION_RE.split(text)
         for title, body in zip(parts[1::2], parts[2::2]):
             body = _HEADING_RE.sub("\n\n", body)
@@ -1239,6 +1242,39 @@ def check_conclusion_paragraphs(segs, inputs: dict) -> dict:
     return _entry("conclusion-paragraphs", findings, rule)
 
 
+# ------------------------------------------------------------------- p-values
+
+#: `$p$`, `\textit{p}` or `\emph{p}`, whether or not the word `value` follows.
+_P_RE = re.compile(r"(?:\$p\$|\\(?:textit|emph)\{p\}|(?<![\w\\$])p(?=[\s~-]+val))(?P<value>[\s~-]*(?:values?|valor(?:es)?)\b)?", re.I)
+_TEST_RE = re.compile(r"\b(?:wilcoxon|friedman|nemenyi|mcnemar|delong|diebold|holm|bonferroni|mann[\s-]+whitney|signed[\s-]+rank|significan\w*)\b|"
+                      r"\bt\$?[\s-]+tests?\b|\b(?:paired|permutation|statistical|post[\s-]+hoc)\s+tests?\b|\bp\$?\}?[\s~-]+(?:values?|valor(?:es)?)\b", re.I)
+_PAIRED_RE = re.compile(r"\b(?:wilcoxon|mcnemar|delong|diebold|mann[\s-]+whitney|nemenyi|signed[\s-]+rank|paired|pairwise|paread[oa]s?|por\s+pares)\b|\bt\$?[\s-]+tests?\b", re.I)
+_AGAINST_RE = re.compile(r"\b(?:vs|versus|against|between|relative\s+to|compar\w+\s+(?:with|to|con)|contra|frente\s+a|entre)\b", re.I)
+_LEVEL_RE = re.compile(r"(?:\b(?:below|under|less\s+than|smaller\s+than|at(?:\s+the)?|level(?:\s+of)?|por\s+debajo\s+de|menor(?:es)?\s+(?:que|a|de)|inferior(?:es)?\s+a|nivel(?:\s+de(?:l)?)?)|"
+                       r"<|\\leq?\b|\\alpha\s*=)[\s~$]*(?:0?\.\d+|\d+\s*\\?%)", re.I)
+
+
+def check_unexplained_p_value(segs, inputs: dict) -> dict:
+    rule = ("a table or figure with a statistical test labels its values p and not p-value, does not say which method the paired "
+            "test runs against, or does not say below which p-value a difference is significant: say the three in the "
+            "header, the caption or the note")
+    findings = []
+    for section, text in segs:
+        for match in _FLOAT_RE.finditer(_HIDDEN_RE.sub(" ", text)):
+            body = match.group(0)
+            labels = [m.group("value") for m in _P_RE.finditer(body)]
+            if not labels or _TEST_RE.search(body) is None:
+                continue
+            told = _TABULAR_RE.sub(" ", body)
+            missing = [name for name, absent in (
+                ("the label p-value", None in labels),
+                ("what the test compares", _PAIRED_RE.search(body) is not None and _AGAINST_RE.search(body) is None),
+                ("the significance level", _LEVEL_RE.search(told) is None)) if absent]
+            label = re.search(r"\\label\{([^{}]*)\}", body)
+            findings.extend({"section": section, "float": label.group(1) if label else "", "missing": name} for name in missing)
+    return _entry("unexplained-p-value", findings, rule)
+
+
 _FUNCTIONS = {
     "compared-not-reviewed": check_compared_not_reviewed, "code-style-name": check_code_style_name,
     "spelling-variant": check_spelling_variant, "missing-limitation": check_missing_limitation,
@@ -1255,6 +1291,7 @@ _FUNCTIONS = {
     "uncited-paragraph": check_uncited_paragraph, "long-float-note": check_long_float_note,
     "short-subsection": check_short_subsection, "unexplained-dash": check_unexplained_dash,
     "undefined-unit": check_undefined_unit, "conclusion-paragraphs": check_conclusion_paragraphs,
+    "unexplained-p-value": check_unexplained_p_value,
 }
 
 

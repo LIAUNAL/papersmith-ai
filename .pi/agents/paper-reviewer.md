@@ -305,8 +305,10 @@ Run the review as if the draft were trying to fool you:
   `uncited-paragraph`: a source cited twice in one section or in more than three
   sections, and a paragraph of the introduction or the related work that cites
   nothing, are findings. So are a table or figure note of more than three
-  lines (`long-float-note`) and a results subsection of one or two paragraphs
-  (`short-subsection`).
+  lines (`long-float-note`), a subsection of the methods, the set-up or the
+  results with one or two paragraphs (`short-subsection`), and a float with a
+  statistical test that prints *p* for *p-value*, hides which method the paired
+  test runs against or gives no significance level (`unexplained-p-value`).
 - For every factual or experimental claim, ask what recorded evidence
   supports it. A number or result no result file holds, and a claim no
   source supports, are the same class of finding.

@@ -243,6 +243,10 @@ puntero y el diagrama, sin lista numerada después de la última ecuación. Una 
 que las contiene todas y cierra con el listado es la excepción, para contribuciones
 demasiado cortas para sostenerse solas.
 
+**Una subsección tiene al menos tres párrafos.** Dos contribuciones, o dos piezas prestadas,
+que dejarían uno o dos párrafos cada una comparten una subsección, titulada con los dos
+nombres en su orden, que abre con lo que las une. `verify` reporta el resto (`short-subsection`).
+
 **La interpretabilidad es una contribución de esta sección cuando el artículo la reivindica.** Su
 mecanismo (el mapa de atribución, la puntuación de relevancia, el parámetro legible) se
 define aquí con su ecuación, como cualquier otra contribución. Lo que revela sobre los datos
@@ -286,7 +290,7 @@ resumen: es la combinación misma.
 **La lista de contribuciones debe poder leerse como una lista, en el propio orden del diagrama.** Dos
 estructuras lo cumplen, y solo una de ellas se necesita en cada caso:
 
-- **Cada contribución es su propia subsección.** El seccionamiento ya es la lista
+- **Cada contribución es su propia subsección**, o comparte una cuyo título nombra las dos. El seccionamiento ya es la lista
   ordenada: sus encabezados nombran las contribuciones, en orden, y el lector las encuentra como
   estructura en lugar de como prosa. No se requiere nada más, y una lista de `\item`
   que repita esos mismos encabezados unas líneas después es redundancia, no un mandato.
@@ -583,6 +587,7 @@ Nada aquí espera a un experimento. Pero sí espera a que exista el código.
   no definida aquí.
 - Contribuciones en un orden distinto del que les dio la introducción.
 - La ausencia del diagrama de síntesis.
+- Una subsección de uno o dos párrafos que otra subsección de la sección podría contener.
 - La lista de contribuciones no legible en ninguna de las dos formas (ni una subsección por
   contribución ni una lista ordenada inmediatamente antes del puntero de cierre), o una
   lista escrita cuando las contribuciones ya son subsecciones.

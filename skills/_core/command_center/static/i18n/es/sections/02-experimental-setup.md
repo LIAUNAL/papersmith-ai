@@ -154,6 +154,10 @@ ejecución. Son lo mismo antes y después de ejecutar.
 La sección tiene dos subsecciones. Cuando los conjuntos de datos no pertenecen a la sección de
 métodos, son el primer bloque de Evaluación y no una tercera subsección.
 
+**Una subsección tiene al menos tres párrafos.** Dos piezas que dejarían uno o dos párrafos
+cada una comparten una subsección, que abre con lo que las une y lleva en el título las dos.
+`verify` reporta el resto (`short-subsection`).
+
 ## Preámbulo
 
 Opcional: cuatro de las diez configuraciones medidas del grupo no tienen preámbulo. Cuando se escribe, un

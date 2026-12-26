@@ -87,6 +87,15 @@ class ContractTests(unittest.TestCase):
                     self.assertIn("**Each source once per section, and in at most three sections.**", text)
                     self.assertIn("- A source cited more than once in the block, tables and figures apart.", text)
 
+    def test_the_contracts_carry_the_p_value_and_subsection_rules(self) -> None:
+        for folder in ("sections", "caztor/guides"):
+            with self.subTest(folder):
+                results = (FORGE_ROOT / folder / "03-results-and-discussion.md").read_text(encoding="utf-8")
+                self.assertIn("against which method each paired test runs", results)
+                for name in self.CITING[:2]:
+                    text = (FORGE_ROOT / folder / f"{name}.md").read_text(encoding="utf-8")
+                    self.assertIn("at least three paragraphs", " ".join(text.split()))
+
     def test_block_5_of_the_introduction_cites_what_it_names(self) -> None:
         text = (FORGE_ROOT / "sections/06-introduction.md").read_text(encoding="utf-8")
         self.assertNotIn("No citation appears in this block", text)
@@ -124,8 +133,48 @@ class ShortSubsectionTests(unittest.TestCase):
         table = f"\\begin{{table}}\\caption{{{plain}}}\\end{{table}}"
         self.assertEqual(self.findings(results=f"\\subsection{{Two}}\n{plain}\n\n{table}\n\n{plain}"), [("Two", 2)])
 
-    def test_only_the_results_are_read(self) -> None:
-        self.assertEqual(self.findings(methods=f"\\subsection{{One}}\n{LONG.format('')}"), [])
+    def test_the_methods_and_the_setup_are_read_and_the_other_sections_are_not(self) -> None:
+        one = f"\\subsection{{One}}\n{LONG.format('')}"
+        self.assertEqual(self.findings(methods=one), [("One", 1)])
+        self.assertEqual(self.findings(setup=one), [("One", 1)])
+        self.assertEqual(self.findings(intro=one, related=one, limits=one, conclusions=one), [])
+
+
+class UnexplainedPValueTests(unittest.TestCase):
+    TOLD = "Wilcoxon $p$-values against Trees; below 0.05 the difference is significant."
+
+    def findings(self, header: str, note: str = "", cells: str = "Trees & 0.3 & 0.012 \\\\") -> list:
+        body = (f"\\begin{{table}}\\caption{{Error.}}\\label{{tab:e}}\\begin{{tabular}}{{lrr}}Model & Error & {header} \\\\ {cells}"
+                f"\\end{{tabular}}\\par\\textit{{Note:}} {note}\\end{{table}}")
+        found = check("unexplained-p-value", doc(results=body))["findings"]
+        self.assertTrue(all(f["float"] == "tab:e" for f in found))
+        return [f["missing"] for f in found]
+
+    def test_a_bare_p_is_reported_and_the_full_label_passes(self) -> None:
+        self.assertEqual(self.findings("$p$", self.TOLD), ["the label p-value"])
+        self.assertEqual(self.findings("Wilcoxon $p$", self.TOLD), ["the label p-value"])
+        for label in ("$p$-value", "p-value", "$p$ value", "\\textit{p}-value", "$p$-values", "$p$-valor"):
+            with self.subTest(label):
+                self.assertEqual(self.findings(label, self.TOLD), [])
+
+    def test_a_paired_test_names_what_it_compares(self) -> None:
+        note = "Paired Wilcoxon tests; a $p$-value below 0.05 is significant."
+        self.assertEqual(self.findings("$p$-value", note), ["what the test compares"])
+        self.assertEqual(self.findings("$p$-value vs.\\ Trees", note), [])
+        self.assertEqual(self.findings("$p$-value", "Friedman test; a $p$-value below 0.05 is significant."), [])
+
+    def test_the_significance_level_is_stated(self) -> None:
+        self.assertEqual(self.findings("$p$-value", "Wilcoxon test against Trees, 95\\% intervals."), ["the significance level"])
+        for level in ("significant when below 0.05", "significant at the 5\\% level", "$p<0.05$ is significant", "$\\alpha=0.05$"):
+            with self.subTest(level):
+                self.assertEqual(self.findings("$p$-value", f"Wilcoxon test against Trees, {level}."), [])
+
+    def test_a_value_in_a_cell_does_not_state_the_level(self) -> None:
+        self.assertEqual(self.findings("$p$-value", "Wilcoxon test against Trees.", "A & 1 & $<0.001$ \\\\"), ["the significance level"])
+
+    def test_a_float_without_a_test_and_a_quantity_called_p_pass(self) -> None:
+        self.assertEqual(self.findings("MAE"), [])
+        self.assertEqual(self.findings("$p_i$", "The share $p$ of layer $i$."), [])
 
 
 

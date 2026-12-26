@@ -82,6 +82,9 @@ one per contribution, up to four, each titled with the contribution's name, with
 numbered list after the last equation; one subsection that closes on a roster is the
 exception, for contributions too short to stand alone.
 
+**A subsection holds at least three paragraphs.** Two contributions that would leave one
+or two paragraphs each share a subsection, titled with both names in their order.
+
 **1. Opening: name the method and state its setting.** Where possible, state the
 proposal as a delta on the borrowed machinery, with an explicit reference to the
 previous equation by number — so the reader knows exactly what changed relative to

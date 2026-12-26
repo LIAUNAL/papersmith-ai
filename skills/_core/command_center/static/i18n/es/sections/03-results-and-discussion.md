@@ -396,6 +396,7 @@ que el cuerpo.
 - Figuras antes que tablas. En Métodos y Resultados, presente las comparaciones, las distribuciones, las tendencias, los efectos con sus intervalos y las series de tiempo como figuras de datos (de líneas, de barras, de punto y bigote o de bosque, de violín o de caja, mapas de calor) o como diagramas. Conserve una tabla solo para los valores que el lector debe consultar con exactitud (configuraciones, hiperparámetros, conjunto de datos, características de los participantes o del hardware, metadatos) o cuando la revista exija una. Entre los flotantes de Métodos y Resultados, apunte a cerca de 60 % de figuras y 40 % de tablas.
 - La leyenda de una figura o una tabla tiene como máximo cuatro renglones: un título que dice qué muestra el flotante, más la única definición que el lector necesita para leerlo. La notación y las demás definiciones van en una nota debajo de la tabla o en el texto.
 - La nota de una tabla o una figura tiene como máximo tres renglones: explica las unidades, abreviaturas y marcas que el flotante imprime y nada más. El valor de una prueba, una comprobación de robustez o una lectura va en el párrafo que discute el flotante. Una unidad abreviada se escribe completa donde el texto la usa por primera vez y en cada flotante que la imprime (*percentage points (pp)*). Una celda vacía lleva un guion, y la nota o la leyenda dice qué significa el guion.
+- **Una tabla o una figura con una prueba estadística se lee sola.** Sus valores se rotulan *$p$-value*, nunca con una *$p$* sola; el encabezado, la leyenda o la nota dice contra qué método se hace cada prueba pareada (*$p$-value vs. the proposal*, *Wilcoxon signed-rank test of the proposal against each row*), y la nota da el nivel (*a $p$-value below 0.05 marks a significant difference*) y la corrección por varias comparaciones cuando la hay. `verify` reporta lo que falta (`unexplained-p-value`).
 - **Un rango o un conteo se puede comprobar en el flotante que cita la oración.** *Quinto de ocho* necesita una tabla que liste los ocho; *menor en 18 de 28* necesita las filas que suman 18, o la razón por la que suman otro número.
 
 ## Estilo de la casa LIA
@@ -512,6 +513,9 @@ contribución que valida cada uno.
 - La sección cerrando con un párrafo de síntesis.
 - Una tabla con valores en negrita cuya leyenda no dice qué marca la negrita.
 - Una tabla con guiones en lugar de valores cuya nota y cuya leyenda no dicen qué significa el guion.
+- Una tabla o figura que rotula un valor de prueba *p* en lugar de *p-value*, que no dice
+  contra qué método se hace una prueba pareada, o que no dice por debajo de qué valor una
+  diferencia es significativa.
 - Un rango o un conteo que el flotante citado no permite comprobar: omite uno de los casos comparados o muestra otro número sin dar la razón.
 - Una tabla que excede `\textwidth`, o cuyo texto se imprime por debajo de 0,70 o por
   encima de 1,00 veces el tamaño de la fuente del cuerpo.

@@ -154,6 +154,10 @@ execution. They are the same thing before and after running.
 The section has two subsections. When the datasets do not belong to the methods
 section, they are the first block of Assessment rather than a third subsection.
 
+**A subsection holds at least three paragraphs.** Two pieces that would leave one or two
+paragraphs each share a subsection, which opens on what joins them and is titled with
+both. `verify` reports the rest (`short-subsection`).
+
 ## Preamble
 
 Optional: four of the group's ten measured setups have none. When written, one
