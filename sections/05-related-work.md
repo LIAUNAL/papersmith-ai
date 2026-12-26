@@ -184,15 +184,22 @@ Five blocks. The third repeats — once per stated problem.
 4. closing: open fronts and the gap
 5. synthesis artefact
 
-### Directives: Correspondence with Introduction's Families & Subsection Triad
+### Directives: one body of connected prose
+
+**The section has no subsections.** It is one body of connected prose: no `\subsection`, no lower
+heading, and no label in bold or italics that opens a paragraph (`verify`:
+`related-work-headings`). "Block" names a stretch of paragraphs in this contract, never a title in
+the paper. The families are told apart by the paragraphs themselves.
+
 Organized in direct correspondence with the 3 to 7 methodological families or alternatives established in Paragraphs 3 and 4 of the Introduction:
 - **Opening Context Paragraph:** A first paragraph giving context to the problems and methods studied, directly framing the families that follow.
-- **Subsections per Family:** Each family introduced in the Introduction's state of the art receives its own dedicated subsection (`\subsection{...}`).
-- **Internal Subsection Triad (2 to 3 paragraphs each):**
+- **Paragraphs per family:** each family introduced in the Introduction's state of the art receives one to three consecutive paragraphs, in the Introduction's order.
+- **The first sentence does the work of a title:** it names the family and says what links it to the one before, a limitation it answers, a contrast, or a question the previous one left open. The connector comes from that relation (*yet*, *that cost*, *a second answer*), never from a list.
+- **What the paragraphs of a family cover, in this order and with no label:**
   1. *Foundations (Fundamentos)*: theoretical roots, mathematical formulation, and operational assumptions.
   2. *Main Methods (Métodos principales)*: primary architectures, key representative algorithms, and benchmark works.
   3. *Main Challenges (Principales desafíos)*: critical bottlenecks, open failure modes, and unresolved issues.
-- **Citation Volume:** Each family subsection must cite between 5 and 10 distinct alternative works.
+- **Citation Volume:** Each family must cite between 5 and 10 distinct alternative works.
 - **Reference Horizon:** Between the Introduction and Related Work, the manuscript must collectively cite between 30 and 40 references.
 
 **The organizing principle is one unit per stated problem**, the same principle that
@@ -387,8 +394,9 @@ tables and figures do not count. `verify` reports the rest (`repeated-citation`)
 Measured on the group's ten Q1 method papers of 2025–2026 (SJR 2025): items A003, A006, A007, A009, A012, A013, A021, A022, A023 and A026 of the lab's bank of articles. Ranges are minimum–median–maximum across the papers that have the section; a typeset line is about 12 words in a single-column layout. The ranges describe how the group writes; the extent at the top of this contract stays the target.
 
 **Measured size, in the three papers that keep this section.** 6–13–22 paragraphs;
-604–1723–2264 words, about 53–149–201 lines; 101–103–133 words per paragraph; 2–3–5
-subsections; 19–31–35 citations, 2.7–3.2 per paragraph. The other seven carry the
+604–1723–2264 words, about 53–149–201 lines; 101–103–133 words per paragraph;
+19–31–35 citations, 2.7–3.2 per paragraph. Those three divide it into 2 to 5 subsections; this
+contract does not. The other seven carry the
 state of the art inside the introduction.
 
 **Citations.** Numeric, in square brackets. Most markers cite one work; a group cites
@@ -474,8 +482,10 @@ same thing at different depths.
 - A variant named in the introduction: variants belong here.
 - The gap of this section and the gap of the introduction disagreeing.
 - Related Work lacking the opening context paragraph framing the problems and methods studied.
-- Any methodological family introduced in the Introduction's state of the art lacking its dedicated subsection.
-- A family subsection with fewer than 2 or more than 3 paragraphs, or omitting foundations, main methods, or main challenges.
+- Any methodological family introduced in the Introduction's state of the art with no paragraph of its own.
+- A subsection, a lower heading, or a paragraph that opens with a label in bold or italics.
+- [block: rw-problem-blocks] A paragraph that opens a family without naming it or without saying what links it to the one before.
+- A family with more than 3 paragraphs, or omitting foundations, main methods, or main challenges.
 - Fewer than 5 or more than 10 alternatives cited per family.
 - Total combined references between Introduction and Related Work outside the range of 30 to 40.
 - [block: rw-problem-blocks] A paragraph about a topic that belongs to no stated

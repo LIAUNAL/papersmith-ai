@@ -421,7 +421,7 @@ aparición.
 
 **Con una sección de Trabajos Relacionados, los dos párrafos la resumen.** Por familia: sus
 métodos principales, su fortaleza principal y la limitación que motiva la contribución.
-Las familias son las mismas, en el mismo orden, que las subsecciones de esa sección.
+Las familias son las mismas, en el mismo orden, que en esa sección.
 Las variantes y las estrategias alternativas no se nombran aquí — viven en la sección.
 
 **Cuando existe una sección de Trabajos Relacionados, este bloque se redacta después de ella.** Resume

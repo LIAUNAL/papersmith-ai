@@ -184,15 +184,22 @@ Cinco bloques. El tercero se repite — una vez por cada problema enunciado.
 4. cierre: frentes abiertos y la brecha
 5. artefacto de síntesis
 
-### Directivas: correspondencia con las familias de la introducción y tríada de cada subsección
+### Directivas: un solo cuerpo de texto conectado
+
+**La sección no tiene subsecciones.** Es un solo cuerpo de texto conectado: sin `\subsection`, sin
+títulos de nivel inferior y sin una etiqueta en negrita o cursiva que abra un párrafo (`verify`:
+`related-work-headings`). "Bloque" nombra en este contrato un tramo de párrafos, nunca un título del
+artículo. Son los propios párrafos los que distinguen las familias.
+
 Se organiza en correspondencia directa con las 3 a 7 familias metodológicas o alternativas establecidas en los párrafos 3 y 4 de la introducción:
 - **Párrafo de contexto inicial:** un primer párrafo que da contexto a los problemas y métodos estudiados, enmarcando directamente las familias que siguen.
-- **Una subsección por familia:** cada familia presentada en el estado del arte de la introducción recibe su propia subsección (`\subsection{...}`).
-- **Tríada interna de cada subsección (2 a 3 párrafos cada una):**
+- **Párrafos por familia:** cada familia presentada en el estado del arte de la introducción recibe de uno a tres párrafos seguidos, en el orden de la introducción.
+- **La primera oración hace el trabajo de un título:** nombra la familia y dice qué la une a la anterior: una limitación a la que responde, un contraste o una pregunta que la anterior dejó abierta. El conector sale de esa relación (*sin embargo*, *ese costo*, *una segunda respuesta*), nunca de una lista.
+- **Lo que cubren los párrafos de una familia, en este orden y sin etiquetas:**
   1. *Fundamentos*: raíces teóricas, formulación matemática y supuestos operativos.
   2. *Métodos principales*: arquitecturas primarias, algoritmos representativos clave y trabajos de referencia.
   3. *Principales desafíos*: cuellos de botella críticos, modos de falla abiertos y cuestiones sin resolver.
-- **Volumen de citas:** cada subsección de familia debe citar entre 5 y 10 trabajos alternativos distintos.
+- **Volumen de citas:** cada familia debe citar entre 5 y 10 trabajos alternativos distintos.
 - **Horizonte de referencias:** entre la introducción y el trabajo relacionado, el manuscrito debe citar en conjunto entre 30 y 40 referencias.
 
 **El principio organizador es una unidad por cada problema enunciado**, el mismo principio que
@@ -389,8 +396,9 @@ figuras no cuentan. `verify` informa el resto (`repeated-citation`).
 Medido sobre los diez artículos de método Q1 del grupo de 2025–2026 (SJR 2025): los ítems A003, A006, A007, A009, A012, A013, A021, A022, A023 y A026 del banco de artículos del laboratorio. Los rangos son mínimo–mediana–máximo entre los artículos que tienen la sección; una línea compuesta tiene unas 12 palabras en un formato de una sola columna. Los rangos describen cómo escribe el grupo; la extensión indicada al inicio de este contrato sigue siendo el objetivo.
 
 **Tamaño medido, en los tres artículos que conservan esta sección.** 6–13–22 párrafos;
-604–1723–2264 palabras, unas 53–149–201 líneas; 101–103–133 palabras por párrafo; 2–3–5
-subsecciones; 19–31–35 citas, 2.7–3.2 por párrafo. Los otros siete llevan el
+604–1723–2264 palabras, unas 53–149–201 líneas; 101–103–133 palabras por párrafo;
+19–31–35 citas, 2.7–3.2 por párrafo. Esos tres la dividen en 2 a 5 subsecciones; este
+contrato no. Los otros siete llevan el
 estado del arte dentro de la introducción.
 
 **Citas.** Numéricas, entre corchetes. La mayoría de las marcas citan un trabajo; un grupo cita
@@ -476,8 +484,10 @@ mismo a distintas profundidades.
 - Una variante nombrada en la introducción: las variantes pertenecen aquí.
 - La brecha de esta sección y la brecha de la introducción en desacuerdo.
 - Un trabajo relacionado sin el párrafo de contexto inicial que enmarca los problemas y métodos estudiados.
-- Cualquier familia metodológica presentada en el estado del arte de la introducción sin su subsección propia.
-- Una subsección de familia con menos de 2 o más de 3 párrafos, o que omita los fundamentos, los métodos principales o los principales desafíos.
+- Cualquier familia metodológica presentada en el estado del arte de la introducción sin un párrafo propio.
+- Una subsección, un título de nivel inferior o un párrafo que abre con una etiqueta en negrita o cursiva.
+- [block: rw-problem-blocks] Un párrafo que abre una familia sin nombrarla o sin decir qué la une a la anterior.
+- Una familia con más de 3 párrafos, o que omita los fundamentos, los métodos principales o los principales desafíos.
 - Menos de 5 o más de 10 alternativas citadas por familia.
 - Un total combinado de referencias entre la introducción y el trabajo relacionado fuera del rango de 30 a 40.
 - [block: rw-problem-blocks] Un párrafo sobre un tema que no pertenece a ningún

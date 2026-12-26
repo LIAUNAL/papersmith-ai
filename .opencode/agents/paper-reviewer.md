@@ -196,8 +196,8 @@ Fill the fields in this order, with these exact labels.
     missing checklist). Verify that the manuscript is presented in single-column
     review mode (`onecolumn`) and that initial author metadata is blinded
     ("Author names withheld" and "Affiliations and contact e-mails to be provided", in English, until complete manuscript
-    user verification). Check also the 7-paragraph Introduction and subsection-structured
-    Related Work with 30–40 citations. Report them here only; they never lower a rating.
+    user verification). Check also the 7-paragraph Introduction and a Related Work
+    written as one body, without subsections (`related-work-headings`), with 30–40 citations. Report them here only; they never lower a rating.
 
 ## Reading the criteria through the contribution type
 
