@@ -1079,10 +1079,12 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: sections, no paragraph of the introduction or the related work goes uncited, and block 5 cites
 #: the external methods and data it names. 03 and 07: dashes explained, ranks checkable, and four
 #: paragraphs of conclusions.
+#: 01, 02 and 03 re-captured (p-value-and-subsection-rules): a test is labelled p-value, says who the
+#: paired test runs against and its significance level, and short subsections are grouped.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
-    "01-materials-and-methods.md": "09aa02c0e6dfb6a48997fdbca7c21cac09a1b0dde56b8c7eb0d5f74e96876ffe",
-    "02-experimental-setup.md": "ff7c66d778db96df0fc1462b9451ff8bae8d6f29862f54ab40153fa61545a1a8",
-    "03-results-and-discussion.md": "e99d5f2897ccc7f581151fae532aee67ee9de69cca9b435d85db602d60d4ce03",
+    "01-materials-and-methods.md": "9343f0cb97a32a89bbf124ea1194cf5c43267a50dfb54795fd973ebe18dadf83",
+    "02-experimental-setup.md": "3e81d7a7397b886cf3f6534e84514de368b40d87685ce5a689c6816756fa107e",
+    "03-results-and-discussion.md": "6e75fa8f7f239ecbc0a4496c03887d25ab6149df5b82945018787eea59b8649b",
     "04-limitations.md": "bb6c6f19aa71bf27469d9760c961439eddb9dd69e020251dbb1746006112ea93",
     "05-related-work.md": "497a47fa7873483f9600d746e2f4240df7a916890f8320862808af8b18cd0e06",
     "06-introduction.md": "fa867c7b59bec0ee265b0b66b1955a9ff5862b493b691807f84720310f49e741",
