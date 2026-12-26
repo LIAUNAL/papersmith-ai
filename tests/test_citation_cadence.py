@@ -118,6 +118,33 @@ class LongFloatNoteTests(unittest.TestCase):
         self.assertEqual(check("long-float-note", doc(results=body))["findings"], [])
 
 
+class RelatedWorkHeadingsTests(unittest.TestCase):
+    def findings(self, **parts) -> list:
+        return [(f["kind"], f["title"]) for f in check("related-work-headings", doc(**parts))["findings"]]
+
+    def test_every_heading_and_run_in_label_is_reported(self) -> None:
+        plain = LONG.format("")
+        text = (f"{plain}\n\n\\subsection{{Trees}}\\label{{s}}\n{plain}\n\n\\subsubsection*{{Forests}}\n{plain}\n\n"
+                f"\\paragraph{{Boosting.}} {plain}\n\n\\textbf{{Networks.}} {plain}\n\n\\noindent\\emph{{Hybrids:}} {plain}")
+        self.assertEqual(self.findings(related=text), [("subsection", "Trees"), ("subsubsection", "Forests"), ("paragraph", "Boosting."),
+                                                       ("run-in label", "Networks."), ("run-in label", "Hybrids:")])
+
+    def test_connected_paragraphs_pass_and_so_does_a_stressed_word(self) -> None:
+        plain = LONG.format("")
+        self.assertEqual(self.findings(related=f"{plain}\n\n{plain}\n\n\\emph{{Hybrid}} models follow. {plain}"), [])
+
+    def test_only_the_related_work_is_read(self) -> None:
+        one = f"\\subsection{{One}}\n{LONG.format('')}"
+        self.assertEqual(self.findings(intro=one, methods=one, results=one), [])
+
+    def test_the_contract_and_the_agent_ask_for_one_body(self) -> None:
+        for name in ("sections/05-related-work.md", ".claude/agents/redactor.md", "skills/paper-writing/references/drafting-standards.md"):
+            text = (FORGE_ROOT / name).read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                self.assertNotIn("edicated subsection", text)
+                self.assertIn("one body of connected prose", " ".join(text.split()))
+
+
 class ShortSubsectionTests(unittest.TestCase):
     def findings(self, **parts) -> list:
         return [(f["subsection"], f["paragraphs"]) for f in check("short-subsection", doc(**parts))["findings"]]

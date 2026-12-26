@@ -108,6 +108,7 @@ EDITORIAL_CHECKS: tuple[str, ...] = (
     "title-comma", "list-outside-contributions", "word-echo", "citation-only-cell", "diagram-is-a-table",
     "repeated-citation", "uncited-paragraph", "long-float-note", "short-subsection",
     "unexplained-dash", "undefined-unit", "conclusion-paragraphs", "unexplained-p-value",
+    "related-work-headings",
 )
 UNMEASURED_REASONS: tuple[str, ...] = (
     "NO_DECLARED_METHODS", "RESULTS_SECTION_ABSENT", "LIMITATIONS_SECTION_ABSENT", "NO_PRINTED_DIAGRAM",
@@ -1184,6 +1185,19 @@ def check_short_subsection(segs, inputs: dict) -> dict:
     return _entry("short-subsection", findings, rule)
 
 
+#: A heading of any depth below the section, or a label in bold or italics that opens a paragraph and ends in a stop.
+_BODY_BREAK_RE = re.compile(r"\\(?P<kind>(?:sub)+section|(?:sub)?paragraph)\*?\s*(?:\[[^\]]*\])?\{(?P<title>[^{}]*)\}"
+                            r"|(?:\A|\n[ \t]*\n)\s*(?:\\noindent\b\s*)?\\(?:textbf|textit|emph)\{(?P<label>[^{}]*[.:])\}")
+
+
+def check_related_work_headings(segs, inputs: dict) -> dict:
+    rule = ("the related work is one body of connected prose: remove the heading or the run-in label and let the first sentence "
+            "of the paragraph name the family and what links it to the one before")
+    findings = [{"section": section, "kind": m["kind"] or "run-in label", "title": m["title"] if m["kind"] else m["label"]}
+                for section, text in _citing_prose(segs, ("related-work",)).items() for m in _BODY_BREAK_RE.finditer(text)]
+    return _entry("related-work-headings", findings, rule)
+
+
 # ------------------------------------------------ dashes, units, conclusions
 
 _TABULAR_RE = re.compile(r"\\begin\{(tabular[xy]?\*?|longtable|tabulary)\}.*?\\end\{\1\}", re.S)
@@ -1291,7 +1305,7 @@ _FUNCTIONS = {
     "uncited-paragraph": check_uncited_paragraph, "long-float-note": check_long_float_note,
     "short-subsection": check_short_subsection, "unexplained-dash": check_unexplained_dash,
     "undefined-unit": check_undefined_unit, "conclusion-paragraphs": check_conclusion_paragraphs,
-    "unexplained-p-value": check_unexplained_p_value,
+    "unexplained-p-value": check_unexplained_p_value, "related-work-headings": check_related_work_headings,
 }
 
 

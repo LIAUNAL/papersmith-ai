@@ -38,6 +38,12 @@ Five blocks. The third repeats — once per stated problem.
 4. closing: open fronts and the gap
 5. synthesis artefact
 
+**The section has no subsections.** It is one body of connected prose: no subsection, no
+lower heading, and no label in bold or italics that opens a paragraph. A "block" is a
+stretch of paragraphs, never a title in the paper. Each family of methods takes one to
+three consecutive paragraphs, and the first sentence names the family and says what links
+it to the one before: a limitation it answers, a contrast, or a question left open.
+
 **The organizing principle is one unit per stated problem**, the same principle that
 governs the introduction's state-of-the-art block. What differs is what the unit is
 made of: a paragraph in the introduction, a block of paragraphs here.
@@ -221,6 +227,7 @@ this section is the formulation.
   when this section exists, that block is a summary.
 - A variant named in the introduction: variants belong here.
 - The gap of this section and the gap of the introduction disagreeing.
+- A subsection, a lower heading, or a paragraph that opens with a label in bold or italics.
 
 ## Shared conventions
 

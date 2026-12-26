@@ -1081,13 +1081,15 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: paragraphs of conclusions.
 #: 01, 02 and 03 re-captured (p-value-and-subsection-rules): a test is labelled p-value, says who the
 #: paired test runs against and its significance level, and short subsections are grouped.
+#: 05 and 06 re-captured (related-work-one-body): the related work is one body of connected prose
+#: with no subsections, each family told apart by the first sentence of its paragraphs.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "01-materials-and-methods.md": "9343f0cb97a32a89bbf124ea1194cf5c43267a50dfb54795fd973ebe18dadf83",
     "02-experimental-setup.md": "3e81d7a7397b886cf3f6534e84514de368b40d87685ce5a689c6816756fa107e",
     "03-results-and-discussion.md": "6e75fa8f7f239ecbc0a4496c03887d25ab6149df5b82945018787eea59b8649b",
     "04-limitations.md": "bb6c6f19aa71bf27469d9760c961439eddb9dd69e020251dbb1746006112ea93",
-    "05-related-work.md": "497a47fa7873483f9600d746e2f4240df7a916890f8320862808af8b18cd0e06",
-    "06-introduction.md": "fa867c7b59bec0ee265b0b66b1955a9ff5862b493b691807f84720310f49e741",
+    "05-related-work.md": "cfd9befdf2113080d0e425fc1e5d760588178d7eee2854084d71da170e1c0c3b",
+    "06-introduction.md": "994ec0863af0c5899372703249480d544870ea06d127c4274619dcb5ec2872f5",
     "07-conclusions.md": "629b1d1a9821088485fba27f4f4d2ce520ed04c7d220ea1f9605e11c8b332b7e",
     "08-abstract.md": "415e42724f838b2c40abcde1e5c1ebd44763547fdfeb9e009ea9c090d4e0d179",
     "09-title-and-keywords.md": "9b9ff2dd6f96c78c7e0ef979aba5660dc3037fd9debaaba427660dfa4764cc3d",

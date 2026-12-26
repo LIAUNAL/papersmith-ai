@@ -73,7 +73,7 @@
       "structure": [
         {"label": "Bloque 1 — Preámbulo", "text": "Un párrafo de unas 40 palabras, dos oraciones, sin citas, que nombra los bloques siguientes."},
         {"label": "Bloque 2 — Panorama general", "text": "Un párrafo de unas 150 palabras: la trayectoria del problema general, sin desarrollar ninguna familia."},
-        {"label": "Bloque 3 — Un bloque por problema específico o familia", "text": "Una subsección por cada familia de la introducción, de 2 a 3 párrafos cada una (fundamentos, métodos principales, principales desafíos), cada párrafo cerrando en la limitación de su familia; de 5 a 10 trabajos distintos citados por familia."},
+        {"label": "Bloque 3 — Un bloque por problema específico o familia", "text": "Un solo cuerpo de texto, sin subsecciones: de uno a tres párrafos seguidos por cada familia de la introducción (fundamentos, métodos principales, principales desafíos), con una primera oración que nombra la familia y lo que la une a la anterior, cada párrafo cerrando en la limitación de su familia; de 5 a 10 trabajos distintos citados por familia."},
         {"label": "Bloque 4 — Frentes abiertos y brecha", "text": "Un párrafo de 100–125 palabras, de 3 a 5 oraciones: recapitulación, los frentes abiertos (uno por bloque) y cuál ataca la propuesta, cerrando con su nombre."},
         {"label": "Bloque 5 — Artefacto de síntesis", "text": "Una tabla comparativa de 7 a 12 trabajos cuyas dimensiones son las propiedades en las que gana la propuesta, presentada por una oración que las nombra; la propuesta es la última fila."}
       ],

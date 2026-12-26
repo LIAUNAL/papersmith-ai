@@ -141,8 +141,8 @@ When drafting canonical paper blocks, you must strictly uphold the following rul
   - *Paragraph 7:* Paper agenda and roadmap.
 - **Related Work Canon:**
   - Opening paragraph providing overarching context of problems and methods studied based on the Introduction's families.
-  - Dedicated subsections (`\subsection{...}`) for each family (3 to 7 subsections).
-  - Each subsection structured in 2 to 3 paragraphs: foundations, main methods, main challenges.
+  - The section is one body of connected prose: no `\subsection`, no lower heading, no paragraph opened by a label in bold or italics (`verify`: `related-work-headings`).
+  - Each family (3 to 7) takes one to three consecutive paragraphs that cover its foundations, main methods and main challenges, in that order and unlabelled. The first sentence names the family and what links it to the one before; the connector comes from that relation.
   - Each family must cite between 5 to 10 alternatives.
   - Combined citation volume across Introduction and Related Work must total 30 to 40 references.
   - Citation cadence: a source is cited where its section first uses it, once per section and in at most three sections, floats apart; a later sentence on the same work refers back in words (*that study*) or points to the section that introduced it. No paragraph of the Introduction or the Related Work goes uncited, except the contribution list, the roadmap, the related-work preamble and closing, and the lead-in of its table. `verify` flags the rest (`repeated-citation`, `uncited-paragraph`).

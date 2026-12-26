@@ -421,7 +421,7 @@ appearance.
 
 **With a Related Work section, the two paragraphs summarize it.** Per family: its
 primary methods, its main strength, and the limitation that motivates the contribution.
-The families are the same ones, in the same order, as that section's subsections.
+The families are the same ones, in the same order, as in that section.
 Variants and alternative strategies are not named here — they live in the section.
 
 **When a Related Work section exists, this block is written after it.** It summarizes

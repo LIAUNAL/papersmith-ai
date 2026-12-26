@@ -234,15 +234,17 @@ instead.
    `iteration-history` and `future-work-uncited`). Each source is cited once
    per section and in at most three sections, no paragraph of the introduction
    or the related work goes uncited, a table or figure note takes at most three
-   lines, a subsection of the methods, the setup or the results at least three
+   lines, the related work is one body of prose with no subsections, a
+   subsection of the methods, the setup or the results at least three
    paragraphs, the conclusions four, a table dash and an abbreviated unit are
    explained where they are printed, and a float with a statistical test labels
    its *p-value*, names the method each paired test runs against and gives the
    significance level
    (`verify` warns with `repeated-citation`, `uncited-paragraph`,
    `long-float-note`, `short-subsection`, `unexplained-dash`, `undefined-unit`,
-   `conclusion-paragraphs` and `unexplained-p-value`). `refs.bib` comes from
-   `bib build`, never from hand edits. After the citations change, run
+   `conclusion-paragraphs`, `unexplained-p-value` and
+   `related-work-headings`). `refs.bib` comes from `bib build`, never from hand
+   edits. After the citations change, run
    `resolve --references`: it stores each cited paper's metadata and abstract
    in `paper/.paper-writing/references.json`, and `verify` fails while a cited
    key has no record there. A paper it cannot resolve, offline included, keeps

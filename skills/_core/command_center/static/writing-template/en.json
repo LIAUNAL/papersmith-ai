@@ -73,7 +73,7 @@
       "structure": [
         {"label": "Block 1 — Preamble", "text": "One paragraph of about 40 words, two sentences, no citations, naming the blocks that follow."},
         {"label": "Block 2 — General panorama", "text": "One paragraph of about 150 words: the trajectory of the general problem, without developing any family."},
-        {"label": "Block 3 — One block per specific problem or family", "text": "One subsection per family of the introduction, 2 to 3 paragraphs each (foundations, main methods, main challenges), each paragraph closing on its family's limitation; 5 to 10 distinct works cited per family."},
+        {"label": "Block 3 — One block per specific problem or family", "text": "One body of prose with no subsections: one to three consecutive paragraphs per family of the introduction (foundations, main methods, main challenges), the first sentence naming the family and what links it to the one before, each paragraph closing on its family's limitation; 5 to 10 distinct works cited per family."},
         {"label": "Block 4 — Open fronts and the gap", "text": "One paragraph of 100–125 words, 3 to 5 sentences: recapitulation, the open fronts (one per block), and which the proposal attacks, closing on its name."},
         {"label": "Block 5 — Synthesis artefact", "text": "A comparison table of 7 to 12 works whose dimensions are the properties the proposal wins on, introduced by a one-sentence pointer that names them; the proposal is the last row."}
       ],
