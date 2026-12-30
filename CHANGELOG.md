@@ -11,6 +11,45 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.93.0
+
+### Added
+
+- **The final judge compares the paper with the approved plan.** A new round of
+  the final judge answers every item of the plan the operator approved: the
+  central problem, its causes and effects, the pillars, the hypotheses, the
+  concept layers, the sections of the latest proposal and the experiments of the
+  latest protocol. For the paper, an item is `kept`, `partly`, `changed`,
+  `missing` or `internal`; for the experiments, `tested`, `partly`, `not tested`
+  or `not needed`. An item the paper holds carries a quote that `main.tex`
+  contains, and every gap carries its reason. `paper_cli.py review --plan` lists
+  the items and where the comparison stands.
+- **The operator decides every gap.** `paper_cli.py review --decide <item> ...
+  --decision restore|accept --by <name> --words "<what they said>"` records
+  whether the item returns to the paper or the experiments, or the change is
+  accepted. A restored item stays owed until a later round finds no gap. The judge
+  asks; it never decides.
+- The paper phase of every line shows the comparison as its own sub-phase, and
+  the PDF tab lists the gaps that wait for the operator.
+
+### Changed
+
+- **`review --input` refuses a round that skips the comparison**
+  (`PLAN_COMPARISON_MISSING`, `PLAN_COMPARISON_INVALID`) and a round recorded
+  while a gap has no decision (`PLAN_DECISIONS_OWED`). An incomplete decision is
+  refused with `PLAN_DECISION_INVALID`.
+- **`verify` and the board keep the paper phase open** until the latest round
+  compares the current plan and no gap waits. A workspace without a proposal or
+  a protocol has nothing to compare and is not held back.
+- The `paper-reviewer` agent, the paper-writing skill, the harness flow text,
+  the manual and the flow diagrams describe the step.
+
+### Upgrade notes
+
+- A workspace whose final judge ran before this release shows its paper phase
+  open again until one more round is recorded with the comparison. Rounds
+  already recorded stay as they are.
+
 ## 0.92.16
 
 ### Added
