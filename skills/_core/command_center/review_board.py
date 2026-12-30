@@ -40,6 +40,11 @@ from . import phase_actions
 from . import state_extractor as _ex
 from .phase_actions import _command, _prompt
 
+try:
+    from ..results import plan_check
+except ImportError:  # imported as top-level ``command_center`` (see state_extractor)
+    from results import plan_check  # type: ignore[no-redef]
+
 REVIEW_CLI = "python skills/systematic-review/scripts/review_cli.py"
 #: The dashboard's own copy, used when the workspace carries none.
 DASHBOARD_REVIEW_CLI = Path(__file__).resolve().parents[2] / "systematic-review" / "scripts" / "review_cli.py"
@@ -600,9 +605,13 @@ def _writing(facts: dict[str, Any]) -> dict[str, Any]:
 
 
 def _paper(facts: dict[str, Any]) -> dict[str, Any]:
-    if facts["pdf_exists"]:
+    planned = facts["plan_state"]
+    kept = planned["state"] in ("closed", "no-plan")
+    if facts["pdf_exists"] and kept:
         status = "PASS"
         detail = f"PDF manuscript compiled ({facts['pdf_pages']} pages, {facts['pdf_kb']} KB)"
+    elif facts["pdf_exists"]:
+        status, detail = "ACTIVE", plan_check.sentence(planned)
     else:
         status = "ACTIVE" if facts["figures"] else "PENDING"
         detail = "paper/main.pdf not compiled yet"
@@ -611,6 +620,8 @@ def _paper(facts: dict[str, Any]) -> dict[str, Any]:
              f"{facts['figures']} vector figure(s) in paper/Figures/"),
         _sub("9.2", "Compiled PDF (paper/main.pdf)", "PASS" if facts["pdf_exists"] else "PENDING",
              "paper/main.pdf not compiled yet" if not facts["pdf_exists"] else detail),
+        _sub("9.3", "Paper compared with the plan (final judge)", "PASS" if facts["pdf_exists"] and kept else "PENDING",
+             plan_check.sentence(planned)),
     ]}
 
 

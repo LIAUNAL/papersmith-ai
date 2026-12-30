@@ -161,6 +161,18 @@ one of `adequate`, `limited`, `inadequate`:
 `recommendation`, `items`, `revisions`, `excluded` and `report` apply to every
 rubric.
 
+Every rubric also compares the paper with the approved plan. When the
+workspace holds one (`skills/_core/results/plan_check.py`: the problem tree,
+pillars, hypotheses and layers of `.papersmith/model_spec.json`, the sections of
+the latest proposal, the experiments of the latest protocol), the round carries
+`plan`, one answer per item that `review --plan` lists; the module's own
+docstring gives the answer's shape. A round without it is refused
+(`PLAN_COMPARISON_MISSING`), and one that leaves an item out or quotes what
+`main.tex` does not hold too (`PLAN_COMPARISON_INVALID`). The stored `plan` marks
+the gaps, and `decide` records on each the operator's decision and words. While
+one gap has no decision the next round is refused (`PLAN_DECISIONS_OWED`). A
+workspace without a plan records its rounds exactly as before.
+
 A refused round leaves the file byte for byte as it was, and a file that is
 already malformed is reported, never overwritten.
 """
@@ -179,6 +191,9 @@ from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "implementation"))
 from impl_refusals import Refused  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_core" / "results"))
+import plan_check  # noqa: E402
 
 #: The same cap the dashboard reads under (`server.PAPER_REVIEW_MAX_BYTES`):
 #: a file the panel would refuse to read is never written.
@@ -797,6 +812,71 @@ def _validate(data: dict, rubric: str, context: dict) -> list[str]:
     return errors
 
 
+def workspace(paper_dir: Path) -> Path:
+    return review_path(paper_dir).parent.parent
+
+
+def _plan(paper_dir: Path) -> dict:
+    try:
+        return plan_check.plan(workspace(paper_dir))
+    except plan_check.PlanError as exc:
+        raise Refused("PLAN_UNREADABLE", exc.detail) from exc
+
+
+def _compared_plan(paper_dir: Path, data: dict, rounds: list[dict]) -> dict | None:
+    """The round's answers to every item of the approved plan, or None without a plan.
+
+    Refuses a round without them, one whose answers are incomplete or quote what
+    the manuscript does not hold, and any round while the operator owes a decision
+    on a gap of the round before."""
+    current = _plan(paper_dir)
+    if not current["items"]:
+        return None
+    previous = next((r["plan"] for r in reversed(rounds) if isinstance(r.get("plan"), dict)), None)
+    owed = plan_check.undecided(previous)
+    if owed:
+        raise Refused("PLAN_DECISIONS_OWED", "the operator has not decided these gaps with the plan: "
+                      f"{', '.join(owed)}; show them and record each answer with `review --decide`")
+    if "plan" not in data:
+        raise Refused("PLAN_COMPARISON_MISSING", f"the round does not compare the paper with the approved plan: "
+                      f"answer the {len(current['items'])} items that `review --plan` lists in the round's `plan`")
+    try:
+        manuscript = (paper_dir / "main.tex").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise Refused("PLAN_COMPARISON_INVALID", f"paper/main.tex cannot be read to check the quotes: {exc}") from exc
+    errors = plan_check.validate(data["plan"], current["items"], manuscript)
+    if errors:
+        raise Refused("PLAN_COMPARISON_INVALID", "; ".join(errors))
+    return plan_check.shape(data["plan"], current, previous)
+
+
+def plan_report(paper_dir: Path) -> dict:
+    """`review --plan`: the items the final judge must answer and where the comparison stands."""
+    return {**_plan(paper_dir), "comparison": plan_check.state(workspace(paper_dir))}
+
+
+def decide(paper_dir: Path, ids: list[str], decision: str | None, by: str | None, words: str | None, *,
+           today: _dt.date | None = None) -> dict:
+    """Store the operator's decision on gaps of the latest comparison, with their own words."""
+    path = review_path(paper_dir)
+    rounds = load_rounds(path)
+    compared = next((r["plan"] for r in reversed(rounds) if isinstance(r.get("plan"), dict)), None)
+    gaps = {i.get("id"): i for i in (compared or {}).get("items", []) if isinstance(i, dict) and i.get("gap")}
+    errors = [f"{i} is not a gap of the latest comparison" for i in ids if i not in gaps]
+    if decision not in plan_check.DECISIONS:
+        errors.append(f"--decision must be one of {', '.join(plan_check.DECISIONS)}")
+    if not _text(by) or not _text(words):
+        errors.append("--by names the operator and --words holds what they said, verbatim")
+    if errors:
+        raise Refused("PLAN_DECISION_INVALID", "; ".join(errors))
+    for item in ids:
+        gaps[item]["decision"] = {"decision": decision, "by": by.strip(), "words": words.strip(),
+                                  "date": (today or _dt.date.today()).isoformat()}
+    _write_rounds(path, rounds)
+    return {"decided": ids, "decision": decision, "path": str(path),
+            "comparison": plan_check.state(workspace(paper_dir))}
+
+
 def _judged_items(items: list[dict], previous: dict | None) -> list[dict]:
     raised = {r["rank"]: r.get("text", "") for r in (previous or {}).get("revisions", [])
               if isinstance(r, dict) and "rank" in r}
@@ -829,6 +909,13 @@ def _atomic_write(path: Path, data: bytes) -> None:
         raise
 
 
+def _write_rounds(path: Path, rounds: list[dict]) -> None:
+    payload = (json.dumps({"rounds": rounds}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(payload) > MAX_BYTES:
+        raise Refused("REVIEW_FILE_INVALID", f"recording this round would exceed {MAX_BYTES} bytes")
+    _atomic_write(path, payload)
+
+
 def record(paper_dir: Path, data: dict, *, today: _dt.date | None = None) -> dict:
     """Validate one round, number and date it, and append it to the file."""
     path = review_path(paper_dir)
@@ -852,9 +939,15 @@ def record(paper_dir: Path, data: dict, *, today: _dt.date | None = None) -> dic
         "excluded": list(data.get("excluded", [])),
         "report": data["report"],
     })
-    payload = (json.dumps({"rounds": rounds + [entry]}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if len(payload) > MAX_BYTES:
-        raise Refused("REVIEW_FILE_INVALID", f"recording this round would exceed {MAX_BYTES} bytes")
-    _atomic_write(path, payload)
-    return {"round": number, "path": str(path), "rounds": len(rounds) + 1,
-            "pending_revisions": sum(1 for r in entry["revisions"] if r["status"] == "pending")}
+    compared = _compared_plan(paper_dir, data, rounds)
+    if compared is not None:
+        entry["plan"] = compared
+    _write_rounds(path, rounds + [entry])
+    out = {"round": number, "path": str(path), "rounds": len(rounds) + 1,
+           "pending_revisions": sum(1 for r in entry["revisions"] if r["status"] == "pending")}
+    if compared is not None:
+        out["plan"] = plan_check.state(workspace(paper_dir))
+        out["operator_decisions"] = [
+            {k: i[k] for k in ("id", "text", "paper", "experiments", "absent", "note")}
+            for i in compared["items"] if i["gap"] and not i["decision"]]
+    return out

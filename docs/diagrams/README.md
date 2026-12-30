@@ -310,7 +310,8 @@ Commit the board change first: `scripts/line_flow_candidates.py` takes the
 line ranges at `--revision` (default `HEAD`) with `ast`, and refuses when a
 cited definition reads differently in the working tree, because the strict
 provenance gate checks the ranges at that revision. Then, with Archify
-**3.0.1**:
+**3.5.0** (the six pages moved to it in 0.93.0; the Pi and review flows are
+still rendered with 3.0.1):
 
 ```bash
 SCRATCH=$(mktemp -d)

@@ -79,6 +79,8 @@ def required_options_of(script: Path, *verbs: str) -> set[str]:
     usage, previous = usage_of(script, *verbs), None
     while usage != previous:
         usage, previous = re.sub(r"\[[^\[\]]*\]", "", usage), usage
+    # `(--input X | --plan | --decide ITEM)`: one of the group is enough, so none is required by name.
+    usage = re.sub(r"\([^()]*\|[^()]*\)", "", usage)
     return set(OPTION_RE.findall(usage))
 
 

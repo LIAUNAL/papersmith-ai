@@ -45,6 +45,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from . import agents_view, ai_archive, ai_history, banco_suggest, ai_transcripts, atlas, atlas_build, atlas_manuscript, atlas_coverage, atlas_reference, decisions, experiments_tutor, experiments_view, math_view, office, phase_actions, phase_steps, terminal, tutor, history, paper_preview, novelty_graph, model_spec, manuscript_graph, paper_explorer
 from . import board_refresh, caztor, doctor_view, idea_view, keys_view, lines, localize, draft_judgment, paper_revisions, paper_type_view, prompt_gate, prompt_review, revision_cycle, review_view, study_view, toolchain
 from ..paper_types import decision as paper_line
+from ..results import plan_check
 from .health_inspector import get_wiring_health
 from .state_extractor import get_workspace_state, memo_by_file
 from .watcher import EventBus, WorkspaceWatcher, is_health_path
@@ -1340,7 +1341,8 @@ def _paper_review_state(root: Path) -> dict[str, Any]:
     rounds = document.get("rounds") if isinstance(document, dict) else None
     if not isinstance(rounds, list):
         return {"status": "invalid", "rounds": []}
-    return {"status": "ok", "rounds": [r for r in rounds if isinstance(r, dict)]}
+    return {"status": "ok", "rounds": [r for r in rounds if isinstance(r, dict)],
+            "plan": plan_check.state(root)}
 
 
 def _journals_state(root: Path, scope: str | None = None) -> dict[str, Any]:
@@ -1970,8 +1972,12 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
             fase9_status, fase9_prog, fase9_det = "PENDING", 0.0, "0 figures in paper/Figures/"
 
         # Phase 10
-        if pdf_exists:
+        plan_state = plan_check.state(root_path)
+        plan_done = plan_state["state"] in ("closed", "no-plan")
+        if pdf_exists and plan_done:
             fase10_status, fase10_prog, fase10_det = "PASS", 1.0, f"PDF manuscript compiled ({pdf_pages} pages, {round(pdf_size / 1024, 1)} KB)"
+        elif pdf_exists:
+            fase10_status, fase10_prog, fase10_det = "ACTIVE", 0.5, plan_check.sentence(plan_state)
         else:
             fase10_status, fase10_prog, fase10_det = "PENDING", 0.0, "paper/main.pdf not compiled yet"
 
@@ -2180,10 +2186,11 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
                 "detail": fase10_det,
                 "manuscript_ref": {"pages": pdf_pages, "size_mb": round(pdf_size / (1024*1024), 2), "file": "paper/main.pdf"},
                 "subfases": [
-                    {"id": "10.1", "name": "pdfTeX Compilation", "status": fase10_status, "detail": "0 fatal compilation errors"},
-                    {"id": "10.2", "name": "BibTeX Linking", "status": fase10_status, "detail": f"{bib_count} citations linked, none orphaned"},
-                    {"id": "10.3", "name": "Vector Optimization", "status": fase10_status, "detail": "Generation of an optimized PDF"},
-                    {"id": "10.4", "name": "Interactive PDF Viewer", "status": fase10_status, "detail": "PDF.js viewer with change control"}
+                    {"id": "10.1", "name": "pdfTeX Compilation", "status": "PASS" if pdf_exists else "PENDING", "detail": "0 fatal compilation errors"},
+                    {"id": "10.2", "name": "BibTeX Linking", "status": "PASS" if pdf_exists else "PENDING", "detail": f"{bib_count} citations linked, none orphaned"},
+                    {"id": "10.3", "name": "Vector Optimization", "status": "PASS" if pdf_exists else "PENDING", "detail": "Generation of an optimized PDF"},
+                    {"id": "10.4", "name": "Interactive PDF Viewer", "status": "PASS" if pdf_exists else "PENDING", "detail": "PDF.js viewer with change control"},
+                    {"id": "10.5", "name": "Paper compared with the plan (final judge)", "status": "PASS" if pdf_exists and plan_done else "PENDING", "detail": plan_check.sentence(plan_state)}
                 ]
             },
             {
@@ -2233,7 +2240,7 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
                 "harness_ok": harness_ok, "has_scaffold": has_scaffold, "has_decl": has_decl,
                 "blocks_written": written_blocks, "blocks_total": total_blocks, "words": total_words,
                 "figures": len([f for f in fig_dir.glob("*") if f.suffix in (".pdf", ".svg")]) if fig_dir.is_dir() else 0,
-                "pdf_exists": pdf_exists, "pdf_pages": pdf_pages, "pdf_kb": round(pdf_size / 1024, 1),
+                "plan_state": plan_state, "pdf_exists": pdf_exists, "pdf_pages": pdf_pages, "pdf_kb": round(pdf_size / 1024, 1),
                 "audit": _audit_verdict(root_path)})
             phase_actions.attach(fases, root_path, gates={g["id"]: g["status"] for g in line_gates},
                                  kind=board.kind)

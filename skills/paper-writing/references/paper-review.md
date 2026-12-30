@@ -26,6 +26,42 @@ round that is not an object (never overwritten), or a history that would grow
 past the dashboard's 2 MB cap with this round. A refused round leaves the file unchanged: send the agent's
 round back with the refusal detail rather than editing it yourself.
 
+**Compare the paper with the approved plan, and let the operator close each
+gap.** On every rubric, when the workspace holds a plan, the round carries
+`plan`: one answer per item that `python
+skills/paper-writing/scripts/paper_cli.py review --plan` lists (problem, causes,
+effects, pillars, hypotheses and concept layers of
+`.papersmith/model_spec.json`; the sections of the latest proposal; the
+experiments of the latest protocol; the sections of the latest study protocol).
+Each answer says whether the paper keeps the item and whether the experiments
+test it, with quotes of `main.tex`, what is absent and why. The verb refuses a
+round without it (`PLAN_COMPARISON_MISSING`), an incomplete one or a quote the
+manuscript does not hold (`PLAN_COMPARISON_INVALID`), and a plan file it cannot
+read (`PLAN_UNREADABLE`).
+
+A recorded round answers `operator_decisions`: the gaps nobody has decided.
+**Show every one to the operator**, with what the plan promised, what the paper
+or the experiments lack and what putting it back would cost, and ask. Then
+record the answer in their own words:
+
+```bash
+python skills/paper-writing/scripts/paper_cli.py review --decide hypothesis:h2 --decision restore --by "<operator>" --words "<what they said>"
+```
+
+- `restore`: it goes back into the paper or the experiments. The gap stays
+  open until a later round finds none; new experiments follow their own gates.
+- `accept`: the operator agrees with the change or the absence. The decision
+  covers that gap only: if the plan's item changes or more is lost, it is owed
+  again.
+
+Several items may share one decision when the operator answers them together.
+You never decide, never infer an answer from silence and never edit the plan to
+close a gap. While one gap has no decision the next round is refused
+(`PLAN_DECISIONS_OWED`); an id that is no gap, or a decision without the
+operator's name and words, is refused too (`PLAN_DECISION_INVALID`). `verify`
+reports the state as `plan-comparison`, and the dashboard's paper phase passes
+only when the paper holds the plan or the operator accepted every change.
+
 **A review paper is judged on its own rubric.** A round declares the form it
 was judged on in `rubric`: absent (or `ml-conference`) it is the main-track
 form above, validated and stored exactly as always. In a review workspace

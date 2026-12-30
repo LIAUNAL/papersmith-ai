@@ -167,6 +167,9 @@ STUDY_CHECKS: tuple[str, ...] = (
     "protocol-outcome-not-analysed",
 )
 
+#: The comparison with the approved plan, reported under its own `plan` key.
+PLAN_CHECK = "plan-comparison"
+
 _VERDICTS = ("pass", "fail", "unmeasured")
 #: Restated from `paper_bib.REFERENCE_STATUSES`: this module imports only `re`.
 _REFERENCE_STATUSES = ("resolved", "not_found", "unreachable")
@@ -1497,6 +1500,21 @@ def attach_coherence(report: dict, coherence: list) -> dict:
         if entry.get("verdict") not in _COHERENCE_VERDICTS or entry.get("severity") != "warning":
             raise AssertionError(f"coherence entry {entry.get('check')!r} is not an advisory warning")
     return {**report, "coherence": list(coherence)}
+
+
+def attach_plan(report: dict, found: dict, sentence) -> dict:
+    """`report` plus `plan`, the final judge's comparison with the approved plan
+    (`plan_check.state`), when the workspace holds one; `report` unchanged
+    otherwise. Hard check: a gap the operator has not decided, one to put back, a
+    plan that changed or an unreadable file is a `fail` and makes `clean` false.
+    Before the first comparison it is `unmeasured`."""
+    if found["state"] == "no-plan":
+        return report
+    verdict = {"closed": "pass", "not-compared": "unmeasured"}.get(found["state"], "fail")
+    entry = {"check": PLAN_CHECK, "classification": "assisted", "severity": "error", "verdict": verdict,
+             "rule": "every item of the approved plan is in the paper and the experiments, or the operator accepted the change",
+             "detail": sentence(found), "evidence": found}
+    return {**report, "plan": [entry], "clean": report.get("clean", False) and verdict != "fail"}
 
 
 def attach_study(report: dict, study: list) -> dict:

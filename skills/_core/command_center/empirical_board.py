@@ -127,8 +127,10 @@ from .phase_actions import _command, _prompt, _redirect, _requires
 
 try:
     from ..paper_types import decision, registry as paper_types
+    from ..results import plan_check
 except ImportError:  # imported as top-level ``command_center`` (see state_extractor)
     from paper_types import decision, registry as paper_types  # type: ignore[no-redef]
+    from results import plan_check  # type: ignore[no-redef]
 
 # --------------------------------------------------------------------------- the shared modules
 
@@ -1831,9 +1833,13 @@ def _writing(ctx: Context) -> dict[str, Any]:
 
 def _paper(ctx: Context) -> dict[str, Any]:
     facts = ctx.facts
-    if facts["pdf_exists"]:
+    planned = facts["plan_state"]
+    kept = planned["state"] in ("closed", "no-plan")
+    if facts["pdf_exists"] and kept:
         status = "PASS"
         detail = f"PDF manuscript compiled ({facts['pdf_pages']} pages, {facts['pdf_kb']} KB)"
+    elif facts["pdf_exists"]:
+        status, detail = "ACTIVE", plan_check.sentence(planned)
     else:
         status = "ACTIVE" if facts["figures"] else "PENDING"
         detail = "paper/main.pdf not compiled yet"
@@ -1841,6 +1847,8 @@ def _paper(ctx: Context) -> dict[str, Any]:
         ("Figures reviewed (/figure-review)", "PASS" if facts["figures"] else "PENDING",
          f"{facts['figures']} vector figure(s) in paper/Figures/"),
         ("Compiled PDF (paper/main.pdf)", "PASS" if facts["pdf_exists"] else "PENDING", detail),
+        ("Paper compared with the plan (final judge)", "PASS" if facts["pdf_exists"] and kept else "PENDING",
+         plan_check.sentence(planned)),
     ]}
 
 

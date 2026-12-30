@@ -701,6 +701,11 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "REVIEW_ITEM_UNKNOWN": INVOCATION_DEFECT,
     "REVIEW_ITEMS_MISSING": INVOCATION_DEFECT,
     "REVIEW_FILE_INVALID": WORK_STATE,
+    "PLAN_UNREADABLE": WORK_STATE,
+    "PLAN_COMPARISON_MISSING": INVOCATION_DEFECT,
+    "PLAN_COMPARISON_INVALID": INVOCATION_DEFECT,
+    "PLAN_DECISION_INVALID": INVOCATION_DEFECT,
+    "PLAN_DECISIONS_OWED": WORK_STATE,
     # A round whose rubric does not serve the workspace's paper line is the
     # caller's error; a line no rubric serves is the workspace's state.
     "RUBRIC_KIND_MISMATCH": INVOCATION_DEFECT,
@@ -3436,6 +3441,9 @@ def cmd_verify(args: argparse.Namespace) -> dict:
     study = _study_inputs(paper_dir)
     report = paper_verify.attach_study(report, paper_coherence.run_study_guarded(
         evidence.main_tex_bytes, None if study is None else _outcomes_fact(paper_dir), study))
+    # The final judge's comparison of the paper with the approved plan.
+    report = paper_verify.attach_plan(report, paper_review.plan_check.state(paper_review.workspace(paper_dir)),
+                                      paper_review.plan_check.sentence)
     # S8, K3: every participant quote found verbatim in a registered, current transcript.
     report = paper_verify.attach_qualitative(report, paper_verify.qualitative_entries(_quote_check(paper_dir)))
     # #182 item 1: a cited source with no title or abstract on disk is a visible warning, never a failure.
@@ -3907,8 +3915,13 @@ def cmd_review(args: argparse.Namespace) -> dict:
     """Records one round of the `paper-reviewer`'s review of the assembled
     manuscript in `.papersmith/paper_review.json`, the file the dashboard's
     final-judge panel reads. The agent returns the round; this verb is its
-    only writer."""
+    only writer. `--plan` lists the items of the approved plan that the round
+    must answer, and `--decide` records the operator's decision on a gap."""
     paper_dir = paper_scaffold.resolve_paper_dir(args.paper)
+    if args.plan:
+        return paper_review.plan_report(paper_dir)
+    if args.decide:
+        return paper_review.decide(paper_dir, args.decide, args.decision, args.by, args.words)
     return paper_review.record(paper_dir, paper_review.read_input(args.input))
 
 
@@ -4999,8 +5012,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="record one round of the paper-reviewer's review in .papersmith/paper_review.json "
              "(numbered and dated here; a later round judges every revision of the one before)",
     )
-    p_review.add_argument("--input", required=True,
-                          help="path to the round as JSON, or - to read it from stdin")
+    what = p_review.add_mutually_exclusive_group(required=True)
+    what.add_argument("--input", help="path to the round as JSON, or - to read it from stdin")
+    what.add_argument("--plan", action="store_true",
+                      help="list the items of the approved plan the round must answer, and where the comparison stands")
+    what.add_argument("--decide", nargs="+", metavar="ITEM",
+                      help="record the operator's decision on these gaps of the latest comparison")
+    p_review.add_argument("--decision", choices=("restore", "accept"),
+                          help="with --decide: put it back in the paper or the experiments, or accept the change")
+    p_review.add_argument("--by", help="with --decide: the operator who decided")
+    p_review.add_argument("--words", help="with --decide: what the operator said, verbatim")
     p_review.add_argument("--paper", default=None, help="override paper/ location")
 
     return parser

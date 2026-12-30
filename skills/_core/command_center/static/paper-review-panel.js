@@ -35,9 +35,15 @@
  * paper-reviewer and records the round with `paper_cli.py review`); nothing
  * here writes the review file or the paper.
  *
+ * Above the rounds it shows the comparison with the approved plan (`plan` of the
+ * latest round that has one, and the state the server derives): the gaps with
+ * what is absent and the operator's decision on each, and the items that hold.
+ * Its button types the request that shows the gaps to the operator one by one;
+ * the agent records the answers with `paper_cli.py review --decide`.
+ *
  * Every value is escaped before insertion. Public surface (window):
- * refreshPaperReview(), launchPaperJudge(), PaperReviewPanel (the pure HTML
- * builder, for tests).
+ * refreshPaperReview(), launchPaperJudge(), launchPlanDecisions(),
+ * PaperReviewPanel (the pure HTML builder, for tests).
  */
 (function () {
   'use strict';
@@ -244,6 +250,55 @@
         <pre style="white-space:pre-wrap;font-size:0.78rem;max-height:520px;overflow:auto;">${esc(r.report)}</pre></details>` : ''}`;
   }
 
+  // The comparison with the approved plan: gaps first, then what the paper holds.
+  const PLAN_BADGE = { kept: 'badge--ok', tested: 'badge--ok', 'not needed': 'badge--info', internal: 'badge--info',
+    partly: 'badge--warn', changed: 'badge--warn', missing: 'badge--bad', 'not tested': 'badge--bad' };
+  const PLAN_STATE = { closed: 'badge--ok', stale: 'badge--warn', restore: 'badge--warn', undecided: 'badge--bad',
+    'not-compared': 'badge--bad', unreadable: 'badge--bad' };
+  const DECISION_BADGE = { restore: 'badge--warn', accept: 'badge--ok' };
+
+  function planDecision(i) {
+    const d = obj(i.decision);
+    if (!d.decision) return `<span class="badge badge--bad">${esc(t('review.plan.owed'))}</span>`;
+    return `${keyed(DECISION_BADGE, 'review.plan.decision', d.decision)} <span class="panel__meta">${esc(d.by || '')} · ${esc(d.date || '')}</span>
+      <div>${esc(d.words || '')}</div>`;
+  }
+
+  function planBlock(rounds, found) {
+    const state = obj(found);
+    if (!state.state || state.state === 'no-plan') return '';
+    const compared = rounds.find((r) => list(obj(r.plan).items).length);
+    const items = list(obj(obj(compared).plan).items);
+    const gaps = items.filter((i) => i.gap);
+    const rows = gaps.map((i) => `<tr><td>${esc(t(`review.plan.kind.${key(i.kind)}`))}<div class="panel__meta">${esc(i.id)}</div></td><td>${esc(i.text)}</td>
+      <td>${keyed(PLAN_BADGE, 'review.plan.answer', i.paper)}</td><td>${keyed(PLAN_BADGE, 'review.plan.answer', i.experiments)}</td>
+      <td>${esc(list(i.absent).join('; '))}${i.note ? `<div class="panel__meta">${esc(i.note)}</div>` : ''}</td><td>${planDecision(i)}</td></tr>`);
+    const held = items.filter((i) => !i.gap).map((i) => `<tr><td>${esc(t(`review.plan.kind.${key(i.kind)}`))}</td><td>${esc(i.text)}</td>
+      <td>${keyed(PLAN_BADGE, 'review.plan.answer', i.paper)}</td><td>${esc(list(i.quotes)[0] || i.note || '')}</td></tr>`);
+    const changed = list(state.changed);
+    return `<div class="review-plan" style="margin-bottom:0.8rem;">
+      <h4 style="margin:0.4rem 0;">${esc(t('review.plan.title'))}
+        <span class="badge ${PLAN_STATE[state.state] || 'badge--info'}">${esc(t(`review.plan.state.${String(state.state).replace(/-/g, '_')}`))}</span></h4>
+      <p class="panel__meta" style="margin:0.2rem 0;">${esc(t('review.plan.count').replace('{items}', String(state.items ?? 0)).replace('{gaps}', String(state.gaps ?? 0)))}${state.detail ? ` ${esc(state.detail)}` : ''}</p>
+      ${changed.length ? `<p class="panel__meta" style="margin:0.2rem 0;">${esc(t('review.plan.changed'))}: ${changed.map(esc).join(', ')}</p>` : ''}
+      ${list(state.undecided).length ? `<p style="margin:0.4rem 0;"><button type="button" class="btn btn--primary btn--sm" data-plan-decisions onclick="window.launchPlanDecisions()">${esc(t('review.plan.decide'))}</button></p>` : ''}
+      ${rows.length ? table([t('review.plan.item'), t('review.plan.text'), t('review.plan.paper'), t('review.plan.experiments'), t('review.plan.absent'), t('review.plan.decision')], rows) : ''}
+      ${held.length ? `<details style="margin-top:0.4rem;"><summary>${esc(t('review.plan.held'))} (${held.length})</summary>${table([t('review.plan.item'), t('review.plan.text'), t('review.plan.paper'), t('review.evidence')], held)}</details>` : ''}
+    </div>`;
+  }
+
+  // What the plan button types: the operator decides, the agent only asks and records.
+  const PLAN_DECISIONS = '/paper-writing Show me the gaps between the paper and the approved plan that wait for my decision '
+    + '(python skills/paper-writing/scripts/paper_cli.py review --plan lists the plan and the state; the latest round of '
+    + '.papersmith/paper_review.json holds each gap). For each one say what the plan promised, what the paper or the experiments '
+    + 'lack and what putting it back would cost, then ask me whether to restore it or accept the change. Record my answer verbatim with '
+    + 'python skills/paper-writing/scripts/paper_cli.py review --decide <item> --decision restore|accept --by <me> --words "<my words>". '
+    + 'Never decide for me.';
+
+  function launchPlanDecisions() {
+    if (typeof window.sendToCli === 'function') window.sendToCli(PLAN_DECISIONS, false, { kind: 'slash' });
+  }
+
   // The round the button asks for: one past the highest recorded (1 when none);
   // 0 while the review file cannot be read, so nothing is launched.
   let nextRound = 0;
@@ -254,9 +309,11 @@
       ? ` This round must judge every revision the previous round raised (one verdict per rank in items).`
       : '';
     return `/paper-writing Run the final judge, round ${round}: hand the compiled paper/main.tex to the paper-reviewer agent `
-      + `for its full main-track review. Save the round JSON it returns to a scratch file and record it with `
+      + `for its full main-track review and its comparison with the approved plan, one answer per item that `
+      + `python skills/paper-writing/scripts/paper_cli.py review --plan lists. Save the round JSON it returns to a scratch file and record it with `
       + `python skills/paper-writing/scripts/paper_cli.py review --input <file>; on a refusal, send the round back `
-      + `to the agent with the refusal detail instead of editing it.${previous}`;
+      + `to the agent with the refusal detail instead of editing it.${previous} Then show me every gap with the plan and `
+      + `record my decision on each with review --decide; never decide for me.`;
   }
 
   function launchPaperJudge() {
@@ -278,9 +335,9 @@
     const rounds = list(s.rounds).slice().sort((a, b) => Number(b.round) - Number(a.round));
     const highest = rounds.length ? Number(rounds[0].round) : 0;
     nextRound = Number.isFinite(highest) && highest > 0 ? Math.floor(highest) + 1 : rounds.length + 1;
-    if (!rounds.length) return `${judgeAction(rounds)}<p class="panel__empty">${esc(t('review.empty'))}</p>`;
+    if (!rounds.length) return `${judgeAction(rounds)}${planBlock(rounds, s.plan)}<p class="panel__empty">${esc(t('review.empty'))}</p>`;
     const [latest, ...older] = rounds;
-    return `${judgeAction(rounds)}
+    return `${judgeAction(rounds)}${planBlock(rounds, s.plan)}
       <div class="review-round">${summary(latest)}${roundDetail(latest)}</div>
       ${older.length ? `<h4 style="margin:1rem 0 0.3rem;">${esc(t('review.history'))}</h4>${older.map((r) => `
         <details class="review-round" style="margin:0.3rem 0;"><summary>${esc(t('review.round'))} ${esc(r.round)} · ${headline(r)} · ${esc(r.recommendation || '')}</summary>
@@ -300,6 +357,7 @@
 
   window.refreshPaperReview = refreshPaperReview;
   window.launchPaperJudge = launchPaperJudge;
+  window.launchPlanDecisions = launchPlanDecisions;
   window.PaperReviewPanel = { render };
   document.addEventListener('languagechange', refreshPaperReview);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshPaperReview);

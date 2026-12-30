@@ -104,7 +104,9 @@ is missing.
     `python skills/paper-writing/scripts/paper_cli.py verify` runs the same
     check (`quote-not-verbatim`). The `paper-reviewer` judges the compiled
     paper on the `qualitative-study` rubric, recorded with `python
-    skills/paper-writing/scripts/paper_cli.py review --input <round.json>`.
+    skills/paper-writing/scripts/paper_cli.py review --input <round.json>`. Every round also
+    compares the paper with the approved plan (`review --plan` lists it), and
+    the operator decides each gap (`review --decide`).
     `smith audit .` and `/skill-audit <subject>` report; they never repair.
 
 The human gates are the plausibility acceptance, the agreed paper type, the

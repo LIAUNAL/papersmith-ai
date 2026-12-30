@@ -172,6 +172,8 @@ themselves.
 
 The analysis log and its labels are the empirical module's ([`skills/_core/empirical/README.md`](../../_core/empirical/README.md)); an agent never relabels an entry and never changes the `outcomes` fact to silence a switch.
 
+**Comparison with the approved plan.** When the workspace holds a plan (`.papersmith/model_spec.json`, a proposal, an experiments protocol or a study protocol), `verify` also reports, under its own `plan` key, `plan-comparison` (`severity: error`), read from the final judge's latest round by `skills/_core/results/plan_check.py`. `pass`: every item is in the paper and the experiments, or the operator accepted the change. `unmeasured`: no round has compared them yet. `fail`, which makes `clean` false: a gap waits for the operator, a gap is still to put back, the plan changed after the comparison, or a file cannot be read. `evidence` names the items. Never edit the plan or the round to clear it: run the final judge again, or ask the operator and record the answer with `review --decide` (`references/paper-review.md`).
+
 ### Putting back matter in order: `reorder`
 
 `verify` reports `back-matter-order`; `reorder` repairs it, using the same

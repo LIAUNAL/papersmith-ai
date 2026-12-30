@@ -9294,6 +9294,24 @@ class ForgeVocabularyDefinitionTests(unittest.TestCase):
 #: the other fails on an admission whose file no longer carries the word, so an
 #: entry cannot outlive the argument that bought it.
 FORGE_FLOOR_SURFACE_ADMISSIONS: dict[str, dict[str, str]] = {
+    "_core/command_center/static/papersmith-data-resource-flow.html": {
+        "transfer": "The Apache license text that Archify 3.5.0 embeds in every page it renders.",
+    },
+    "_core/command_center/static/papersmith-experiment-intervention-flow.html": {
+        "transfer": "The Apache license text that Archify 3.5.0 embeds in every page it renders.",
+    },
+    "_core/command_center/static/papersmith-hardware-flow.html": {
+        "transfer": "The Apache license text that Archify 3.5.0 embeds in every page it renders.",
+    },
+    "_core/command_center/static/papersmith-lab-simulation-flow.html": {
+        "transfer": "The Apache license text that Archify 3.5.0 embeds in every page it renders.",
+    },
+    "_core/command_center/static/papersmith-observational-measurement-flow.html": {
+        "transfer": "The Apache license text that Archify 3.5.0 embeds in every page it renders.",
+    },
+    "_core/command_center/static/papersmith-qualitative-participatory-flow.html": {
+        "transfer": "The Apache license text that Archify 3.5.0 embeds in every page it renders.",
+    },
     "experimental-deliberation/SKILL.md": {
         "latent": "the skill's \"Declaring the illustrative results\" section "
                   "names item (d) of the experimental results contract's rule "

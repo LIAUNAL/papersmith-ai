@@ -82,7 +82,10 @@ Every tool refuses when a stage's input is missing.
     without an amendment fails, and exploratory analyses reported as
     confirmatory are flagged. The `paper-reviewer` judges the compiled paper
     on the `empirical-study` rubric, recorded with `paper_cli.py review
-    --input <round.json>`. `smith audit .` and `/skill-audit <subject>`
+    --input <round.json>`. Every round also
+    compares the paper with the approved plan (`review --plan` lists it), and
+    the operator decides each gap (`review --decide`).
+    `smith audit .` and `/skill-audit <subject>`
     report; they never repair.
 
 The human gates are the plausibility acceptance, the agreed paper type, the

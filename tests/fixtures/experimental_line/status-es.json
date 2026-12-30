@@ -9,6 +9,7 @@
  ],
  "artifacts": [],
  "authors": "Sin autor asignado",
+ "experimental_views": [],
  "fases": [
   {
    "actions": [
@@ -1285,6 +1286,13 @@
      "detail": "Visor PDF.js con control de cambios",
      "id": "10.4",
      "name": "Visor PDF Interactivo",
+     "status": "PENDING"
+    },
+    {
+     "desc": "No hay un plan aprobado en disco para cotejar con el artículo",
+     "detail": "No hay un plan aprobado en disco para cotejar con el artículo",
+     "id": "10.5",
+     "name": "Artículo cotejado con el plan (juez final)",
      "status": "PENDING"
     }
    ],
@@ -2723,6 +2731,13 @@
      "detail": "Visor PDF.js con control de cambios",
      "id": "10.4",
      "name": "Visor PDF Interactivo",
+     "status": "PENDING"
+    },
+    {
+     "desc": "No hay un plan aprobado en disco para cotejar con el artículo",
+     "detail": "No hay un plan aprobado en disco para cotejar con el artículo",
+     "id": "10.5",
+     "name": "Artículo cotejado con el plan (juez final)",
      "status": "PENDING"
     }
    ],
