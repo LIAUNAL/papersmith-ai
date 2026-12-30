@@ -104,7 +104,9 @@ when a stage's input is missing.
     the compiled paper on the `measurement-science` rubric (design validity,
     calibration and traceability, uncertainty, reproducibility and open
     materials, agreement or validation), recorded with `paper_cli.py review
-    --input <round.json>`.
+    --input <round.json>`. Every round also
+    compares the paper with the approved plan (`review --plan` lists it), and
+    the operator decides each gap (`review --decide`).
 12. **Audit** (transversal): `smith audit .` and `/skill-audit <subject>`
     report; they never repair.
 

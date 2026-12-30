@@ -241,7 +241,7 @@ const doc={schema_version:1,diagram_type:'architecture',meta:{
   {dot:'emerald',title:'Dashboard',items:[
    'Pipeline: each step locked until the one before passes; identification waits for G-PROTOCOL, appraisal for G-SCREENING, writing for G-SYNTHESIS',
    'Review tab: protocol and registration, search log, screening, PRISMA flow, extraction, risk of bias, sign-offs',
-   'Final judge: paper-reviewer with the systematic-review rubric (AMSTAR 2 items 1-16, PRISMA 2020 gaps)',
+   'Final judge: paper-reviewer with the systematic-review rubric (AMSTAR 2 items 1-16, PRISMA 2020 gaps) (every round compares the paper with the approved plan; the operator decides each gap: review --plan · --decide)',
    'Flujo Archify: this drawing, unless the workspace has its own docs/papersmith-flow.html']},
  ]};
 const out = path.resolve(process.argv[2] || fileURLToPath(new URL('./candidate.json', import.meta.url)));

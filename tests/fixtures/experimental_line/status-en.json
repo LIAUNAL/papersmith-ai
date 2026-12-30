@@ -9,6 +9,7 @@
  ],
  "artifacts": [],
  "authors": "No author assigned",
+ "experimental_views": [],
  "fases": [
   {
    "actions": [
@@ -1285,6 +1286,13 @@
      "detail": "PDF.js viewer with change control",
      "id": "10.4",
      "name": "Interactive PDF Viewer",
+     "status": "PENDING"
+    },
+    {
+     "desc": "No approved plan on disk to compare with the paper",
+     "detail": "No approved plan on disk to compare with the paper",
+     "id": "10.5",
+     "name": "Paper compared with the plan (final judge)",
      "status": "PENDING"
     }
    ],
@@ -2723,6 +2731,13 @@
      "detail": "PDF.js viewer with change control",
      "id": "10.4",
      "name": "Interactive PDF Viewer",
+     "status": "PENDING"
+    },
+    {
+     "desc": "No approved plan on disk to compare with the paper",
+     "detail": "No approved plan on disk to compare with the paper",
+     "id": "10.5",
+     "name": "Paper compared with the plan (final judge)",
      "status": "PENDING"
     }
    ],

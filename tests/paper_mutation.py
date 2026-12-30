@@ -98,6 +98,12 @@ def _run_against_mutant(
         figure_dst.mkdir(parents=True)
         shutil.copy2(CORE_FIGURE / "figure_dimensions.py", figure_dst / "figure_dimensions.py")
 
+        # `paper_review` (imported by `paper_cli`) reads the plan comparison
+        # from `_core/results/plan_check.py`, at the same relative depth.
+        results_dst = tmp_root / "_core" / "results"
+        results_dst.mkdir(parents=True)
+        shutil.copy2(CORE_FIGURE.parent / "results" / "plan_check.py", results_dst / "plan_check.py")
+
         scripts_dst = tmp_root / "paper-writing" / "scripts"
         scripts_dst.mkdir(parents=True)
         for sibling in SKILL_SCRIPTS.glob("*.py"):

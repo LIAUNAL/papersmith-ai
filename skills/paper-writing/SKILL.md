@@ -65,7 +65,10 @@ manuscript to a chosen journal under `paper/venues/<slug>/`; "Venue adaptation" 
 block), `translate` (`plan`, `store`, `build`, `audit`, `status`: the
 fidelity-gated Spanish translation under `paper/translations/<lang>/`) and
 `review` (records one round of the `paper-reviewer`'s final review in
-`.papersmith/paper_review.json`). To the
+`.papersmith/paper_review.json`; `--plan` lists the items of the approved plan
+that every round must answer, and `--decide` records the operator's decision on
+each gap; "Compare the paper with the approved plan" in
+`references/paper-review.md`). To the
 substitution engine, block ids
 stay opaque strings — shape only (`[A-Za-z0-9._-]+`), no meaning. The
 contract reader is what says which ids exist, what each requires, and where

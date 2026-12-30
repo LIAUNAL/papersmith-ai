@@ -123,6 +123,48 @@ the form is out of this mode's stretch.
    `pdf_fragment.py` (MCP `papersmith.ingest_fragment`). A hit is a candidate
    only: the verbatim-quote verifiers still decide whether a quote holds.
 
+## The paper against the approved plan — in every rubric
+
+A paper can read well and still have lost half of what the operator approved.
+So a review of the whole paper always compares it with the plan, whichever
+rubric the line uses. Run
+
+```bash
+python skills/paper-writing/scripts/paper_cli.py review --plan
+```
+
+It lists every item: the central problem, its causes and effects, the pillars,
+the hypotheses and the concept layers of `.papersmith/model_spec.json`, each
+section of the latest proposal, each experiment of the latest protocol and,
+on an empirical line, each section of the study protocol. An empty `items`
+means the workspace holds no plan: leave `plan` out of the round and say so.
+Otherwise open the item's `source`, read what it promises, look for it in the
+text **and** in the experiments and their results, and answer all of them in
+the round's `plan`, one object per item:
+
+`{"id", "paper", "experiments", "quotes", "absent", "note"}`
+
+- `paper`: `kept` (all of it is there), `partly`, `changed` (the paper says
+  something else), `missing`, or `internal` (only for a section of the plan
+  that was never meant for the reader, such as a work plan).
+- `experiments`: `tested`, `partly`, `not tested`, or `not needed` (never for a
+  hypothesis or an experiment).
+- `quotes`: for `kept`, `partly` and `changed`, one or more passages of
+  `paper/main.tex`, at least five words each, copied as they are. The recorder
+  looks for them in the file.
+- `absent`: each thing the item promised that the paper lacks: a variable, a
+  data source, a period, a method, a comparison, a theory, a user. Check the
+  item's `covers` one by one. `kept` allows none and `partly` needs one.
+- `note`: why, for every gap and for `internal`.
+
+Judge what was promised, not whether the paper is better without it: that is
+the operator's decision. Never call an item `kept` because its name appears.
+A gap that weakens the paper also goes into `revisions`. The recorder refuses a
+round without the comparison (`PLAN_COMPARISON_MISSING`), with an item
+unanswered or a quote the manuscript does not hold (`PLAN_COMPARISON_INVALID`),
+or while the operator owes a decision on an earlier gap
+(`PLAN_DECISIONS_OWED`).
+
 ## The review form
 
 Source: the operator's reviewer guide, the main-track handbook and reviewer
@@ -762,5 +804,8 @@ Return, always and in this order:
   first and add `items`: one `{"rank", "verdict", "evidence"}` per revision it
   raised, `verdict` one of `resolved`, `partly`, `not resolved`, with quoted
   evidence from the current manuscript; a missing or unknown rank is refused.
-- **`owed`** — the questions (field 8) that the operator must answer or the
-  revisions that would raise the overall score, or nothing.
+  In every rubric the round also carries `plan`, the comparison with the
+  approved plan described above, whenever `review --plan` lists items.
+- **`owed`** — every gap with the plan, which only the operator can close; the
+  questions (field 8) that the operator must answer; or the revisions that
+  would raise the overall score; or nothing.

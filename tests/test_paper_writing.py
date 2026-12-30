@@ -9053,8 +9053,14 @@ class RefusalRosterTests(unittest.TestCase):
         254 -> 255 (method-name-identity): `write` and `humanize --apply`
         refuse a draft that refers to the proposal by a generic noun or its
         full name again once main.tex names it (DRAFT_METHOD_NAME_INCONSISTENT).
+
+        255 -> 259 (judge-plan-comparison): `review` refuses a round that does
+        not compare the paper with the approved plan (PLAN_COMPARISON_MISSING,
+        PLAN_COMPARISON_INVALID), a round while the operator still owes a
+        decision on a gap (PLAN_DECISIONS_OWED) and an incomplete decision
+        (PLAN_DECISION_INVALID).
         """
-        self.assertEqual(len(reachable_paper_refusal_codes()), 255)
+        self.assertEqual(len(reachable_paper_refusal_codes()), 259)
 
 
 class ObjectiveNorthTests(unittest.TestCase):
