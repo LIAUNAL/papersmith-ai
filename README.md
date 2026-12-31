@@ -426,6 +426,9 @@ tour is in [docs/skills.md](docs/skills.md#19-journal-finder--a-journal-chosen-o
 
 ## Getting started
 
+New to the terminal? The [interactive guide](https://liaunal.github.io/papersmith-ai/)
+(in Spanish) goes from the installation to a compiled paper, one screen at a time.
+
 None of this requires keys or external services: the forge runs locally.
 
 ### 0. What your machine needs to have

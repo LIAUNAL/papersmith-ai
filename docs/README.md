@@ -13,6 +13,7 @@ document is the defect.
 |---|---|
 | What each skill accepts and promises | `skills/<name>/SKILL.md` (source of truth) |
 | Guided tour of every skill, with flow diagrams | [skills.md](skills.md) |
+| Interactive guide in Spanish, from an empty terminal to the compiled paper (published on GitHub Pages by `.github/workflows/pages.yml`; captures retaken with `docs/guia/capture.mjs`) | [guia/index.html](guia/index.html) |
 | Every `smith` command | [cli.md](cli.md); `smith <command> --help` is the source of truth |
 | Project context for agents | [`openspec/project-context.md`](../openspec/project-context.md) |
 | Current capability specs | [`openspec/specs/`](../openspec/specs/) (one `spec.md` per capability) |
