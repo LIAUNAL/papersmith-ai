@@ -200,7 +200,8 @@ def _words(text: str) -> str:
     text = re.sub(r"(?<!\\)%.*", " ", text)
     text = re.sub(r"\\(?:cite[a-z]*|ref|eqref|label|autoref|cref)\*?(?:\[[^\]]*\])*\{[^}]*\}", " ", text)
     text = re.sub(r"\\[a-zA-Z]+\*?|\\.", " ", text)
-    return f" {' '.join(re.findall(r'[^\W_]+', text.lower()))} "
+    words = " ".join(re.findall(r"[^\W_]+", text.lower()))
+    return f" {words} "
 
 
 def _texts(value) -> bool:
