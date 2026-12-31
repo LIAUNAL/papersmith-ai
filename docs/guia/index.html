@@ -430,15 +430,15 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Smith", "shot": "hyps", "cap": "Una buena **hipótesis** puede fallar. Con los resultados, cada una recibe su veredicto; H1 no se sostuvo y el tablero la marca en rojo."},
   {"who": "Smith", "shot": "map", "cap": "El **mapa conceptual** organiza el sistema por capas: adquisición, preparación y las que siguen."}
  ]},
- {"id": "matematica", "group": "Proponer", "title": "Matemática y juez", "sub": "Ecuaciones, citas y tutor", "gates": ["G-SOTA-CITATIONS"], "steps": [
+ {"id": "matematica", "group": "Proponer", "title": "Matemática y juez", "sub": "Ecuaciones, citas y tutor", "steps": [
   {"who": "Smith", "shot": "math", "mark": "side", "cap": "Las ecuaciones van numeradas, cada una con sus citas y su conexión con la anterior. La idea central permanece visible a la derecha."},
   {"who": "Tú", "shot": "model", "mark": "tutor", "click": true, "cap": "Para repasar un desarrollo, abre el **tutor matemático**.", "cmd": "/math-tutor"},
   {"who": "Agente", "shot": "tutor", "cap": "El tutor hace una pregunta a la vez y puede leer la foto de una hoja con el desarrollo a mano."},
-  {"who": "Gate", "shot": "model", "mark": "s4", "cap": "**G-SOTA-CITATIONS.** Cada idea requiere de 2 a 5 citas válidas, y el ejemplo completa 62 de 62. La misma regla se aplica a los experimentos: sin citas, la implementación sigue bloqueada."},
+  {"who": "Smith", "shot": "model", "mark": "s4", "cap": "Cada idea de la propuesta requiere de 2 a 5 citas válidas, y el ejemplo completa 62 de 62. En la fase 5, la compuerta **G-SOTA-CITATIONS** exige lo mismo a cada experimento."},
   {"who": "Agente", "shot": "model", "mark": "s5", "cap": "El **juez-revisor** evalúa la propuesta como lo haría un árbitro. Conviene pedirlo de nuevo cada vez que cambie la versión."},
   {"who": "Smith", "shot": "ctype", "mark": "why", "cap": "Su informe también clasifica la contribución y justifica la elección. En este caso es **inspirada en un uso**, con 84 % de afinidad."}
  ]},
- {"id": "poc", "group": "Experimentar", "title": "Prueba de concepto", "sub": "Primero en pequeño", "phases": [5], "steps": [
+ {"id": "poc", "group": "Experimentar", "title": "Prueba de concepto", "sub": "Primero en pequeño", "phases": [5], "gates": ["G-SOTA-CITATIONS"], "steps": [
   {"who": "Smith", "shot": "e-exp", "mark": "steps", "cap": "**Fase 5.** Primero va una prueba de concepto y después su verificación. El experimento completo se habilita al final."},
   {"who": "Agente", "shot": "proto", "mark": "e1", "cap": "Todo parte de un **protocolo**: qué afirmación prueba cada experimento, con qué métrica y contra qué método de comparación.", "cmd": "/experimental-deliberation"},
   {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Pide los datos. Siempre se genera un conjunto de juguete con respuesta conocida, al que se suma el conjunto oficial cuando existe.", "cmd": "/datasets", "term": [[0, ">", "/datasets synth un conjunto de juguete y busca un dataset oficial"], [0, "a", "● dataset-scout: busca en repositorios y revisa la licencia"], [0, "a", "● dataset-curator: mide la calidad y prepara los datos"], [0, "d", "Publicar un dataset pide tu consentimiento explícito."], [1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
@@ -495,7 +495,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
  {"id": "auditoria", "group": "Cerrar", "title": "Auditoría final", "sub": "Todas las compuertas", "phases": [11], "gates": ["G-AUDIT"], "steps": [
   {"who": "Tú", "shot": "d11", "mark": "run", "click": true, "cap": "**Fase 11.** La auditoría revisa la estructura y la consistencia del proyecto completo.", "cmd": "smith audit . --verbose"},
   {"who": "Gate", "shot": "gates", "mark": "g1", "cap": "Las compuertas **G1 a G4** examinan el manuscrito: contratos de sección, coherencia con lo declarado, citas vacías y compilación de las figuras."},
-  {"who": "Smith", "shot": "phases", "mark": "f4", "cap": "Una fase puede volver a «en curso» aunque ya exista el PDF. Aquí sigue abierta la 4, pues la versión r22 debe cerrar sus pasos de citas y juez."},
+  {"who": "Smith", "shot": "phases", "mark": "f4", "cap": "Una fase puede volver a «en curso» aunque ya exista el PDF. En el ejemplo siguen abiertas la 4, porque la versión r22 debe cerrar sus pasos de citas y juez, y la 10, a la espera del cotejo con el plan."},
   {"who": "Smith", "shot": "revisions", "cap": "Cuando llegue la respuesta de la revista, cárgala en **Revisiones**. Smith analiza los comentarios y prepara un plan de mejora por ronda.", "cmd": "/revision-cycle"}
  ]},
  {"id": "apoyo", "group": "Cerrar", "title": "Paneles de apoyo", "sub": "Para no perderte", "steps": [
@@ -510,14 +510,14 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 ],
 "gates": [
  {"id": "G-HARNESS", "phase": 1, "by": "Smith", "ask": "¿La carpeta y los agentes están listos?", "pass": "`smith init` crea el proyecto."},
- {"id": "G-SOTA", "phase": 2, "by": "Tú", "ask": "¿La idea es plausible frente a lo publicado?", "pass": "Aceptas el informe de plausibilidad."},
+ {"id": "G-SOTA", "phase": 2, "by": "Tú", "ask": "¿La idea es plausible frente a lo publicado?", "pass": "Existe el atlas de artículos. El tablero la marca en ese momento; aceptar el informe te corresponde a ti."},
  {"id": "G-INGEST", "phase": 3, "by": "Smith", "ask": "¿Las referencias se pueden leer y citar?", "pass": "Los PDF aceptados quedan convertidos en texto."},
  {"id": "G-PROP", "phase": 4, "by": "Tú", "ask": "¿Problema, hipótesis y matemática son coherentes?", "pass": "Hay una versión publicada con tu aprobación y pasan sus cinco pasos, incluidos citas y juez."},
  {"id": "G-SOTA-CITATIONS", "phase": 5, "by": "Smith", "ask": "¿Cada experimento tiene respaldo?", "pass": "Todos llevan de 2 a 5 citas válidas."},
  {"id": "G-EXP-POC", "phase": 5, "by": "Tú", "ask": "¿La prueba de concepto justifica el experimento completo?", "pass": "La apruebas en Novedad o con `smith novelty approve --gate poc`."},
  {"id": "G-NOVELTY", "phase": 5, "by": "Tú", "ask": "¿Los resultados sostienen la novedad?", "pass": "La apruebas en Novedad o con `smith novelty approve`."},
  {"id": "G-SCAFFOLD", "phase": 6, "by": "Smith", "ask": "¿El manuscrito tiene su estructura?", "pass": "Existen `paper/main.tex` y los contratos de sección. Antes exige G-NOVELTY."},
- {"id": "G-DECLARATIONS", "phase": 7, "by": "Tú", "ask": "¿Está declarado lo que solo tú sabes?", "pass": "Registras autoría, financiación, ética, datos e idioma."},
+ {"id": "G-DECLARATIONS", "phase": 7, "by": "Tú", "ask": "¿Está declarado lo que solo tú sabes?", "pass": "Las declaraciones quedan registradas en `paper/main.tex`. Revisa que no falte ninguna, porque el tablero no las cuenta."},
  {"id": "G-WRITING", "phase": 8, "by": "Smith", "ask": "¿El texto está completo?", "pass": "Todos los bloques del manuscrito están escritos."},
  {"id": "G-FIGURES", "phase": 9, "by": "Smith", "ask": "¿El paper tiene sus figuras?", "pass": "Hay al menos una figura compilada en `paper/Figures`. La revisión de cada una la pides tú."},
  {"id": "G-PDF", "phase": 10, "by": "Smith", "ask": "¿El PDF compila y cumple el plan?", "pass": "Existe `paper/main.pdf` y quedó cotejado con el plan aprobado."},
