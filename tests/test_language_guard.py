@@ -73,6 +73,7 @@ ALLOWLIST = (
            "Rényi basada")),
     Allow("CHANGELOG.md", "release history quotes past labels"),
     Allow("docs/diagrams/locales/es.json", "the diagrams' Spanish locale catalogue"),
+    Allow("docs/guia/shots.spec.json", "selectors matching the dashboard's Spanish labels"),
     Allow("docs/skills.md", "accent-folding and name-normalization examples",
           ("Normalización", "adaptación", "Sección 3. Formulación", "Ñandú", "`é`")),
     Allow("docs/cli.md", PENDING_T2),
