@@ -11,6 +11,22 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.93.2
+
+### Security
+
+- The bundled LaTeX editor ships `hono` 4.13.28, which closes
+  GHSA-fchq-xxfc-3c5m. The fault is in hono's AWS Lambda adapters, which the
+  editor never included, so earlier releases were not exposed through it.
+- The development dependencies `vite`, `parse5` and `semver` move to versions
+  without known advisories. They only build and test the dashboard and the
+  editor: the dashboard's bundle is byte-identical.
+
+### Changed
+
+- The interactive guide, <https://liaunal.github.io/papersmith-ai/>, opens in
+  English and has the EN/ES selector of the dashboard.
+
 ## 0.93.1
 
 ### Fixed
