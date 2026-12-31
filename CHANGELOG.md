@@ -11,7 +11,7 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
-## Unreleased
+## 0.93.1
 
 ### Fixed
 
@@ -20,6 +20,13 @@ number is `0`, breaking changes can still arrive without a major bump.
   oldest version the package supports, every `paper_cli.py` subcommand stopped
   with a `SyntaxError`. A test now reads every shipped module for that syntax,
   whatever Python runs it.
+
+### Changed
+
+- The `Documentation` link of the package opens the interactive guide,
+  <https://liaunal.github.io/papersmith-ai/>, from the terminal to the paper.
+- `docs/github-token.md` explains how to connect GitHub: the browser login, the
+  classic and the fine-grained token, and the permissions each one needs.
 
 ## 0.93.0
 
