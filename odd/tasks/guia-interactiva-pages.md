@@ -15,6 +15,8 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - S9. "pásale la skill de humanización y redundancia y estilo en español a los textos de la html que creaste, pasele playwrigth y revisa calidad y disposcion, ajsuta tambien el responsive para diferentes resoluciones y para movil"
 - S10. "asegúrate de incluir el logo de smith, y estilo de paleta de colores del mismo smith ui para la pagina"
 - S11. "llevala despues de ajustar a github pages de este repo y pasame el link"
+- S12. "los textos captura real y ampliar se traslapab con las capturas, ponlas por fuera. y revisa la velocidsd de la reproducción, es posible incluir contador del tiempo para tener una mejor guia"
+- S13. "incluye tambien el panel y explicaciinn de historia IA"
 
 ## Tasks
 
@@ -23,6 +25,8 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - [x] T3 (S1) Pages workflow, README and docs index links, page test. Route: inline. Risk: item 5 (deploy workflow).
 - [x] T4 (S9, S10) Spanish style pass, dashboard palette and logo, responsive layout, enlarged captures. Route: inline.
 - [x] T5 (S11) Publish to GitHub Pages and check the live page. Route: inline. Live at https://liaunal.github.io/papersmith-ai/ from `gh-pages` e44381ec.
+
+- [x] T6 (S12, S13) Labels outside the capture, playback clock and speed, chapter on Historia con IA. Route: inline.
 
 ## Log
 
@@ -42,3 +46,6 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - Two headings were direct questions without marks and now carry them; two sample notes read as questions and were reworded. Indirect questions keep the accent and take no marks. A test covers it (RED on both headings, then GREEN).
 - Evidence: on the merged main checkout, which has the full environment, `npm test` passed 945 of 945 and the Python tests that failed in the worktree passed. The site is now deployed by `pages.yml` from main; `gh-pages` is retired after the first deploy.
 - L4 (2026-12-30), user, on the first caption ("Aquí termina el recorrido…"), verbatim: "ewte texto en el resumen es confuso, por que aqui termina?". The caption now introduces the guide and says that the screen shows an advanced board.
+- L5 (2026-12-30), user, verbatim: S12 and then S13.
+- Playback: a step lasts 4 s plus 55 ms per character (about 180 words a minute), plus what its scene types or moves; it was 3.2 s plus 42 ms. Measured in the browser: 10.8 s for a step planned at 10.6 s, and 4.8 s for one planned at 4.6 s at double speed. Pausing keeps the second; the speed is remembered.
+- Historia con IA: chapter 20, ten steps over four captures of the isolated copy. That copy holds decisions and revisions and no conversation, so no private prompt is shown.

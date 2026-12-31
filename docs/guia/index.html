@@ -73,9 +73,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chapters { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; max-height: min(82vh, 860px); overflow-y: auto; }
 .chapters h3 { font: 700 13px var(--body); letter-spacing: 0; color: var(--muted); padding: 12px 10px 4px; }
 .chapters ol { list-style: none; margin: 0; padding: 0; }
-.chapters button { width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 7px 10px; display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: center; font-size: 14.5px; line-height: 1.25; }
+.chapters button { width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 7px 10px; display: grid; grid-template-columns: 26px 1fr auto; gap: 9px; align-items: center; font-size: 14.5px; line-height: 1.25; }
 .chapters button:hover { background: var(--sunk); }
 .chapters .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--mono); background: var(--sunk); color: var(--muted); }
+.chapters .len { font-size: 12.5px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .chapters small { display: block; color: var(--muted); font-size: 12.5px; }
 .chapters button.done .n { background: var(--ok); color: var(--page); }
 .chapters button[aria-current] { background: var(--accent-soft); font-weight: 600; }
@@ -83,7 +84,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .stage-box { display: grid; gap: 12px; }
 /* Screen, caption and buttons fit together in one window height. */
-.player .stage-box { justify-self: center; width: 100%; max-width: max(560px, calc((100svh - 346px) * 1.6667)); }
+.player .stage-box { justify-self: center; width: 100%; max-width: max(560px, calc((100svh - 388px) * 1.6667)); }
 .viewport { position: relative; aspect-ratio: 1200 / 720; border-radius: 12px; overflow: hidden; background: var(--term); border: 1px solid var(--rule-2); }
 .stage { position: absolute; inset: 0 auto auto 0; width: 1200px; height: 720px; transform-origin: 0 0; }
 .stage.moving { transition: transform .6s cubic-bezier(.3,.7,.2,1); }
@@ -94,9 +95,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes tap { 50% { border-color: #fff; } }
 .typed { position: absolute; background: #111827; color: #f9fafb; border-radius: 8px; padding: 8px 10px; font: 400 13px/1.5 var(--body); pointer-events: none; overflow: hidden; }
 .cursor { position: absolute; width: 26px; height: 26px; left: 600px; top: 380px; pointer-events: none; transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); filter: drop-shadow(0 2px 3px #000a); z-index: 3; }
-.zoom { position: absolute; right: 10px; bottom: 10px; z-index: 4; border: 1px solid #38bdf8; background: rgb(11 15 25 / .88); color: #e0f2fe; font-weight: 600; font-size: 14px; border-radius: 8px; min-height: 36px; padding: 0 12px; }
-.zoom:hover { background: #1f2937; }
-.kind { position: absolute; left: 10px; bottom: 10px; z-index: 4; font-size: 12.5px; font-weight: 600; background: rgb(4 9 20 / .82); color: #d5deee; padding: 3px 10px; border-radius: 6px; pointer-events: none; }
+.screen { display: grid; min-width: 0; }
+.strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 6px 4px 14px; background: var(--paper); border: 1px solid var(--rule-2); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.screen .viewport { border-radius: 0 0 12px 12px; }
+.kind { font-size: 12.5px; color: var(--muted); }
+.zoom { border: 1px solid var(--rule-2); background: none; color: var(--accent); font-weight: 600; font-size: 14px; border-radius: 8px; min-height: 34px; padding: 0 12px; }
+.zoom:hover { background: var(--sunk); }
 
 /* Terminal scenes, drawn after a real herdr session */
 .tw { position: absolute; inset: 0; background: var(--term); color: var(--term-ink); font: 400 23px/1.5 var(--mono); display: grid; grid-template-columns: 1fr; }
@@ -141,7 +145,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:hover { background: var(--sunk); }
 .btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.main:hover { filter: brightness(1.08); }
-.count { color: var(--muted); font-size: 14.5px; font-variant-numeric: tabular-nums; margin-left: auto; }
+.where { display: grid; line-height: 1.3; min-width: 0; } .count { font-size: 14px; font-weight: 600; }
+.time { margin-left: auto; display: grid; justify-items: end; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--muted); }
+.time span:first-child { color: var(--ink); font-weight: 600; }
+.speed { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.speed select { font: 600 14.5px var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule-2); border-radius: 8px; min-height: 44px; padding: 0 8px; }
+/* A narrow player keeps its controls on one line. */
+.stage-box { container-type: inline-size; }
+@container (max-width: 640px) { .speed { font-size: 0; gap: 0; } }
+@container (max-width: 320px) { .strip { padding-left: 10px; gap: 6px; } .count { font-size: 12.5px; } }
 .bar { height: 5px; background: var(--sunk); border-radius: 8px; overflow: hidden; }
 .bar span { display: block; height: 100%; width: 100%; transform-origin: 0 0; transform: scaleX(0); background: var(--accent); transition: transform .3s; }
 
@@ -182,7 +194,7 @@ td button { border: 0; background: none; padding: 0; color: var(--accent); font-
 .tablist button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .panel { display: grid; gap: 14px; }
 .panel img { width: 100%; height: auto; aspect-ratio: 1200 / 720; border-radius: 12px; border: 1px solid var(--rule-2); display: block; background: var(--term); }
-.panel .shot { position: relative; }
+.panel .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .panel p { font-size: 17px; max-width: 72ch; }
 .panel h3 { font-size: 23px; }
 
@@ -211,9 +223,9 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 }
 @media (max-width: 1080px) {
   .player, .panels, .lab { grid-template-columns: minmax(0, 1fr); }
-  .player .stage-box { max-width: max(560px, calc((100svh - 390px) * 1.6667)); }
+  .player .stage-box { max-width: max(560px, calc((100svh - 434px) * 1.6667)); }
   .chapters { max-height: none; display: flex; overflow-x: auto; padding: 6px; scrollbar-width: thin; }
-  .chapters h3, .chapters small { display: none; }
+  .chapters h3, .chapters small, .chapters .len { display: none; }
   .chapters ol { display: flex; }
   .chapters button { width: max-content; white-space: nowrap; min-height: 44px; }
   .tablist { display: flex; overflow-x: auto; scrollbar-width: thin; }
@@ -244,7 +256,8 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   .caption { padding: 14px 16px; min-height: 200px; } .caption p { font-size: 16.5px; }
   .controls { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
   .controls .btn { padding: 0 6px; font-size: 14.5px; }
-  .count { margin: 0; grid-column: 1 / -1; font-size: 14px; }
+  .speed select { min-height: 40px; } .speed { grid-column: 1 / 2; font-size: 0; gap: 0; } .speed select { width: 100%; }
+  .time { grid-column: 2 / -1; }
   .sim { height: 300px; font-size: 14px; padding: 14px; }
   .labtools .btn { flex: 1 1 auto; }
   footer { flex-direction: column; align-items: flex-start; }
@@ -252,10 +265,10 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 /* A phone on its side: screen on the left, text and buttons on the right. */
 @media (max-height: 500px) and (min-width: 621px) {
   .topbar { position: static; } html { scroll-padding-top: 8px; }
-  .player .stage-box { max-width: none; grid-template-columns: minmax(0, calc((100svh - 100px) * 1.6667)) minmax(240px, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 12px; }
-  .player .viewport { grid-row: 1 / -1; align-self: start; }
+  .player .stage-box { max-width: none; grid-template-columns: minmax(0, calc((100svh - 144px) * 1.6667)) minmax(300px, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 12px; }
+  .player .screen { grid-row: 1 / -1; align-self: start; }
   .player .caption { min-height: 0; padding: 12px 14px; } .player .caption p { font-size: 15px; }
-  .controls { gap: 8px; } .controls .btn { min-height: 40px; padding: 0 12px; font-size: 14px; } .count { margin: 0; }
+  .controls { gap: 8px; } .controls .btn { min-height: 40px; padding: 0 12px; font-size: 14px; } .speed { font-size: 0; gap: 0; } .speed select { min-height: 40px; } .time { margin: 0; justify-items: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -284,13 +297,17 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
     <div class="player" id="recorrido">
       <nav class="chapters" id="chapters" aria-label="Capítulos"></nav>
       <div class="stage-box">
-        <div class="viewport" id="viewport"><div class="stage" id="stage"></div><span class="kind" id="kind"></span><button type="button" class="zoom" id="zoom">Ampliar</button></div>
+        <div class="screen">
+          <div class="strip"><div class="where"><span class="count" id="count"></span><span class="kind" id="kind"></span></div><button type="button" class="zoom" id="zoom">Ampliar</button></div>
+          <div class="viewport" id="viewport"><div class="stage" id="stage"></div></div>
+        </div>
         <div class="bar" aria-hidden="true"><span id="bar"></span></div>
         <div class="controls">
           <button type="button" class="btn" id="prev">Anterior</button>
           <button type="button" class="btn main" id="next">Siguiente</button>
           <button type="button" class="btn" id="play" aria-pressed="false">Reproducir</button>
-          <span class="count" id="count"></span>
+          <label class="speed">Velocidad <select id="speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+          <div class="time" id="time" role="timer"><span id="tstep"></span><span id="tall"></span></div>
         </div>
         <div class="caption" id="caption" aria-live="polite"></div>
       </div>
@@ -498,10 +515,21 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Smith", "shot": "phases", "mark": "f4", "cap": "Una fase puede volver a «en curso» aunque ya exista el PDF. En el ejemplo siguen abiertas la 4, porque la versión r22 debe cerrar sus pasos de citas y juez, y la 10, a la espera del cotejo con el plan."},
   {"who": "Smith", "shot": "revisions", "cap": "Cuando llegue la respuesta de la revista, cárgala en **Revisiones**. Smith analiza los comentarios y prepara un plan de mejora por ronda.", "cmd": "/revision-cycle"}
  ]},
+ {"id": "historia", "group": "Cerrar", "title": "Historia con IA", "sub": "Cada decisión, en orden", "steps": [
+  {"who": "Smith", "shot": "history", "mark": "map", "cap": "**Historia con IA** reconstruye cómo se hizo el paper: las fases, sus compuertas y cada decisión tomada con los agentes."},
+  {"who": "Smith", "shot": "history", "mark": "legend", "cap": "El color resume el camino. En verde, la fase pasó de forma directa; en naranja, hubo errores o iteraciones; en rojo, falta completarla."},
+  {"who": "Smith", "shot": "history", "mark": "strip", "cap": "Esta línea cuenta las decisiones: 2 exitosas, 55 iteraciones y 1 por definir. Repetir es parte del trabajo, no una señal de que algo salió mal."},
+  {"who": "Tú", "shot": "history", "mark": "p5", "click": true, "cap": "Un clic en una fase abre su historial. En este caso, el de la 5, que reúne los experimentos."},
+  {"who": "Smith", "shot": "hist-phase", "mark": "graph", "cap": "El **grafo de decisiones** ordena las rondas. Un cuadrado es una decisión guardada; un círculo, una ronda de conversación. La fase 5 necesitó 23."},
+  {"who": "Smith", "shot": "hist-time", "mark": "list", "cap": "Las **interacciones** van de la más reciente a la más antigua, con fecha y archivo. Al desmarcar la casilla aparecen también las secundarias."},
+  {"who": "Tú", "shot": "history", "mark": "pending", "click": true, "cap": "El botón rojo lleva directo a lo que falta por decidir. En el ejemplo es la ronda 22 de la fase 4."},
+  {"who": "Smith", "shot": "hist-round", "mark": "round", "cap": "Cada ronda muestra la decisión y su resultado. Esta sigue por definir, pues la fase 4 todavía no cierra."},
+  {"who": "Smith", "shot": "hist-round", "mark": "files", "cap": "Debajo están los **artefactos** de la fase, con cada versión de la propuesta. Un clic abre el archivo en una ventana, sin salir del tablero."},
+  {"who": "Resumen", "shot": "history", "mark": "map", "cap": "Consulta este panel al retomar el proyecto después de una pausa o cuando un revisor pregunte por qué se cambió algo. Las conversaciones archivadas quedan en `.papersmith/ai-history`."}
+ ]},
  {"id": "apoyo", "group": "Cerrar", "title": "Paneles de apoyo", "sub": "Para no perderte", "steps": [
   {"who": "Smith", "shot": "flow", "cap": "**Flujo Archify** es el mapa general de comandos y agentes. Consúltalo cuando no sepas qué sigue."},
   {"who": "Smith", "shot": "office", "mark": "fit", "cap": "La **Oficina de Agentes** muestra quién está trabajando y en qué."},
-  {"who": "Smith", "shot": "history", "cap": "**Historia con IA** conserva las decisiones de cada fase. Este paper acumula 55 iteraciones."},
   {"who": "Smith", "shot": "telemetry", "cap": "**Telemetría y Costos** reúne el veredicto y la fecha de las fases, además del consumo de los agentes cuando queda registrado."},
   {"who": "Smith", "shot": "doctor2", "mark": "again", "click": true, "cap": "Ante cualquier fallo, empieza por **Smith Doctor**. Hace la misma revisión que el comando `smith doctor`.", "cmd": "smith doctor"},
   {"who": "Tú", "shot": "doctor", "cap": "En Doctor también se guardan las claves de **Asta** y **OpenAlex**. Son opcionales, mejoran la búsqueda de artículos y quedan fuera de la carpeta del proyecto."},
@@ -537,7 +565,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
  {"tab": "preview", "name": "Previsualización PDF", "shot": "pdf", "what": "El manuscrito con tus comentarios, el juez final y la búsqueda de revista.", "when": "Desde la fase 8 en adelante."},
  {"tab": "revisions", "name": "Revisiones", "shot": "revisions", "what": "Los comentarios de la revista, organizados por ronda, y el plan de mejora.", "when": "Después de enviar el paper."},
  {"tab": "artifacts", "name": "Artefactos", "shot": "artifacts", "what": "Los documentos que produce el proyecto, desde la propuesta hasta los informes.", "when": "Cuando quieras leer el original."},
- {"tab": "historia", "name": "Historia con IA", "shot": "history", "what": "Las decisiones de cada fase y las veces que se repitió.", "when": "Para recordar o justificar una decisión."},
+ {"tab": "historia", "name": "Historia con IA", "shot": "history", "what": "El mapa de fases y compuertas por color. Al abrir una fase muestra su grafo de decisiones, sus archivos y las interacciones con los agentes.", "when": "Al retomar el proyecto o para justificar una decisión."},
  {"tab": "telemetria", "name": "Telemetría y Costos", "shot": "telemetry", "what": "El veredicto de cada fase y el consumo de los agentes.", "when": "Para vigilar el gasto."},
  {"tab": "doctor", "name": "Smith Doctor", "shot": "doctor2", "what": "El estado de la instalación y las claves de búsqueda.", "when": "Cuando algo no funcione."}
 ]
@@ -593,15 +621,21 @@ $('big').onclick = (e) => { if (e.target === $('big')) $('big').close(); };
 // ---------- Player ----------
 const stage = $('stage'), viewport = $('viewport');
 const IDEA = 'Forecasting the hourly energy of the air-conditioning circuits of a university building is hard because no indoor temperature is measured. We propose a physics-structured RC forecast corrected with the load observed before each origin.';
-let ci = 0, si = 0, playing = false, timer = 0, typing = 0, box = null, lastPos = [600, 380];
+let ci = 0, si = 0, playing = false, speed = 1, spent = 0, last = 0, typing = 0, box = null, lastPos = [600, 380];
 const total = chapters.reduce((n, c) => n + c.steps.length, 0);
+// Time on screen at 1x, in ms: about 180 words a minute, plus a look at the
+// screen, plus what the scene itself has to type, print or move.
+const span = (s) => 4000 + s.cap.replace(/[*`]/g, '').length * 55 + (s.term?.length ?? 0) * 350 + (s.type ? 1500 : 0) + (s.clip ? 3000 : 0);
+let sum = 0;
+chapters.forEach((c) => { c.at = sum; c.steps.forEach((s) => { s.at = sum; s.span = span(s); sum += s.span; }); c.span = sum - c.at; });
+const clock = (ms) => { const s = Math.round(ms / speed / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const visited = new Set();
 
 let group = '', list;
 chapters.forEach((c, i) => {
   if (c.group !== group) { group = c.group; list = el('ol'); $('chapters').append(el('h3', '', group), list); }
   const li = el('li'), b = el('button'), t = el('span', '', c.title);
-  b.type = 'button'; t.append(el('small', '', c.sub)); b.append(el('span', 'n', i + 1), t);
+  b.type = 'button'; t.append(el('small', '', c.sub)); c.len = el('span', 'len'); b.append(el('span', 'n', i + 1), t, c.len);
   b.onclick = () => go(i, 0); li.append(b); list.append(li); c.button = b;
 });
 
@@ -677,7 +711,7 @@ function terminal(c, n) {
 }
 
 function show(focus) {
-  clearTimeout(timer); clearInterval(typing);
+  clearInterval(typing); spent = 0;
   const c = chapters[ci], step = c.steps[si], swap = [];
   box = null;
   if (step.term) swap.push(terminal(c, si));
@@ -725,13 +759,12 @@ function show(focus) {
   if (b.top < r.top || b.bottom > r.bottom) nav.scrollTop += b.top - r.top - r.height / 2;
   if (b.left < r.left || b.right > r.right) nav.scrollLeft += b.left - r.left - 12;
   const done = chapters.slice(0, ci).reduce((n, x) => n + x.steps.length, 0) + si + 1;
-  $('bar').style.transform = `scaleX(${done / total})`;
+  paintTime();
   $('count').textContent = `Capítulo ${ci + 1} de ${chapters.length}, paso ${si + 1} de ${c.steps.length}`;
   $('prev').disabled = done === 1; $('next').textContent = done === total ? 'Volver al inicio' : 'Siguiente';
   try { history.replaceState(null, '', `#${c.id}-${si + 1}`); } catch { /* a sandboxed frame keeps its address */ }
   const after = c.steps[si + 1] ?? chapters[ci + 1]?.steps[0];
   if (after?.shot) new Image().src = `shots/${after.shot}.webp`;
-  if (playing) timer = setTimeout(() => (done === total ? setPlaying(false) : next()), 3200 + step.cap.length * 42);
   if (focus) $('recorrido').scrollIntoView({ block: 'start' });
 }
 function go(c, s, focus) { ci = c; si = s; show(focus); }
@@ -741,10 +774,35 @@ function next() {
   else go(0, 0);
 }
 function prev() { if (si) go(ci, si - 1); else if (ci) go(ci - 1, chapters[ci - 1].steps.length - 1); }
-function setPlaying(on) { playing = on; $('play').textContent = on ? 'Pausar' : 'Reproducir'; $('play').setAttribute('aria-pressed', on); if (on) show(); else clearTimeout(timer); }
+// ---------- Playback clock ----------
+function paintTime() {
+  const s = chapters[ci].steps[si];
+  $('bar').style.transform = `scaleX(${(s.at + spent) / sum})`;
+  $('tstep').textContent = `Paso ${clock(spent)} de ${clock(s.span)}`;
+  $('tall').textContent = `Guía ${clock(s.at + spent)} de ${clock(sum)}`;
+}
+function paintLengths() { chapters.forEach((c) => { c.len.textContent = clock(c.span); }); paintTime(); }
+// Pausing keeps the second it was on; a hidden page does not run ahead.
+setInterval(() => {
+  const now = performance.now(), gone = now - last;
+  last = now;
+  if (!playing || document.hidden) return;
+  spent += Math.min(gone, 1000) * speed;
+  if (spent < chapters[ci].steps[si].span) paintTime();
+  else if (ci === chapters.length - 1 && si === chapters[ci].steps.length - 1) { spent = chapters[ci].steps[si].span; setPlaying(false); }
+  else next();
+}, 200);
+function setPlaying(on) {
+  if (on && spent >= chapters[ci].steps[si].span) go(0, 0);
+  playing = on; last = performance.now();
+  $('play').textContent = on ? 'Pausar' : 'Reproducir'; $('play').setAttribute('aria-pressed', on); paintTime();
+}
+$('speed').onchange = () => { speed = +$('speed').value; paintLengths(); try { localStorage.setItem('guia-speed', speed); } catch { /* storage is off */ } };
+try { const kept = localStorage.getItem('guia-speed'); if ([...$('speed').options].some((o) => o.value === kept)) { $('speed').value = kept; speed = +kept; } } catch { /* storage is off */ }
+paintLengths();
 $('next').onclick = next; $('prev').onclick = prev; $('play').onclick = () => setPlaying(!playing);
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, textarea, [role=tablist], .scroll, dialog') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest('input, textarea, select, [role=tablist], .scroll, dialog') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev();
 });
 function fromHash() {
@@ -830,8 +888,8 @@ function openTab(i, focus) {
   const t = tabs[i], img = el('img'), when = el('p'), b = $('tablist').children[i];
   img.src = `shots/${t.shot}.webp`; img.alt = `Panel ${t.name} de smith ui`; img.width = 1200; img.height = 720; img.loading = 'lazy';
   when.append(el('strong', '', 'Úsalo: '), t.when[0].toLowerCase() + t.when.slice(1));
-  const shot = el('div', 'shot'), z = el('button', 'zoom', 'Ampliar'); z.type = 'button'; z.onclick = () => enlarge(t.shot, t.name); shot.append(img, z);
-  $('panel').replaceChildren(el('h3', '', t.name), el('p', '', t.what), when, shot);
+  const head = el('div', 'head'), z = el('button', 'zoom', 'Ampliar'); z.type = 'button'; z.onclick = () => enlarge(t.shot, t.name); head.append(el('h3', '', t.name), z);
+  $('panel').replaceChildren(head, el('p', '', t.what), when, img);
   $('panel').setAttribute('aria-labelledby', b.id);
   if (focus) b.focus();
 }
