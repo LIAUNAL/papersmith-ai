@@ -22,7 +22,7 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - [x] T2 (S1-S5, S8) Player page `docs/guia/index.html`. Route: inline.
 - [x] T3 (S1) Pages workflow, README and docs index links, page test. Route: inline. Risk: item 5 (deploy workflow).
 - [x] T4 (S9, S10) Spanish style pass, dashboard palette and logo, responsive layout, enlarged captures. Route: inline.
-- [ ] T5 (S11) Publish to GitHub Pages and check the live page. Route: inline.
+- [x] T5 (S11) Publish to GitHub Pages and check the live page. Route: inline. Live at https://liaunal.github.io/papersmith-ai/ from `gh-pages` e44381ec.
 
 ## Log
 
