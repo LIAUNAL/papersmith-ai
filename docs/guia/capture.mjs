@@ -27,7 +27,8 @@ const SHOTS = JSON.parse(readFileSync(join(HERE, 'shots.spec.json'), 'utf8'))
   .map((s) => ({ ...s, go: s.drawer !== undefined ? drawer(s.drawer) : tab(s.tab) }));
 
 const wanted = process.argv.slice(2);
-const todo = SHOTS.filter((s) => !wanted.length || wanted.includes(s.id));
+// The GitHub screens and their boxes belong to github-screens.mjs.
+const todo = SHOTS.filter((s) => s.ws !== 'github' && (!wanted.length || wanted.includes(s.id)));
 const boxesFile = join(HERE, 'shots.js');
 const boxes = existsSync(boxesFile) ? JSON.parse(readFileSync(boxesFile, 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')) : {};
 
