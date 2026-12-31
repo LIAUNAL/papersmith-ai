@@ -4,14 +4,20 @@ The package requires Python 3.11 (`pyproject.toml`), but skills are often run wi
 Before this guard a 3.9 interpreter crashed with a bare TypeError or SyntaxError naming a module the caller
 never asked about. Each `*_cli.py` entry point now checks the version before importing anything else and
 answers `{"ok": false, "error": "PYTHON_VERSION_UNSUPPORTED", ...}` with exit code 2.
+
+The floor itself must work too. 0.93.0 shipped an f-string only Python 3.12 can parse, in a module `paper_cli.py`
+imports, so on 3.11 every subcommand died with a SyntaxError. The last tests read the shipped sources for that
+syntax, so a newer interpreter reports it as well.
 """
 from __future__ import annotations
 
 import ast
+import io
 import json
 import re
 import shutil
 import subprocess
+import tokenize
 import unittest
 from pathlib import Path
 
@@ -40,6 +46,41 @@ def old_interpreter() -> str | None:
         if probe.stdout.strip() == "True":
             return candidate
     return None
+
+
+def shipped_sources() -> list[Path]:
+    """The Python this repository ships. `assets/kit/` holds templates with placeholders, not valid Python."""
+    listed = [p for folder in ("skills", "src", "scripts") for p in (FORGE_ROOT / folder).rglob("*.py")]
+    return sorted(p for p in listed if not {"__pycache__", "node_modules", "_kit", "_caztor"} & set(p.parts)
+                  and "/assets/kit/" not in p.as_posix())
+
+
+def newer_fstring_syntax(source: str) -> list[int]:
+    """Lines whose f-string needs Python 3.12 (PEP 701).
+
+    Before 3.12 the expression between the braces could hold no backslash, no comment, no line break (outside
+    triple quotes) and not the quote that delimits the f-string. Python 3.11 rejects those itself, and has no
+    f-string tokens to read, so there this returns nothing and `compile` is the check.
+    """
+    if not hasattr(tokenize, "FSTRING_START"):
+        return []
+    found: list[int] = []
+    delimiters: list[str] = []
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type == tokenize.FSTRING_END:
+            delimiters.pop()
+            continue
+        # The literal text of an outermost f-string follows the old rules; everything else is an expression.
+        literal = token.type == tokenize.FSTRING_MIDDLE and len(delimiters) == 1
+        if delimiters and not literal and (
+                "\\" in token.string or token.type == tokenize.COMMENT
+                or any(d in token.string for d in delimiters[:-1])
+                or (token.type != tokenize.FSTRING_MIDDLE and delimiters[-1] in token.string)
+                or (token.type == tokenize.NL and any(len(d) == 1 for d in delimiters))):
+            found.append(token.start[0])
+        if token.type == tokenize.FSTRING_START:
+            delimiters.append(token.string.lstrip("fFrR"))
+    return found
 
 
 class PythonFloorTests(unittest.TestCase):
@@ -79,6 +120,26 @@ class PythonFloorTests(unittest.TestCase):
                 self.assertFalse(answer["ok"])
                 self.assertIn("3.11", answer["message"])
                 self.assertNotIn("Traceback", done.stdout + done.stderr)
+
+    def test_every_shipped_module_parses_on_the_floor(self) -> None:
+        sources = shipped_sources()
+        self.assertGreater(len(sources), 100)
+        for path in sources:
+            with self.subTest(module=str(path.relative_to(FORGE_ROOT))):
+                source = path.read_text(encoding="utf-8")
+                compile(source, str(path), "exec", dont_inherit=True)
+                self.assertEqual(newer_fstring_syntax(source), [], "an f-string here needs Python 3.12")
+
+    @unittest.skipUnless(hasattr(tokenize, "FSTRING_START"), "3.11 rejects these forms itself")
+    def test_the_fstring_check_tells_the_new_forms_from_the_old_ones(self) -> None:
+        for newer in (r"""f"{' '.join(re.findall(r'[^\W_]+', t))}" """, 'f"{d["k"]}"', 'f"{a\n}"',
+                      'f"""{a  # why\n}"""', """f"{f'{d["k"]}'}" """):
+            with self.subTest(newer=newer):
+                self.assertEqual(newer_fstring_syntax(newer), [1])
+        for older in (r'f"{a}\n{b:>{width}}"', """f"{d['k']}" """, 'f"""{d["k"]}"""', """f"{f'{a} b'}" """,
+                      'f"""{\na}"""', r'"\n" + f"{a!r}"'):
+            with self.subTest(older=older):
+                self.assertEqual(newer_fstring_syntax(older), [])
 
 
 if __name__ == "__main__":

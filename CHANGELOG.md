@@ -11,6 +11,16 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## Unreleased
+
+### Fixed
+
+- **`paper_cli.py` runs on Python 3.11 again.** In 0.93.0 the comparison with the
+  approved plan used an f-string only Python 3.12 can parse, so on 3.11, the
+  oldest version the package supports, every `paper_cli.py` subcommand stopped
+  with a `SyntaxError`. A test now reads every shipped module for that syntax,
+  whatever Python runs it.
+
 ## 0.93.0
 
 ### Added
