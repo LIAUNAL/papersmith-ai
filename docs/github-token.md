@@ -5,8 +5,8 @@ forge runs locally. You need a session to push a workspace to a repository,
 publish a copy of the dashboard with `smith ui --publish-pages` (`/ui-github`),
 or open a pull request against this project.
 
-The chapter [Conectar GitHub](https://liaunal.github.io/papersmith-ai/#github-1)
-of the interactive guide (in Spanish) walks through the classic token one screen
+The chapter [Connect GitHub](https://liaunal.github.io/papersmith-ai/#github-1)
+of the interactive guide (English or Spanish) walks through the classic token one screen
 at a time. This page also covers the browser login and fine-grained tokens,
 which reach only the repositories you choose.
 

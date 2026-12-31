@@ -1,8 +1,9 @@
 """The interactive guide on GitHub Pages keeps pointing at things that exist.
 
-`docs/guia/index.html` carries its scenes as one JSON block. These tests read
-that block, so a renamed screenshot, a phase nobody explains or a private path
-left in a caption fails here instead of on the published page.
+`docs/guia/index.html` carries its scenes and their English text as one JSON
+block; `docs/guia/es.js` holds the Spanish text by the same ids. These tests read
+both, so a renamed screenshot, a phase nobody explains, a step nobody translated
+or a private path left in a caption fails here instead of on the published page.
 """
 
 from __future__ import annotations
@@ -28,9 +29,24 @@ def guide_data() -> dict:
     return json.loads(block.group(1))
 
 
-def boxes() -> dict:
-    text = (GUIDE / "shots.js").read_text(encoding="utf-8")
-    return json.loads(text[text.index("{"):].rstrip().rstrip(";"))
+def script_object(file: str, name: str) -> dict:
+    """The object a data file assigns to `window.<name>`."""
+    text = (GUIDE / file).read_text(encoding="utf-8")
+    start = text.index("{", text.index(f"window.{name} ="))
+    return json.JSONDecoder().raw_decode(text, start)[0]
+
+
+def in_spanish(data: dict, spanish: dict) -> dict:
+    """The scenes with their Spanish words, as the page builds them."""
+    def step(s, words):
+        return {**s, **words}
+    return {
+        "chapters": [{**c, **spanish["chapters"][c["id"]],
+                      "steps": [step(s, w) for s, w in zip(c["steps"], spanish["chapters"][c["id"]]["steps"])]}
+                     for c in data["chapters"]],
+        "gates": [{**g, **spanish["gates"][g["id"]]} for g in data["gates"]],
+        "tabs": [{**t, **spanish["tabs"][t["tab"]]} for t in data["tabs"]],
+    }
 
 
 class GuidePage(unittest.TestCase):
@@ -38,16 +54,68 @@ class GuidePage(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.html = PAGE.read_text(encoding="utf-8")
         cls.data = guide_data()
-        cls.boxes = boxes()
+        cls.es = script_object("es.js", "GUIDE_ES")
+        cls.spanish = in_spanish(cls.data, cls.es)
+        cls.boxes = script_object("shots.js", "SHOTS")
+        cls.english_boxes = script_object("shots.js", "SHOTS_EN")
         cls.steps = [(c["id"], n, s) for c in cls.data["chapters"] for n, s in enumerate(c["steps"], 1)]
 
     def test_direct_questions_carry_both_question_marks(self) -> None:
-        titles = [text for c in self.data["chapters"] for text in (c["title"], c["sub"])]
-        titles += [t["name"] for t in self.data["tabs"]] + [g["ask"] for g in self.data["gates"]]
-        titles += re.findall(r"<h[1-3]>([^<]+)</h[1-3]>", self.html)
+        titles = [text for c in self.spanish["chapters"] for text in (c["title"], c["sub"])]
+        titles += [t["name"] for t in self.spanish["tabs"]] + [g["ask"] for g in self.spanish["gates"]]
+        titles += [text for key, text in self.es["page"].items() if key.endswith("Title") or key == "h1"]
         opens = re.compile(r"(?:qué|quién(?:es)?|cómo|cuál(?:es)?|cuándo|cuánt[oa]s?|dónde|por qué)\b", re.I)
         bare = [t for t in titles if opens.match(t) or t.count("¿") != t.count("?")]
         self.assertEqual(bare, [])
+
+    def test_the_page_opens_in_english_with_the_dashboard_selector(self) -> None:
+        self.assertIn('<html lang="en">', self.html)
+        self.assertIn("let lang = 'en'", self.html)
+        board = (STATIC / "index.html").read_text(encoding="utf-8")
+        select = r'<select id="langSelect" class="btn" data-lang-select[^>]*>.*?</select>'
+        flat = [re.sub(r">\s+<", "><", re.search(select, page, re.S).group(0)) for page in (self.html, board)]
+        self.assertEqual(flat[0], flat[1])
+        self.assertIn("const STORAGE_KEY = 'papersmith-lang'", (STATIC / "i18n.js").read_text(encoding="utf-8"))
+        self.assertIn("localStorage.getItem('papersmith-lang')", self.html)
+
+    def test_every_text_exists_in_both_languages(self) -> None:
+        self.assertEqual(set(self.es["ui"]), set(self.data["ui"]))
+        marked = set(re.findall(r'data-i18n="(\w+)"', self.html)) | set(re.findall(r'data-i18n-attr="[\w-]+:(\w+)"', self.html))
+        self.assertEqual(set(self.es["page"]), marked)
+        self.assertEqual(list(self.es["chapters"]), [c["id"] for c in self.data["chapters"]])
+        self.assertEqual(list(self.es["gates"]), [g["id"] for g in self.data["gates"]])
+        self.assertEqual(list(self.es["tabs"]), [t["tab"] for t in self.data["tabs"]])
+        for chapter in self.data["chapters"]:
+            words = self.es["chapters"][chapter["id"]]["steps"]
+            with self.subTest(chapter=chapter["id"]):
+                self.assertEqual(len(words), len(chapter["steps"]))
+                for n, (step, spanish) in enumerate(zip(chapter["steps"], words), 1):
+                    self.assertLessEqual(set(spanish), {"cap", "cmd", "term"}, n)
+                    self.assertNotEqual(spanish["cap"], step["cap"], n)
+                    # The same commands, figures and gates in both languages.
+                    said = [sorted(re.findall(r"G-[A-Z-]+[A-Z]|\d+", cap)) for cap in (step["cap"], spanish["cap"])]
+                    self.assertEqual(said[0], said[1], n)
+                    if "term" in spanish:
+                        self.assertEqual([line[:2] for line in spanish["term"]], [line[:2] for line in step["term"]], n)
+        for key, text in self.data["ui"].items():
+            self.assertEqual(sorted(re.findall(r"\{\w+\}", text)), sorted(re.findall(r"\{\w+\}", self.es["ui"][key])), key)
+
+    def test_no_spanish_is_left_in_the_english_page(self) -> None:
+        self.assertEqual(re.findall(r".{0,20}[áéíóúñ¿¡«»].{0,20}", self.html), [])
+        shown = set(re.findall(r">\s*([^<>{}]+?)\s*<", self.html[self.html.index("<body>"):]))
+        spanish = {**self.es["page"], **self.es["ui"]}.values()
+        english = set(self.data["ui"].values())
+        self.assertEqual({t for t in spanish if t in shown and t not in english}, set())
+
+    def test_every_board_capture_exists_in_english(self) -> None:
+        shared = {"atlas", "novelty3d", "gh-menu", "gh-settings", "gh-list", "gh-tokens", "gh-confirm"}
+        used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.data["tabs"]}
+        self.assertEqual(set(self.english_boxes), used - shared)
+        self.assertEqual({p.stem for p in (GUIDE / "shots" / "en").iterdir()}, used - shared)
+        for chapter, n, step in self.steps:
+            if step.get("mark") and step["shot"] not in shared:
+                with self.subTest(chapter=chapter, step=n):
+                    self.assertIn(step["mark"], self.english_boxes[step["shot"]])
 
     def test_every_step_shows_a_screen_and_says_something(self) -> None:
         for chapter, n, step in self.steps:
@@ -70,7 +138,7 @@ class GuidePage(unittest.TestCase):
 
     def test_no_capture_is_published_unused(self) -> None:
         used = {s["shot"] for _, _, s in self.steps if "shot" in s} | {t["shot"] for t in self.data["tabs"]}
-        on_disk = {p.stem for p in (GUIDE / "shots").iterdir()}
+        on_disk = {p.stem for p in (GUIDE / "shots").iterdir() if p.is_file()}
         self.assertEqual(on_disk - used, set())
 
     def test_the_eleven_phases_are_walked_in_order(self) -> None:
@@ -86,12 +154,12 @@ class GuidePage(unittest.TestCase):
 
     def test_slash_commands_exist(self) -> None:
         known = {p.stem for p in (REPO / ".claude" / "commands").glob("*.md")}
-        said = set(re.findall(r'(?<![\w/.~<:])/([a-z]+(?:-[a-z]+)*)(?=[\s"`<.,;)])', json.dumps(self.data, ensure_ascii=False)))
+        said = set(re.findall(r'(?<![\w/.~<:])/([a-z]+(?:-[a-z]+)*)(?=[\s"`<.,;)])', json.dumps([self.data, self.spanish], ensure_ascii=False)))
         self.assertTrue(said)
         self.assertEqual(said - known, set())
 
     def test_nothing_private_is_published(self) -> None:
-        text = self.html + (GUIDE / "shots.js").read_text(encoding="utf-8")
+        text = "".join((GUIDE / name).read_text(encoding="utf-8") for name in ("index.html", "es.js", "shots.js"))
         self.assertIsNone(re.search(r"/(?:home|Users)/[a-z]", text))
         self.assertIsNone(re.search(r"token=[\w-]{8,}", text))
         self.assertEqual(re.findall(r"[\w.+-]+@[\w-]+(?:\.[A-Za-z]{2,})+", text), [])
@@ -109,7 +177,8 @@ class GuidePage(unittest.TestCase):
         for chapter, n, step in self.steps:
             with self.subTest(chapter=chapter, step=n):
                 self.assertEqual(step.get("shot") in {"gh-form", "gh-scopes", "gh-token"}, step.get("drawn", False))
-        self.assertIn("step.term || step.drawn ? 'Recreación' : 'Captura real'", self.html)
+        self.assertIn("t(step.term || step.drawn ? 'drawn' : 'real')", self.html)
+        self.assertEqual((self.data["ui"]["drawn"], self.es["ui"]["drawn"]), ("Recreation", "Recreación"))
 
     def test_no_github_token_is_published(self) -> None:
         for path in [*GUIDE.glob("*.*"), REPO / "docs" / "github-token.md"]:

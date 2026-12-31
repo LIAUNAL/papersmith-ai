@@ -18,7 +18,7 @@
 </p>
 
 > **First time here?** Open the [interactive guide](https://liaunal.github.io/papersmith-ai/)
-> (in Spanish): it follows a real paper from an empty terminal to the compiled
+> (English or Spanish): it follows a real paper from an empty terminal to the compiled
 > PDF, on a computer or a phone. Its source is [`docs/guia/`](docs/guia/index.html).
 > For research proposals instead of papers, the sister project
 > [Morfeo](https://github.com/LIAUNAL/propuestasmorfeo-ia) has
@@ -434,10 +434,10 @@ tour is in [docs/skills.md](docs/skills.md#19-journal-finder--a-journal-chosen-o
 ## Getting started
 
 New to the terminal? The [interactive guide](https://liaunal.github.io/papersmith-ai/)
-(in Spanish) goes from the installation to a compiled paper, one screen at a time.
-Its chapter [Conectar GitHub](https://liaunal.github.io/papersmith-ai/#github-1)
+(English or Spanish) goes from the installation to a compiled paper, one screen at a time.
+Its chapter [Connect GitHub](https://liaunal.github.io/papersmith-ai/#github-1)
 shows how to create a token and use it from the terminal; it is optional, and
-[docs/github-token.md](docs/github-token.md) has the same steps in English.
+[docs/github-token.md](docs/github-token.md) has the same steps as text.
 
 None of this requires keys or external services: the forge runs locally.
 

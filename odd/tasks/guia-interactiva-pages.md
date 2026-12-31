@@ -1,6 +1,6 @@
 # Guía interactiva de Smith en GitHub Pages
 
-Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that takes a new user from an empty terminal to a compiled paper. Branch `docs/guia-interactiva`. Delivery: `ask-on-risk`; publishing to GitHub Pages was authorized on 2026-12-30 (L2); merging into main was authorized the same day (L3). Checks: `tests/test_guia_page.py`, `tests/test_language_guard.py`, a Playwright walk of every step.
+Objective: one interactive page (English by default, Spanish on request since S16), modelled on `flujo-aracne.html`, that takes a new user from an empty terminal to a compiled paper. Branch `docs/guia-interactiva`. Delivery: `ask-on-risk`; publishing to GitHub Pages was authorized on 2026-12-30 (L2); merging into main was authorized the same day (L3). Checks: `tests/test_guia_page.py`, `tests/test_language_guard.py`, a Playwright walk of every step.
 
 ## Specs
 
@@ -19,6 +19,7 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - S13. "incluye tambien el panel y explicaciinn de historia IA"
 - S14. "alli incluimos panel y explicación para conectar github, usa mismo panel y explicacion y agregalo a la github pages explocativs de smith. verifica wue funcione y actualiza."
 - S15. "luego actualiza readme y docuementacion del proyecto y github para incluir el link y relacin con la pagina explicativa de github pages"
+- S16. "ahora ajusta la guía interactiva para que se muestre en español en inglés, por defecto pon ingles y el usuario podra pasarla a español como con el selector de idioma del tablero smith ui"
 
 ## Tasks
 
@@ -31,6 +32,7 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - [x] T6 (S12, S13) Labels outside the capture, playback clock and speed, chapter on Historia con IA. Route: inline.
 - [x] T7 (S14) Chapter "Conectar GitHub" after "Instalar Smith", ported from Morfeo's guide with its screens and tests. Route: inline. Risk: none.
 - [x] T8 (S15) Links to the guide from README, docs index, `docs/github-token.md`, package metadata and the repository page. Route: inline. Risk: none.
+- [x] T9 (S16) English page with the Spanish catalogue `es.js`, the dashboard's selector, and the board captured in both languages. Route: inline. Risk: none.
 
 ## Log
 
@@ -57,3 +59,7 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - Port: 17 steps, five real captures with the account covered and three recreated screens, labelled "Recreación". Only the product name, the note of the token and the reasons to connect GitHub changed. No token was created.
 - `docs/github-token.md` adds the browser login and fine-grained tokens. Pages and Administration (write) for `--publish-pages` come from GitHub's REST reference for creating a Pages site.
 - Evidence: the 141 steps at six sizes from 320x640 to 2560x1300 show no overflow, console error or external request.
+- L7 (2026-12-31), user, verbatim: S16.
+- Language: `index.html` holds the scenes with their English text and `es.js` replaces words by id. The selector, its options and its storage key (`papersmith-lang`) are the dashboard's. Changing the language keeps the step, the open panel and the playback; the practice starts over, because its folder has another name. Links such as `#github-1` did not change.
+- Captures: 56 of the board retaken in English from a fresh copy of the example, plus the three recreated GitHub screens. The two 3D graphs and the five GitHub captures are shared, because their text was already in English.
+- Evidence: the 141 steps in both languages at six sizes show no overflow, missing file, console error or external request, and no Spanish text in the English page.

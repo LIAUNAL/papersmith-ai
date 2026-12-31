@@ -13,8 +13,8 @@ document is the defect.
 |---|---|
 | What each skill accepts and promises | `skills/<name>/SKILL.md` (source of truth) |
 | Guided tour of every skill, with flow diagrams | [skills.md](skills.md) |
-| Interactive guide in Spanish, from an empty terminal to the compiled paper (live at <https://liaunal.github.io/papersmith-ai/>, published on GitHub Pages by `.github/workflows/pages.yml`; captures retaken with `docs/guia/capture.mjs`, GitHub screens drawn by `docs/guia/github-screens.mjs`) | [guia/index.html](guia/index.html) |
-| Connecting GitHub: browser login, classic and fine-grained tokens, and what each permission is for | [github-token.md](github-token.md); step by step in the guide's chapter [Conectar GitHub](https://liaunal.github.io/papersmith-ai/#github-1) |
+| Interactive guide in English and Spanish, from an empty terminal to the compiled paper (live at <https://liaunal.github.io/papersmith-ai/>, published on GitHub Pages by `.github/workflows/pages.yml`; Spanish text in `docs/guia/es.js`; captures retaken per language with `docs/guia/capture.mjs`, GitHub screens drawn by `docs/guia/github-screens.mjs`) | [guia/index.html](guia/index.html) |
+| Connecting GitHub: browser login, classic and fine-grained tokens, and what each permission is for | [github-token.md](github-token.md); step by step in the guide's chapter [Connect GitHub](https://liaunal.github.io/papersmith-ai/#github-1) |
 | Every `smith` command | [cli.md](cli.md); `smith <command> --help` is the source of truth |
 | Project context for agents | [`openspec/project-context.md`](../openspec/project-context.md) |
 | Current capability specs | [`openspec/specs/`](../openspec/specs/) (one `spec.md` per capability) |

@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guía interactiva de Smith: de la terminal al paper</title>
-<meta name="description" content="Instala Smith, crea un proyecto y recorre las once fases de un paper de IA aplicada, paso a paso y con pantallas reales.">
+<title>Smith interactive guide: from the terminal to the paper</title>
+<meta name="description" content="Install Smith, create a project and walk through the eleven phases of an applied AI paper, step by step and with real screens.">
 <link rel="icon" href="smith.png">
-<meta property="og:title" content="Guía interactiva de Smith: de la terminal al paper">
-<meta property="og:description" content="Instala Smith, crea un proyecto y recorre las once fases de un paper de IA aplicada.">
+<meta property="og:title" content="Smith interactive guide: from the terminal to the paper">
+<meta property="og:description" content="Install Smith, create a project and walk through the eleven phases of an applied AI paper.">
 <meta property="og:image" content="https://liaunal.github.io/papersmith-ai/smith-logo.webp">
 <script>
 // The dashboard opens dark; the choice made here is remembered.
@@ -61,6 +61,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .jump a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; padding: 9px 12px; border-radius: 8px; white-space: nowrap; }
 .jump a:hover { color: var(--ink); background: var(--sunk); }
 .topbar .btn { min-height: 40px; padding: 0 14px; }
+#langSelect { padding: 0 8px; color: var(--ink); font-family: inherit; cursor: pointer; }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
 .top .ring { width: 76px; height: 76px; padding: 3px; }
 .top div { display: grid; gap: 8px; }
@@ -245,11 +246,11 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   td:nth-child(4) { font-weight: 600; }
   td button { min-height: 32px; }
   .topbar { position: static; } html { scroll-padding-top: 12px; }
-  .topbar > div { flex-wrap: wrap; justify-content: space-between; }
+  .topbar > div { flex-wrap: wrap; justify-content: space-between; } .topbar .brand { margin-right: auto; }
   .jump { order: 3; flex-basis: 100%; margin: 0 -8px; }
 }
 @media (max-width: 620px) {
-  .wrap { padding: 16px 14px 40px; gap: 52px; } .topbar > div { padding: 8px 14px; }
+  .wrap { padding: 16px 14px 40px; gap: 52px; } .topbar > div { padding: 8px 14px; gap: 8px; } .topbar .brand { gap: 8px; font-size: 16px; } .topbar .btn { padding: 0 10px; } .topbar #langSelect { padding: 0 4px; }
   .jump { gap: 0; } .jump a { padding: 9px 7px; font-size: 14.5px; }
   .top { grid-template-columns: minmax(0, 1fr); } .top > .ring { display: none; }
   .top .lead { font-size: 16px; }
@@ -271,7 +272,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   .controls { gap: 8px; } .controls .btn { min-height: 40px; padding: 0 12px; font-size: 14px; } .speed { font-size: 0; gap: 0; } .speed select { min-height: 40px; } .time { margin: 0; justify-items: start; }
 }
 @media (max-width: 360px) {
-  .jump { margin: 0 -10px; } .jump a { padding: 9px 5px; font-size: 13.5px; }
+  .topbar .brand { font-size: 0; } .jump { margin: 0 -10px; } .jump a { padding: 9px 5px; font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -282,34 +283,38 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 <body>
 <div class="topbar"><div>
   <a class="brand" href="#recorrido"><span class="ring"><img src="smith-logo.webp" alt="" width="38" height="38"></span>PaperSmith AI</a>
-  <nav class="jump" aria-label="Secciones">
-    <a href="#practica">Práctica</a><a href="#gates">Compuertas</a><a href="#paneles">Paneles</a><a href="#chuleta">Comandos</a>
+  <nav class="jump" data-i18n-attr="aria-label:nav" aria-label="Sections">
+    <a href="#practica" data-i18n="navPractice">Practice</a><a href="#gates" data-i18n="navGates">Gates</a><a href="#paneles" data-i18n="navPanels">Panels</a><a href="#chuleta" data-i18n="navCommands">Commands</a>
   </nav>
   <button type="button" class="btn" id="theme"></button>
+  <select id="langSelect" class="btn" data-lang-select aria-label="Language · Idioma" title="Language · Idioma">
+    <option value="en" lang="en">EN</option>
+    <option value="es" lang="es">ES</option>
+  </select>
 </div></div>
 <div class="wrap">
   <main class="intro">
     <header class="top">
-      <span class="ring"><img src="smith-logo.webp" alt="Logo de Smith" width="98" height="98"></span>
+      <span class="ring"><img src="smith-logo.webp" data-i18n-attr="alt:logo" alt="Smith logo" width="98" height="98"></span>
       <div>
-        <h1>Tu primer paper con Smith, desde la terminal</h1>
-        <p class="lead">De la instalación al PDF en once fases, con un paper real de IA aplicada sobre energía en edificios. No se necesita experiencia previa con la terminal.</p>
+        <h1 data-i18n="h1">Your first paper with Smith, from the terminal</h1>
+        <p class="lead" data-i18n="lead">From installation to PDF in eleven phases, with a real applied AI paper on energy in buildings. You do not need to have used a terminal before.</p>
       </div>
     </header>
 
     <div class="player" id="recorrido">
-      <nav class="chapters" id="chapters" aria-label="Capítulos"></nav>
+      <nav class="chapters" id="chapters" data-i18n-attr="aria-label:chapters" aria-label="Chapters"></nav>
       <div class="stage-box">
         <div class="screen">
-          <div class="strip"><div class="where"><span class="count" id="count"></span><span class="kind" id="kind"></span></div><button type="button" class="zoom" id="zoom">Ampliar</button></div>
+          <div class="strip"><div class="where"><span class="count" id="count"></span><span class="kind" id="kind"></span></div><button type="button" class="zoom" id="zoom" data-i18n="zoom">Enlarge</button></div>
           <div class="viewport" id="viewport"><div class="stage" id="stage"></div></div>
         </div>
         <div class="bar" aria-hidden="true"><span id="bar"></span></div>
         <div class="controls">
-          <button type="button" class="btn" id="prev">Anterior</button>
-          <button type="button" class="btn main" id="next">Siguiente</button>
-          <button type="button" class="btn" id="play" aria-pressed="false">Reproducir</button>
-          <label class="speed">Velocidad <select id="speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+          <button type="button" class="btn" id="prev" data-i18n="prev">Previous</button>
+          <button type="button" class="btn main" id="next">Next</button>
+          <button type="button" class="btn" id="play" aria-pressed="false">Play</button>
+          <label class="speed"><span data-i18n="speed">Speed</span> <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
           <div class="time" id="time" role="timer"><span id="tstep"></span><span id="tall"></span></div>
         </div>
         <div class="caption" id="caption" aria-live="polite"></div>
@@ -319,310 +324,408 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 
   <section id="practica">
     <header>
-      <h2>Practica los primeros comandos</h2>
-      <p>Esta terminal es simulada y no modifica nada en tu computador. Completa los ocho pasos y luego repítelos en la tuya.</p>
+      <h2 data-i18n="practiceTitle">Practice the first commands</h2>
+      <p data-i18n="practiceText">This terminal is simulated and changes nothing on your computer. Complete the eight steps, then repeat them in your own.</p>
     </header>
     <div class="lab">
       <ol class="goals" id="goals"></ol>
       <div class="stage-box">
         <div class="sim" id="sim"><div id="simlog" aria-live="polite"></div>
           <form id="simform" autocomplete="off"><label for="simin" id="simps"></label><input id="simin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></form></div>
-        <div class="labtools"><button type="button" class="btn" id="simhint">Escribirlo por mí</button><button type="button" class="btn" id="simreset">Empezar de nuevo</button></div>
+        <div class="labtools"><button type="button" class="btn" id="simhint" data-i18n="hint">Type it for me</button><button type="button" class="btn" id="simreset" data-i18n="reset">Start over</button></div>
       </div>
     </div>
   </section>
 
   <section id="gates">
     <header>
-      <h2>¿Qué abre cada compuerta?</h2>
-      <p>Mientras una compuerta siga cerrada, la fase siguiente no empieza. Las marcadas con «Tú» requieren tu decisión, que ningún agente puede tomar.</p>
+      <h2 data-i18n="gatesTitle">What does each gate open?</h2>
+      <p data-i18n="gatesText">While a gate stays closed, the next phase does not start. The ones marked “You” need your decision, which no agent can take.</p>
     </header>
-    <div class="scroll"><table><thead><tr><th>Compuerta</th><th>Fase</th><th>Decide</th><th>Pregunta</th><th>Pasa cuando</th></tr></thead><tbody id="gaterows"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th data-i18n="thGate">Gate</th><th data-i18n="thPhase">Phase</th><th data-i18n="thBy">Decided by</th><th data-i18n="thAsk">Question</th><th data-i18n="thPass">Passes when</th></tr></thead><tbody id="gaterows"></tbody></table></div>
   </section>
 
   <section id="paneles">
     <header>
-      <h2>Los paneles del tablero</h2>
-      <p>Cada pestaña de <code>smith ui</code>, con el paper del ejemplo cargado.</p>
+      <h2 data-i18n="panelsTitle">The board's panels</h2>
+      <p data-i18n="panelsText">Every tab of <code>smith ui</code>, with the example paper loaded.</p>
     </header>
     <div class="panels">
-      <div class="tablist" id="tablist" role="tablist" aria-label="Paneles de smith ui"></div>
+      <div class="tablist" id="tablist" role="tablist" data-i18n-attr="aria-label:tablist" aria-label="Panels of smith ui"></div>
       <div class="panel" id="panel" role="tabpanel" tabindex="0"></div>
     </div>
   </section>
 
   <section id="chuleta">
     <header>
-      <h2>Comandos para copiar</h2>
-      <p>Están en el orden del recorrido. Los que empiezan por <code>/</code> se escriben dentro del agente; los demás, en la terminal.</p>
+      <h2 data-i18n="commandsTitle">Commands to copy</h2>
+      <p data-i18n="commandsText">They follow the order of the tour. The ones that start with <code>/</code> are typed inside the agent; the rest, in the terminal.</p>
     </header>
     <div class="sheet" id="sheet"></div>
   </section>
 
   <footer>
-    <img src="logo-labia.png" alt="Laboratorio de Inteligencia Artificial, Universidad Nacional de Colombia" width="560" height="560">
+    <img src="logo-labia.png" data-i18n-attr="alt:lab" alt="Artificial Intelligence Laboratory, Universidad Nacional de Colombia" width="560" height="560">
     <div>
-    <p>Los tableros son capturas de Smith 0.93.0 sobre una copia del proyecto. Las escenas de terminal y algunas pantallas de GitHub son recreaciones, y así están rotuladas: el texto de tu agente será distinto y GitHub puede cambiar sus páginas.</p>
-    <p>¿Buscas el detalle de cada comando? Está en la <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/cli.md">referencia de la línea de comandos</a> y en el <a href="https://github.com/LIAUNAL/papersmith-ai">repositorio</a>. Los tokens limitados a un solo repositorio se explican en <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/github-token.md">Connecting GitHub</a> (en inglés). ¿Vas a formular una propuesta de investigación? Mira la <a href="https://liaunal.github.io/propuestasmorfeo-ia/">guía de Morfeo</a>.</p>
+    <p data-i18n="footA">The boards are captures of Smith 0.93.0 on a copy of the project. The terminal scenes and some GitHub screens are recreations, and are labelled so: your agent's words will differ, and GitHub may change its pages.</p>
+    <p data-i18n="footB">Looking for the details of each command? They are in the <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/cli.md">command-line reference</a> and in the <a href="https://github.com/LIAUNAL/papersmith-ai">repository</a>. Tokens limited to a single repository are explained in <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/github-token.md">Connecting GitHub</a>. Writing a research proposal instead? See the <a href="https://liaunal.github.io/propuestasmorfeo-ia/">Morfeo guide</a> (in Spanish).</p>
     </div>
   </footer>
 </div>
-<dialog id="big" aria-labelledby="bigname"><header><span id="bigname"></span><button type="button" class="btn" id="bigclose">Cerrar</button></header><div class="pan" tabindex="0"><img id="bigimg" alt=""></div></dialog>
+<dialog id="big" aria-labelledby="bigname"><header><span id="bigname"></span><button type="button" class="btn" id="bigclose" data-i18n="close">Close</button></header><div class="pan" tabindex="0"><img id="bigimg" alt=""></div></dialog>
 
 <script type="application/json" id="guia-data">
 {
+"ui": {
+ "title": "Smith interactive guide: from the terminal to the paper",
+ "description": "Install Smith, create a project and walk through the eleven phases of an applied AI paper, step by step and with real screens.",
+ "project": "energy-efficiency",
+ "folder": "my-paper",
+ "me": "you",
+ "copy": "Copy",
+ "copied": "Copied",
+ "copyFailed": "Failed",
+ "copyLabel": "Copy {text}",
+ "dark": "Dark theme",
+ "light": "Light theme",
+ "idle": "idle",
+ "working": "working",
+ "blocked": "waiting for you",
+ "You": "You",
+ "Agent": "Agent",
+ "Smith": "Smith",
+ "Gate": "Gate",
+ "Overview": "Overview",
+ "drawnScreen": "GitHub screen, recreated",
+ "githubScreen": "GitHub screen",
+ "boardScreen": "Smith board",
+ "clickHere": "Click here and continue",
+ "goOn": "Continue",
+ "drawn": "Recreation",
+ "real": "Real capture",
+ "then": " then ",
+ "count": "Chapter {c} of {cs}, step {s} of {ss}",
+ "again": "Back to the start",
+ "next": "Next",
+ "stepTime": "Step {a} of {b}",
+ "allTime": "Guide {a} of {b}",
+ "play": "Play",
+ "pause": "Pause",
+ "enlarge": "Enlarge",
+ "phase": "Phase {n}",
+ "seePhase": "See phase {n} in the tour",
+ "panel": "{name} panel of smith ui",
+ "use": "Use it: ",
+ "goalInstall": "Install Smith with pipx",
+ "goalVersion": "Check the version",
+ "goalDocs": "Go into Documents",
+ "goalMkdir": "Create the my-paper folder",
+ "goalCd": "Go into the new folder",
+ "goalInit": "Set the project up",
+ "goalLs": "See what was created",
+ "goalUi": "Open the board",
+ "simHelp": "These work here: pipx, smith, cd, mkdir, ls, pwd and clear.",
+ "cdMissing": "cd: no such folder: {name}",
+ "cdHint": "Check the name with ls, or create it with mkdir.",
+ "mkdirName": "mkdir: missing folder name",
+ "mkdirExists": "mkdir: the folder already exists: {name}",
+ "mkdirParent": "mkdir: the folder that would hold it does not exist: {name}",
+ "empty": "(empty folder)",
+ "wrongPackage": "Careful: papersmith is a different project. This guide's is papersmith-ai.",
+ "tryPipx": "Try: pipx install papersmith-ai",
+ "notFound": "{cmd}: command not found",
+ "installFirst": "Install it first: pipx install papersmith-ai",
+ "folderFirst": "In this practice, first create a folder for the paper and go into it.",
+ "notProject": "This folder is not a Smith project. Run smith init first.",
+ "browser": "On your computer, the board would open in the browser here.",
+ "smithHelp": "These work in this practice: smith --version, smith init and smith ui.",
+ "typeHelp": "Type help to see what works in this practice.",
+ "simDone": "Practice complete. Repeat these steps in your terminal to create the project."
+},
 "chapters": [
- {"id": "que-es", "group": "Preparar", "title": "¿Qué vas a construir?", "sub": "De la terminal vacía al PDF", "steps": [
-  {"who": "Resumen", "shot": "board", "cap": "Esta guía te lleva a escribir un paper con Smith, paso a paso. El ejemplo es real: pronostica el consumo de energía de un edificio universitario. En pantalla está su tablero, ya avanzado; el próximo capítulo empieza desde cero."},
-  {"who": "Resumen", "shot": "board", "mark": "stepper", "cap": "El trabajo se divide en **11 fases**. Cada una se enciende cuando deja un archivo verificable en la carpeta del proyecto."},
-  {"who": "Resumen", "shot": "board", "mark": "gates", "cap": "Entre una fase y otra hay **compuertas**, o gates. Smith revisa las formales y te deja a ti las decisiones científicas."},
-  {"who": "Resumen", "shot": "board", "mark": "pdf", "cap": "El resultado es un manuscrito en LaTeX, ya compilado. El del ejemplo tiene 32 páginas, con experimentos propios y referencias verificadas."}
+ {"id": "que-es", "group": "Prepare", "title": "What will you build?", "sub": "From an empty terminal to the PDF", "steps": [
+  {"who": "Overview", "shot": "board", "cap": "This guide takes you through writing a paper with Smith, step by step. The example is real: it forecasts the energy use of a university building. The screen shows its board, already well advanced; the next chapter starts from zero."},
+  {"who": "Overview", "shot": "board", "mark": "stepper", "cap": "The work is split into **11 phases**. Each one lights up when it leaves a file that can be checked in the project folder."},
+  {"who": "Overview", "shot": "board", "mark": "gates", "cap": "Between one phase and the next there are **gates**. Smith checks the formal ones and leaves the scientific decisions to you."},
+  {"who": "Overview", "shot": "board", "mark": "pdf", "cap": "The result is a LaTeX manuscript, already compiled. The one in the example has 32 pages, with its own experiments and verified references."}
  ]},
- {"id": "terminal", "group": "Preparar", "title": "Terminal y herdr", "sub": "Tu mesa de trabajo", "steps": [
-  {"who": "Tú", "clear": true, "cap": "Abre la terminal y revisa dos requisitos: **Python 3.11 o superior** y **Node.js 21 o superior**. Si falta alguno, instálalo antes de seguir.", "cmd": "python3 --version && node --version && npm --version", "term": [[0, "$", "python3 --version && node --version && npm --version", "~"], [0, "o", "Python 3.12.4"], [0, "o", "v26.13.0"], [0, "o", "12.2.2"]]},
-  {"who": "Tú", "cap": "Smith trabaja con Claude Code, OpenCode, Pi, Antigravity o Codex. Este recorrido usa Claude Code, que se abre con `claude` y pide iniciar sesión la primera vez.", "cmd": "curl -fsSL https://claude.ai/install.sh | bash", "term": [[0, "$", "curl -fsSL https://claude.ai/install.sh | bash", "~"], [0, "d", "… instalación de Claude Code"]]},
-  {"who": "Tú", "cap": "Instala **herdr**, que reúne varias terminales y agentes en una sola ventana. Con Homebrew también funciona `brew install herdr`.", "cmd": "curl -fsSL https://herdr.dev/install.sh | sh", "term": [[0, "$", "curl -fsSL https://herdr.dev/install.sh | sh", "~"], [0, "d", "herdr installer · herdr.dev"]]},
-  {"who": "Tú", "clear": true, "herdr": true, "cap": "Al escribir `herdr` aparecen, a la izquierda, los espacios de trabajo y el estado de cada agente. El resto de la ventana es para las terminales, y todo se maneja con el ratón.", "cmd": "herdr", "term": [[0, "$", "", "~"]]},
-  {"who": "Tú", "herdr": true, "panes": 2, "cap": "Divide la pantalla: pulsa **Ctrl+B**, suelta y pulsa **V**. En un panel trabajará el agente; el otro queda para los comandos.", "keys": ["Ctrl+B", "V"], "term": [[1, "$", "", "~"]]},
-  {"who": "Tú", "herdr": true, "panes": 2, "cap": "La ayuda se abre con **Ctrl+B** y luego **?**. Para salir sin cerrar nada, usa **Ctrl+B** y **Q**; cuando vuelvas a escribir `herdr`, todo seguirá en su sitio.", "keys": ["Ctrl+B", "?"], "term": [[1, "a", "prefix+v   dividir el panel"], [1, "a", "prefix+c   pestaña nueva"], [1, "a", "prefix+h/l cambiar de panel"], [1, "a", "prefix+q   salir sin cerrar"]]}
+ {"id": "terminal", "group": "Prepare", "title": "Terminal and herdr", "sub": "Your workbench", "steps": [
+  {"who": "You", "clear": true, "cap": "Open the terminal and check two requirements: **Python 3.11 or later** and **Node.js 21 or later**. If either is missing, install it before you go on.", "cmd": "python3 --version && node --version && npm --version", "term": [[0, "$", "python3 --version && node --version && npm --version", "~"], [0, "o", "Python 3.12.4"], [0, "o", "v26.13.0"], [0, "o", "12.2.2"]]},
+  {"who": "You", "cap": "Smith works with Claude Code, OpenCode, Pi, Antigravity or Codex. This tour uses Claude Code, which opens with `claude` and asks you to sign in the first time.", "cmd": "curl -fsSL https://claude.ai/install.sh | bash", "term": [[0, "$", "curl -fsSL https://claude.ai/install.sh | bash", "~"], [0, "d", "… installing Claude Code"]]},
+  {"who": "You", "cap": "Install **herdr**, which brings several terminals and agents together in one window. With Homebrew, `brew install herdr` works too.", "cmd": "curl -fsSL https://herdr.dev/install.sh | sh", "term": [[0, "$", "curl -fsSL https://herdr.dev/install.sh | sh", "~"], [0, "d", "herdr installer · herdr.dev"]]},
+  {"who": "You", "clear": true, "herdr": true, "cap": "Type `herdr` and the workspaces and the state of each agent appear on the left. The rest of the window is for the terminals, and the mouse works everywhere.", "cmd": "herdr", "term": [[0, "$", "", "~"]]},
+  {"who": "You", "herdr": true, "panes": 2, "cap": "Split the screen: press **Ctrl+B**, let go, and press **V**. The agent will work in one pane; the other is for your commands.", "keys": ["Ctrl+B", "V"], "term": [[1, "$", "", "~"]]},
+  {"who": "You", "herdr": true, "panes": 2, "cap": "**Ctrl+B** and then **?** opens the help. To leave without closing anything, use **Ctrl+B** and **Q**; when you type `herdr` again, everything will be where you left it.", "keys": ["Ctrl+B", "?"], "term": [[1, "a", "prefix+v   split the pane"], [1, "a", "prefix+c   new tab"], [1, "a", "prefix+h/l switch panes"], [1, "a", "prefix+q   leave without closing"]]}
  ]},
- {"id": "instalar", "group": "Preparar", "title": "Instalar Smith", "sub": "Con pipx, un solo comando", "steps": [
-  {"who": "Tú", "clear": true, "herdr": true, "cap": "**pipx** instala cada programa de Python en su propio entorno, sin mezclarlo con los demás. Este es el comando para Ubuntu y Debian; en macOS se usa `brew install pipx`.", "cmd": "sudo apt install pipx", "term": [[0, "$", "sudo apt install pipx", "~"]]},
-  {"who": "Tú", "herdr": true, "cap": "Con este paso, la terminal reconoce los programas que instala pipx. Ciérrala y vuelve a abrirla para que el cambio tenga efecto.", "cmd": "pipx ensurepath", "term": [[0, "$", "pipx ensurepath", "~"]]},
-  {"who": "Tú", "herdr": true, "cap": "Instala el paquete **papersmith-ai** y revisa bien el nombre: `papersmith`, sin el final, es otro proyecto.", "cmd": "pipx install papersmith-ai", "term": [[0, "$", "pipx install papersmith-ai", "~"], [0, "g", "installed package papersmith-ai"], [0, "o", "  These apps are now globally available"], [0, "o", "    - smith"]]},
-  {"who": "Smith", "herdr": true, "cap": "Una vez instalado, el comando es `smith`. Si responde con su versión, la instalación quedó bien.", "cmd": "smith --version", "term": [[0, "$", "smith --version", "~"], [0, "g", "smith 0.93.0"]]},
-  {"who": "Tú", "herdr": true, "cap": "Cuando salga una versión nueva, actualiza primero el programa con `pipx upgrade` y después cada proyecto con `smith upgrade`.", "cmd": "pipx upgrade papersmith-ai", "term": [[0, "$", "pipx upgrade papersmith-ai", "~"], [0, "$", "smith upgrade ~/Documents/mi-paper", "~"]]}
+ {"id": "instalar", "group": "Prepare", "title": "Install Smith", "sub": "With pipx, one command", "steps": [
+  {"who": "You", "clear": true, "herdr": true, "cap": "**pipx** installs each Python program in its own environment, apart from the others. This is the command for Ubuntu and Debian; on macOS, use `brew install pipx`.", "cmd": "sudo apt install pipx", "term": [[0, "$", "sudo apt install pipx", "~"]]},
+  {"who": "You", "herdr": true, "cap": "This step lets the terminal find the programs pipx installs. Close the terminal and open it again for the change to take effect.", "cmd": "pipx ensurepath", "term": [[0, "$", "pipx ensurepath", "~"]]},
+  {"who": "You", "herdr": true, "cap": "Install the **papersmith-ai** package and check the name: `papersmith`, without the ending, is a different project.", "cmd": "pipx install papersmith-ai", "term": [[0, "$", "pipx install papersmith-ai", "~"], [0, "g", "installed package papersmith-ai"], [0, "o", "  These apps are now globally available"], [0, "o", "    - smith"]]},
+  {"who": "Smith", "herdr": true, "cap": "Once installed, the command is `smith`. If it answers with its version, the installation went well.", "cmd": "smith --version", "term": [[0, "$", "smith --version", "~"], [0, "g", "smith 0.93.0"]]},
+  {"who": "You", "herdr": true, "cap": "When a new version comes out, first update the program with `pipx upgrade` and then each project with `smith upgrade`.", "cmd": "pipx upgrade papersmith-ai", "term": [[0, "$", "pipx upgrade papersmith-ai", "~"], [0, "$", "smith upgrade ~/Documents/my-paper", "~"]]}
  ]},
- {"id": "github", "group": "Preparar", "title": "Conectar GitHub", "sub": "Token, permisos y terminal", "steps": [
-  {"who": "Tú", "clear": true, "herdr": true, "cap": "Smith funciona sin GitHub. Conéctalo si quieres llevar el proyecto a un repositorio, publicar una copia del tablero o proponer cambios. Instala **git** y **gh**, la herramienta oficial de GitHub; en macOS se usa `brew install git gh`.", "cmd": "sudo apt install git gh", "term": [[0, "$", "sudo apt install git gh", "~"]]},
-  {"who": "Tú", "shot": "gh-menu", "mark": "settings", "click": true, "cap": "La terminal y los agentes se conectan con un **token**, una clave que reemplaza a tu contraseña. Entra a `github.com` con tu cuenta, abre el menú de tu foto y elige **Settings**."},
-  {"who": "Tú", "shot": "gh-settings", "mark": "dev", "click": true, "cap": "Baja hasta el final del menú izquierdo y entra a **Developer settings**."},
-  {"who": "Tú", "shot": "gh-list", "mark": "side", "click": true, "cap": "Abre **Personal access tokens** y elige **Tokens (classic)**. También puedes ir directo a `github.com/settings/tokens`."},
-  {"who": "Tú", "shot": "gh-tokens", "mark": "classic", "click": true, "cap": "Pulsa **Generate new token** y luego **Generate new token (classic)**. Este es el token clásico, cuyos permisos se marcan con casillas."},
-  {"who": "Tú", "shot": "gh-confirm", "mark": "confirm", "click": true, "cap": "GitHub confirma que eres tú antes de mostrar el formulario. Usa tu passkey, tu aplicación de autenticación o tu contraseña, y hazlo tú: nunca le des esos datos al agente."},
-  {"who": "Tú", "shot": "gh-form", "drawn": true, "mark": "note", "type": "smith", "cap": "En **Note** escribe para qué lo usarás. Ese nombre te servirá después para reconocerlo y borrarlo."},
-  {"who": "Tú", "shot": "gh-form", "drawn": true, "mark": "exp", "cap": "En **Expiration** ponle una fecha de vencimiento; 90 días es un plazo razonable. Cuando venza, generas otro y repites la conexión."},
-  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "repo", "cap": "Ahora, los permisos para trabajar con agentes. Marca `repo`: con él, el agente puede clonar, subir cambios y abrir pull requests. Alcanza **todos** los repositorios de tu cuenta, también los privados."},
-  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "workflow", "cap": "Marca `workflow`. Sin este permiso, GitHub rechaza los cambios del agente en las automatizaciones del repositorio, que viven en `.github/workflows`."},
-  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "org", "cap": "Marca `read:org`, que `gh` exige para iniciar sesión y solo lee a qué organizaciones perteneces. Si quieres compartir fragmentos de código, agrega `gist`; es opcional."},
-  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "go", "click": true, "cap": "Deja lo demás sin marcar, sobre todo `delete_repo` y `admin:org`: el agente podrá hacer en GitHub todo lo que el token permita, y Smith no los necesita. Pulsa **Generate token**."},
-  {"who": "Tú", "shot": "gh-token", "drawn": true, "mark": "copy", "click": true, "cap": "Copia el token, que empieza por `ghp_`. GitHub lo muestra **una sola vez**. No lo pegues en un archivo, en un chat ni en la conversación con el agente."},
-  {"who": "Tú", "clear": true, "herdr": true, "cap": "Vuelve a la terminal y ejecuta `gh auth login`. Muévete con las flechas, confirma con Enter y, cuando pregunte cómo autenticarte, elige **Paste an authentication token**.", "cmd": "gh auth login", "term": [[0, "$", "gh auth login", "~"], [0, "o", "? Where do you use GitHub? GitHub.com"], [0, "o", "? How would you like to authenticate GitHub CLI? Paste an authentication token"], [0, "o", "? What is your preferred protocol for Git operations on this host? HTTPS"], [0, "o", "? Authenticate Git with your GitHub credentials? Yes"]]},
-  {"who": "Tú", "herdr": true, "cap": "Pega el token y pulsa Enter; en pantalla solo se ven asteriscos. Desde ahora `git`, `gh` y los agentes que abras en esta terminal usan esa sesión, sin que les pases el token. La cuenta de ejemplo es `amalvarezme`.", "term": [[0, "o", "? Paste your authentication token: ****************************************"], [0, "g", "✓ Logged in as amalvarezme"]]},
-  {"who": "Tú", "herdr": true, "cap": "Comprueba la conexión. Deben aparecer tu usuario y los permisos que marcaste; el token sale oculto.", "cmd": "gh auth status", "term": [[0, "$", "gh auth status", "~"], [0, "o", "github.com"], [0, "g", "  ✓ Logged in to github.com account amalvarezme"], [0, "o", "  - Active account: true"], [0, "o", "  - Git operations protocol: https"], [0, "o", "  - Token: ghp_************************************"], [0, "o", "  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'"]]},
-  {"who": "Resumen", "shot": "gh-token", "drawn": true, "mark": "delete", "cap": "Si el token se filtra, vuelve a esta página, pulsa **Delete** y genera otro. Si una organización responde con el error 403, es posible que no admita tokens clásicos: pregúntale a quien la administra."}
+ {"id": "github", "group": "Prepare", "title": "Connect GitHub", "sub": "Token, permissions and terminal", "steps": [
+  {"who": "You", "clear": true, "herdr": true, "cap": "Smith works without GitHub. Connect it if you want to keep the project in a repository, publish a copy of the board or propose changes. Install **git** and **gh**, GitHub's official tool; on macOS, use `brew install git gh`.", "cmd": "sudo apt install git gh", "term": [[0, "$", "sudo apt install git gh", "~"]]},
+  {"who": "You", "shot": "gh-menu", "mark": "settings", "click": true, "cap": "The terminal and the agents connect with a **token**, a key that stands in for your password. Sign in to `github.com`, open the menu under your picture and choose **Settings**."},
+  {"who": "You", "shot": "gh-settings", "mark": "dev", "click": true, "cap": "Scroll to the end of the left menu and open **Developer settings**."},
+  {"who": "You", "shot": "gh-list", "mark": "side", "click": true, "cap": "Open **Personal access tokens** and choose **Tokens (classic)**. You can also go straight to `github.com/settings/tokens`."},
+  {"who": "You", "shot": "gh-tokens", "mark": "classic", "click": true, "cap": "Press **Generate new token** and then **Generate new token (classic)**. This is the classic token, whose permissions are set with checkboxes."},
+  {"who": "You", "shot": "gh-confirm", "mark": "confirm", "click": true, "cap": "GitHub confirms it is you before showing the form. Use your passkey, your authenticator app or your password, and do it yourself: never give those details to the agent."},
+  {"who": "You", "shot": "gh-form", "drawn": true, "mark": "note", "type": "smith", "cap": "In **Note**, write what you will use it for. That name will help you recognize the token later and delete it."},
+  {"who": "You", "shot": "gh-form", "drawn": true, "mark": "exp", "cap": "In **Expiration**, set an end date; 90 days is reasonable. When it expires, generate another one and connect again."},
+  {"who": "You", "shot": "gh-scopes", "drawn": true, "mark": "repo", "cap": "Now the permissions for working with agents. Check `repo`: it lets the agent clone, push changes and open pull requests. It covers **every** repository in your account, private ones included."},
+  {"who": "You", "shot": "gh-scopes", "drawn": true, "mark": "workflow", "cap": "Check `workflow`. Without it, GitHub rejects the agent's changes to the repository's automations, which live in `.github/workflows`."},
+  {"who": "You", "shot": "gh-scopes", "drawn": true, "mark": "org", "cap": "Check `read:org`, which `gh` needs to sign in and which only reads the organizations you belong to. If you want to share code snippets, add `gist`; it is optional."},
+  {"who": "You", "shot": "gh-scopes", "drawn": true, "mark": "go", "click": true, "cap": "Leave the rest unchecked, above all `delete_repo` and `admin:org`: the agent can do on GitHub whatever the token allows, and Smith does not need them. Press **Generate token**."},
+  {"who": "You", "shot": "gh-token", "drawn": true, "mark": "copy", "click": true, "cap": "Copy the token, which starts with `ghp_`. GitHub shows it **only once**. Do not paste it into a file, a chat or the conversation with the agent."},
+  {"who": "You", "clear": true, "herdr": true, "cap": "Go back to the terminal and run `gh auth login`. Move with the arrow keys, confirm with Enter and, when it asks how to authenticate, choose **Paste an authentication token**.", "cmd": "gh auth login", "term": [[0, "$", "gh auth login", "~"], [0, "o", "? Where do you use GitHub? GitHub.com"], [0, "o", "? How would you like to authenticate GitHub CLI? Paste an authentication token"], [0, "o", "? What is your preferred protocol for Git operations on this host? HTTPS"], [0, "o", "? Authenticate Git with your GitHub credentials? Yes"]]},
+  {"who": "You", "herdr": true, "cap": "Paste the token and press Enter; the screen shows only asterisks. From now on `git`, `gh` and the agents you open in this terminal use that session, and you never hand them the token. The example account is `amalvarezme`.", "term": [[0, "o", "? Paste your authentication token: ****************************************"], [0, "g", "✓ Logged in as amalvarezme"]]},
+  {"who": "You", "herdr": true, "cap": "Check the connection. You should see your user name and the permissions you chose; the token stays hidden.", "cmd": "gh auth status", "term": [[0, "$", "gh auth status", "~"], [0, "o", "github.com"], [0, "g", "  ✓ Logged in to github.com account amalvarezme"], [0, "o", "  - Active account: true"], [0, "o", "  - Git operations protocol: https"], [0, "o", "  - Token: ghp_************************************"], [0, "o", "  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'"]]},
+  {"who": "Overview", "shot": "gh-token", "drawn": true, "mark": "delete", "cap": "If the token leaks, return to this page, press **Delete** and generate another one. If an organization answers with error 403, it may not accept classic tokens: ask whoever manages it."}
  ]},
- {"id": "proyecto", "group": "Preparar", "title": "Crear el proyecto", "sub": "cd, mkdir y smith init", "steps": [
-  {"who": "Tú", "clear": true, "herdr": true, "cap": "`cd` cambia de carpeta. Entra a Documentos, el lugar sugerido; en un sistema en español puede llamarse `~/Documentos`.", "cmd": "cd ~/Documents", "term": [[0, "$", "cd ~/Documents", "~"]]},
-  {"who": "Tú", "herdr": true, "cap": "`mkdir` crea una carpeta. Conviene tener una por paper, con un nombre corto y sin espacios.", "cmd": "mkdir eficiencia-energetica", "term": [[0, "$", "mkdir eficiencia-energetica", "~/Documents"]]},
-  {"who": "Tú", "herdr": true, "cap": "Entra a la carpeta nueva. Todos los comandos que siguen se ejecutan desde aquí.", "cmd": "cd eficiencia-energetica", "term": [[0, "$", "cd eficiencia-energetica", "~/Documents"]]},
-  {"who": "Smith", "herdr": true, "cap": "`smith init` instala en la carpeta las plantillas, los comandos de los agentes y el registro de las fases. Sin más opciones, el proyecto queda configurado para un paper de **IA aplicada**.", "cmd": "smith init", "term": [[0, "$", "smith init", "~/Documents/eficiencia-energetica"], [0, "o", "Initialized papersmith workspace"], [0, "o", "Framework version: 0.93.0"], [0, "o", "Harness wiring:"], [0, "g", "  claude:   skills=wired commands=wired agents=wired"], [0, "g", "  opencode: skills=wired commands=wired agents=wired"], [0, "g", "  pi:       skills=wired commands=wired agents=wired"]]},
-  {"who": "Tú", "herdr": true, "cap": "`ls` muestra el contenido. Las referencias van en `guidance`, la propuesta en `proposals` y el manuscrito en `paper`.", "cmd": "ls", "term": [[0, "$", "ls", "~/Documents/eficiencia-energetica"], [0, "a", "CLAUDE.md    env           experiments   guidance"], [0, "a", "paper        proposals     sections      skills"], [0, "a", "sota-pool    scripts       papersmith.yaml"]]},
-  {"who": "Smith", "herdr": true, "cap": "`smith doctor` revisa la instalación completa y explica cómo resolver lo que falte.", "cmd": "smith doctor", "term": [[0, "$", "smith doctor", "~/Documents/eficiencia-energetica"], [0, "g", "OK   installed CLI   0.93.0"], [0, "g", "OK   workspace       0.93.0"], [0, "g", "OK   harness claude  IN_SYNC"]]}
+ {"id": "proyecto", "group": "Prepare", "title": "Create the project", "sub": "cd, mkdir and smith init", "steps": [
+  {"who": "You", "clear": true, "herdr": true, "cap": "`cd` changes folder. Go into Documents, the suggested place; if your system is in another language, the folder may have a different name.", "cmd": "cd ~/Documents", "term": [[0, "$", "cd ~/Documents", "~"]]},
+  {"who": "You", "herdr": true, "cap": "`mkdir` creates a folder. Keep one per paper, with a short name and no spaces.", "cmd": "mkdir energy-efficiency", "term": [[0, "$", "mkdir energy-efficiency", "~/Documents"]]},
+  {"who": "You", "herdr": true, "cap": "Go into the new folder. Every command from here on runs inside it.", "cmd": "cd energy-efficiency", "term": [[0, "$", "cd energy-efficiency", "~/Documents"]]},
+  {"who": "Smith", "herdr": true, "cap": "`smith init` adds the templates, the agents' commands and the record of the phases to the folder. With no other options, the project is set up for an **applied AI** paper.", "cmd": "smith init", "term": [[0, "$", "smith init", "~/Documents/energy-efficiency"], [0, "o", "Initialized papersmith workspace"], [0, "o", "Framework version: 0.93.0"], [0, "o", "Harness wiring:"], [0, "g", "  claude:   skills=wired commands=wired agents=wired"], [0, "g", "  opencode: skills=wired commands=wired agents=wired"], [0, "g", "  pi:       skills=wired commands=wired agents=wired"]]},
+  {"who": "You", "herdr": true, "cap": "`ls` shows what is inside. References go in `guidance`, the proposal in `proposals` and the manuscript in `paper`.", "cmd": "ls", "term": [[0, "$", "ls", "~/Documents/energy-efficiency"], [0, "a", "CLAUDE.md    env           experiments   guidance"], [0, "a", "paper        proposals     sections      skills"], [0, "a", "sota-pool    scripts       papersmith.yaml"]]},
+  {"who": "Smith", "herdr": true, "cap": "`smith doctor` checks the whole installation and explains how to fix whatever is missing.", "cmd": "smith doctor", "term": [[0, "$", "smith doctor", "~/Documents/energy-efficiency"], [0, "g", "OK   installed CLI   0.93.0"], [0, "g", "OK   workspace       0.93.0"], [0, "g", "OK   harness claude  IN_SYNC"]]}
  ]},
- {"id": "tablero", "group": "Preparar", "title": "Abrir el tablero", "sub": "smith ui junto al agente", "phases": [1], "gates": ["G-HARNESS"], "steps": [
-  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "cap": "Ejecuta `smith ui` en el panel derecho y el tablero se abrirá en el navegador. Mantén ese panel abierto, pues el tablero se apaga al cerrarlo.", "cmd": "smith ui", "term": [[1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "g", "support terminal enabled"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"], [1, "d", "(Press CTRL+C to quit)"]]},
-  {"who": "Tú", "herdr": true, "panes": 2, "agent": "idle", "cap": "En el panel izquierdo, abre el agente con `claude`. Como arranca dentro del proyecto, ya reconoce los comandos de Smith.", "cmd": "claude", "term": [[0, "$", "claude", "~/Documents/eficiencia-energetica"], [0, "a", "✻ Claude Code"], [0, "d", "  ~/Documents/eficiencia-energetica"]]},
-  {"who": "Smith", "shot": "e-board", "mark": "live", "cap": "Este es un proyecto recién creado. La etiqueta **LIVE** indica que el tablero lee la carpeta en vivo y refleja lo que hace el agente."},
-  {"who": "Smith", "shot": "e-board", "mark": "tabs", "cap": "Cada pestaña es un panel. Más abajo, en esta misma página, hay un explorador con todos."},
-  {"who": "Smith", "shot": "e-board", "mark": "stepper", "cap": "La fase 1 ya está encendida, pues `smith init` la completó. Las otras diez esperan su turno."},
-  {"who": "Smith", "shot": "e-phases", "mark": "f2", "cap": "Las tarjetas resumen qué hace cada fase, qué agente participa y qué requisito tiene. Un clic las abre."},
-  {"who": "Tú", "shot": "e-d1", "mark": "run", "click": true, "cap": "**Fase 1, entorno.** El botón «Ejecutar en shell» corre el comando que aparece a su izquierda, igual que si lo escribieras en la terminal.", "cmd": "smith status ."},
-  {"who": "Tú", "shot": "e-board", "mark": "fab", "click": true, "cap": "El botón **CLI** abre una terminal dentro del tablero, con herdr o con otro agente. Desde cualquiera de los dos lados se trabaja sobre los mismos archivos."}
+ {"id": "tablero", "group": "Prepare", "title": "Open the board", "sub": "smith ui next to the agent", "phases": [1], "gates": ["G-HARNESS"], "steps": [
+  {"who": "You", "clear": true, "herdr": true, "panes": 2, "cap": "Run `smith ui` in the right pane and the board opens in your browser. Keep that pane open: the board stops when you close it.", "cmd": "smith ui", "term": [[1, "$", "smith ui", "~/Documents/energy-efficiency"], [1, "g", "support terminal enabled"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"], [1, "d", "(Press CTRL+C to quit)"]]},
+  {"who": "You", "herdr": true, "panes": 2, "agent": "idle", "cap": "In the left pane, open the agent with `claude`. Because it starts inside the project, it already knows Smith's commands.", "cmd": "claude", "term": [[0, "$", "claude", "~/Documents/energy-efficiency"], [0, "a", "✻ Claude Code"], [0, "d", "  ~/Documents/energy-efficiency"]]},
+  {"who": "Smith", "shot": "e-board", "mark": "live", "cap": "This project has just been created. The **LIVE** label means the board reads the folder as it changes and shows what the agent does."},
+  {"who": "Smith", "shot": "e-board", "mark": "tabs", "cap": "Each tab is a panel. Further down this page there is an explorer with all of them."},
+  {"who": "Smith", "shot": "e-board", "mark": "stepper", "cap": "Phase 1 is already lit, because `smith init` completed it. The other ten wait their turn."},
+  {"who": "Smith", "shot": "e-phases", "mark": "f2", "cap": "The cards sum up what each phase does, which agent takes part and what it requires. A click opens them."},
+  {"who": "You", "shot": "e-d1", "mark": "run", "click": true, "cap": "**Phase 1, environment.** “Run in the shell” runs the command on its left, as if you had typed it in the terminal.", "cmd": "smith status ."},
+  {"who": "You", "shot": "e-board", "mark": "fab", "click": true, "cap": "The **CLI** button opens a terminal inside the board, with herdr or another agent. Both sides work on the same files."}
  ]},
- {"id": "idea", "group": "Pensar", "title": "La idea", "sub": "De un tema a dos oraciones", "steps": [
-  {"who": "Tú", "shot": "e-idea", "mark": "steps", "cap": "Con un tema todavía vago, empieza en la pestaña **Idea**: seis pasos cortos que se guardan a medida que avanzas. Si el problema ya está claro, pasa directo a la fase 2."},
-  {"who": "Tú", "shot": "e-idea", "mark": "none", "click": true, "cap": "Primero se elige de dónde salen las sugerencias. En el ejemplo se marcó **Ninguno**, de modo que solo cuentan el perfil del autor, sus intereses y las bases abiertas."},
-  {"who": "Agente", "shot": "e-idea", "mark": "guide", "click": true, "cap": "«Hablar con el guía» convierte los pasos en una conversación. El mismo recorrido se inicia desde la terminal del agente.", "cmd": "/idea-shaping"},
-  {"who": "Smith", "shot": "idea", "mark": "draft", "cap": "El resultado es un borrador con **el problema** y **la propuesta**. En este caso: pronosticar energía por hora sin medir la temperatura interior, mediante un modelo físico que se corrige con la carga observada."},
-  {"who": "Gate", "shot": "idea", "mark": "gate", "cap": "Antes de buscar literatura, Smith califica el borrador. Este obtuvo 100 de 100."},
-  {"who": "Tú", "shot": "idea", "mark": "ok", "click": true, "cap": "La aprobación queda en tus manos y se registra con fecha."},
-  {"who": "Tú", "shot": "idea", "mark": "go", "click": true, "cap": "«Lanzar plausibilidad» lleva el texto aprobado a la fase 2."}
+ {"id": "idea", "group": "Think", "title": "The idea", "sub": "From a topic to two sentences", "steps": [
+  {"who": "You", "shot": "e-idea", "mark": "steps", "cap": "If your topic is still vague, start in the **Idea** tab: six short steps, saved as you go. If the problem is already clear, go straight to phase 2."},
+  {"who": "You", "shot": "e-idea", "mark": "none", "click": true, "cap": "First you choose where the suggestions come from. The example uses **None**, so only the author's profile, their interests and the open databases count."},
+  {"who": "Agent", "shot": "e-idea", "mark": "guide", "click": true, "cap": "“Talk to the guide” turns the steps into a conversation. The same path starts from the agent's terminal.", "cmd": "/idea-shaping"},
+  {"who": "Smith", "shot": "idea", "mark": "draft", "cap": "The result is a draft with **the problem** and **the proposal**. Here: forecasting hourly energy without measuring the indoor temperature, with a physical model corrected by the observed load."},
+  {"who": "Gate", "shot": "idea", "mark": "gate", "cap": "Before searching the literature, Smith scores the draft. This one got 100 out of 100."},
+  {"who": "You", "shot": "idea", "mark": "ok", "click": true, "cap": "The approval is yours, and it is recorded with its date."},
+  {"who": "You", "shot": "idea", "mark": "go", "click": true, "cap": "“Launch plausibility” takes the approved text to phase 2."}
  ]},
- {"id": "plausibilidad", "group": "Pensar", "title": "Plausibilidad", "sub": "¿Es nueva la idea?", "phases": [2], "gates": ["G-SOTA"], "steps": [
-  {"who": "Tú", "shot": "e-d2", "mark": "input", "type": true, "cap": "**Fase 2.** Escribe la idea en dos oraciones o más: una para el problema y otra para la propuesta. Un texto más corto no inicia la búsqueda."},
-  {"who": "Tú", "shot": "e-d2", "mark": "agent", "cap": "Elige el agente. Con **Herdr**, la sesión se abre en tu terminal y desde allí le respondes."},
-  {"who": "Tú", "shot": "e-d2", "mark": "run", "click": true, "cap": "Pulsa **Ejecutar**, o escribe el comando en el panel del agente.", "cmd": "/plausibility"},
-  {"who": "Agente", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "La búsqueda avanza a la vista en herdr. El agente reúne artículos a partir de sus resúmenes, los agrupa por familias y contrasta la idea con ellos.", "term": [[0, ">", "/plausibility Forecasting the hourly energy of the air-conditioning circuits of a university building is hard because…"], [0, "a", "● sota-scout: busca artículos del estado del arte"], [0, "a", "● sota-grapher: los agrupa en familias"], [0, "a", "● novelty-screener: separa tu idea en afirmaciones"], [1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
-  {"who": "Smith", "shot": "atlas", "clip": true, "cap": "El **Atlas de Grafos** dibuja el resultado: cada punto es un artículo y cada color, una familia. Gíralo, acércalo o abre cualquiera de los puntos."},
-  {"who": "Smith", "shot": "matrix", "mark": "table", "cap": "La **Matriz de Candidatos** presenta los mismos 44 artículos en una tabla, con su familia, año y resumen."},
-  {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G-SOTA.** El informe clasifica cada afirmación (nueva, conocida, en tensión o contradicha) y la sustenta con citas textuales. Acéptalo para continuar, o ajusta la idea y repite la búsqueda.", "term": [[0, "o", "Informe de plausibilidad listo."], [0, "g", "  novel         afirmaciones sin antecedente"], [0, "o", "  known         ya publicadas"], [0, "w", "  tension       resultados que no coinciden"], [0, "w", "  contradicted  evidencia en contra"], [0, "a", "¿Aceptas el informe y las 5 referencias principales?"], [0, ">", "Sí, acepto. Sigue con la ingesta."], [1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]}
+ {"id": "plausibilidad", "group": "Think", "title": "Plausibility", "sub": "Is the idea new?", "phases": [2], "gates": ["G-SOTA"], "steps": [
+  {"who": "You", "shot": "e-d2", "mark": "input", "type": true, "cap": "**Phase 2.** Write the idea in two sentences or more: one for the problem and one for the proposal. A shorter text does not start the search."},
+  {"who": "You", "shot": "e-d2", "mark": "agent", "cap": "Choose the agent. With **Herdr**, the session opens in your terminal and you answer it there."},
+  {"who": "You", "shot": "e-d2", "mark": "run", "click": true, "cap": "Press **Run**, or type the command in the agent's pane.", "cmd": "/plausibility"},
+  {"who": "Agent", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "You can watch the search in herdr. The agent gathers articles from their abstracts, groups them into families and compares the idea with them.", "term": [[0, ">", "/plausibility Forecasting the hourly energy of the air-conditioning circuits of a university building is hard because…"], [0, "a", "● sota-scout: looks for state-of-the-art articles"], [0, "a", "● sota-grapher: groups them into families"], [0, "a", "● novelty-screener: splits your idea into claims"], [1, "$", "smith ui", "~/Documents/energy-efficiency"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
+  {"who": "Smith", "shot": "atlas", "clip": true, "cap": "The **Graph Atlas** draws the result: each point is an article and each color a family. Turn it, zoom in or open any of the points."},
+  {"who": "Smith", "shot": "matrix", "mark": "table", "cap": "The **Candidate Matrix** lists the same 44 articles in a table, with their family, year and abstract."},
+  {"who": "Gate", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "**G-SOTA.** The report classifies each claim (new, known, in tension or contradicted) and supports it with exact quotes. Accept it to continue, or adjust the idea and search again.", "term": [[0, "o", "Plausibility report ready."], [0, "g", "  novel         claims with no precedent"], [0, "o", "  known         already published"], [0, "w", "  tension       results that disagree"], [0, "w", "  contradicted  evidence against"], [0, "a", "Do you accept the report and its top 5 references?"], [0, ">", "Yes, I accept. Go on with the ingestion."], [1, "$", "smith ui", "~/Documents/energy-efficiency"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]}
  ]},
- {"id": "tipo", "group": "Pensar", "title": "Tipo de paper", "sub": "IA aplicada (método)", "steps": [
-  {"who": "Smith", "shot": "type", "mark": "idea", "cap": "Con la idea aceptada, Smith sugiere el tipo de artículo. La elección importa: de ella dependen las fases y las reglas que siguen."},
-  {"who": "Smith", "shot": "type", "mark": "ia", "cap": "El ejemplo corresponde a **IA aplicada (método)**, es decir, un método nuevo o adaptado que se compara con el estado del arte mediante una prueba de concepto y experimentos completos."},
-  {"who": "Tú", "shot": "type", "mark": "talk", "click": true, "cap": "Si hay dudas entre dos tipos, discútelas con el agente antes de decidir.", "cmd": "/paper-type"},
-  {"who": "Tú", "shot": "type", "mark": "agree", "click": true, "cap": "El tipo queda fijado al pulsar **Acordar**; hasta entonces es una sugerencia."}
+ {"id": "tipo", "group": "Think", "title": "Paper type", "sub": "Applied AI (method)", "steps": [
+  {"who": "Smith", "shot": "type", "mark": "idea", "cap": "Once the idea is accepted, Smith suggests the type of article. The choice matters: the phases and rules that follow depend on it."},
+  {"who": "Smith", "shot": "type", "mark": "ia", "cap": "The example is an **Applied AI method** paper: a new or adapted method, compared with the state of the art through a proof of concept and full experiments."},
+  {"who": "You", "shot": "type", "mark": "talk", "click": true, "cap": "If you hesitate between two types, discuss them with the agent before deciding.", "cmd": "/paper-type"},
+  {"who": "You", "shot": "type", "mark": "agree", "click": true, "cap": "The type is set when you press **Agree**; until then it is a suggestion."}
  ]},
- {"id": "ingesta", "group": "Pensar", "title": "Ingesta de referencias", "sub": "Los PDF, convertidos en texto", "phases": [3], "gates": ["G-INGEST"], "steps": [
-  {"who": "Tú", "shot": "d3", "mark": "input", "cap": "**Fase 3.** Indica la ruta o la dirección de los PDF, por lo general los cinco principales del informe. Una opción cómoda es dejarlos en `guidance/reference-papers/inbox`."},
-  {"who": "Tú", "shot": "d3", "mark": "run", "click": true, "cap": "Cada PDF se convierte en texto y conserva sus ecuaciones, tablas y figuras. El proceso ocurre en tu computador y no publica nada.", "cmd": "/paper-ingestion guidance/reference-papers/inbox/*.pdf"},
-  {"who": "Smith", "shot": "artifacts", "mark": "raw", "cap": "La pestaña **Artefactos** reúne los documentos del proyecto, con formato o como texto original."}
+ {"id": "ingesta", "group": "Think", "title": "Reference ingestion", "sub": "PDFs turned into text", "phases": [3], "gates": ["G-INGEST"], "steps": [
+  {"who": "You", "shot": "d3", "mark": "input", "cap": "**Phase 3.** Give the path or address of the PDFs, usually the report's top five. A handy place for them is `guidance/reference-papers/inbox`."},
+  {"who": "You", "shot": "d3", "mark": "run", "click": true, "cap": "Each PDF becomes text and keeps its equations, tables and figures. It all happens on your computer, and nothing is published.", "cmd": "/paper-ingestion guidance/reference-papers/inbox/*.pdf"},
+  {"who": "Smith", "shot": "artifacts", "mark": "raw", "cap": "The **Artifacts** tab gathers the project's documents, formatted or as source text."}
  ]},
- {"id": "propuesta", "group": "Proponer", "title": "Problema e hipótesis", "sub": "La propuesta, paso a paso", "phases": [4], "gates": ["G-PROP"], "steps": [
-  {"who": "Smith", "shot": "model", "mark": "s1", "cap": "**Fase 4.** La propuesta se arma por pasos, desde el problema hasta el juez-revisor. Cada paso se habilita cuando el anterior está listo."},
-  {"who": "Tú", "shot": "model", "mark": "go", "click": true, "cap": "«Generar y deliberar» abre la conversación con el agente, que discute cada cambio y espera tu aprobación para aplicarlo.", "cmd": "/proposal-deliberation"},
-  {"who": "Agente", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "El agente propone y tú cuestionas. Cada versión aprobada recibe un número; este paper va en la r22.", "term": [[0, ">", "/proposal-deliberation Escribe la primera versión del problema."], [0, "o", "Veo tres causas directas:"], [0, "o", "  DC1 datos parciales: no hay temperatura interior"], [0, "o", "  DC2 parámetros térmicos poco identificables"], [0, "o", "  DC3 el pronóstico nunca corrige su estado"], [0, "a", "¿Las tres son causas, o DC2 es consecuencia de DC1?"], [0, ">", "Son causas separadas. Deja las tres."], [1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
-  {"who": "Smith", "shot": "tree", "mark": "dc1", "cap": "El **árbol de problemas** ordena las causas. La primera es que los circuitos se miden, pero la temperatura interior no."},
-  {"who": "Smith", "shot": "tree", "mark": "cite", "cap": "Cada causa se apoya en 2 a 5 artículos y muestra la frase exacta del resumen que la respalda, de modo que cualquiera pueda comprobarla."},
-  {"who": "Smith", "shot": "pillars", "mark": "p2", "cap": "Los **pilares** describen el aporte. Aquí son tres: los datos, la física corregida con la carga observada y la lectura en frecuencia."},
-  {"who": "Smith", "shot": "hyps", "cap": "Una buena **hipótesis** puede fallar. Con los resultados, cada una recibe su veredicto; H1 no se sostuvo y el tablero la marca en rojo."},
-  {"who": "Smith", "shot": "map", "cap": "El **mapa conceptual** organiza el sistema por capas: adquisición, preparación y las que siguen."}
+ {"id": "propuesta", "group": "Propose", "title": "Problem and hypotheses", "sub": "The proposal, step by step", "phases": [4], "gates": ["G-PROP"], "steps": [
+  {"who": "Smith", "shot": "model", "mark": "s1", "cap": "**Phase 4.** The proposal is built in steps, from the problem to the judge-reviewer. Each step unlocks when the one before it is ready."},
+  {"who": "You", "shot": "model", "mark": "go", "click": true, "cap": "“Generate & deliberate” opens the conversation with the agent, which discusses every change and waits for your approval to apply it.", "cmd": "/proposal-deliberation"},
+  {"who": "Agent", "clear": true, "herdr": true, "panes": 2, "agent": "blocked", "cap": "The agent proposes and you question. Each approved version gets a number; this paper is at r22.", "term": [[0, ">", "/proposal-deliberation Write the first version of the problem."], [0, "o", "I see three direct causes:"], [0, "o", "  DC1 partial data: no indoor temperature"], [0, "o", "  DC2 weakly identifiable thermal parameters"], [0, "o", "  DC3 the forecast never corrects its state"], [0, "a", "Are all three causes, or does DC2 follow from DC1?"], [0, ">", "They are separate causes. Keep all three."], [1, "$", "smith ui", "~/Documents/energy-efficiency"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
+  {"who": "Smith", "shot": "tree", "mark": "dc1", "cap": "The **problem tree** puts the causes in order. The first is that the circuits are metered but the indoor temperature is not."},
+  {"who": "Smith", "shot": "tree", "mark": "cite", "cap": "Each cause rests on 2 to 5 articles and shows the exact sentence of the abstract that supports it, so anyone can check it."},
+  {"who": "Smith", "shot": "pillars", "mark": "p2", "cap": "The **pillars** describe the contribution. There are three here: the data, the physics corrected by the observed load, and the frequency reading."},
+  {"who": "Smith", "shot": "hyps", "cap": "A good **hypothesis** can fail. Once there are results, each one gets its verdict; H1 did not hold and the board marks it in red."},
+  {"who": "Smith", "shot": "map", "cap": "The **concept map** lays the system out in layers: acquisition, preparation and the ones that follow."}
  ]},
- {"id": "matematica", "group": "Proponer", "title": "Matemática y juez", "sub": "Ecuaciones, citas y tutor", "steps": [
-  {"who": "Smith", "shot": "math", "mark": "side", "cap": "Las ecuaciones van numeradas, cada una con sus citas y su conexión con la anterior. La idea central permanece visible a la derecha."},
-  {"who": "Tú", "shot": "model", "mark": "tutor", "click": true, "cap": "Para repasar un desarrollo, abre el **tutor matemático**.", "cmd": "/math-tutor"},
-  {"who": "Agente", "shot": "tutor", "cap": "El tutor hace una pregunta a la vez y puede leer la foto de una hoja con el desarrollo a mano."},
-  {"who": "Smith", "shot": "model", "mark": "s4", "cap": "Cada idea de la propuesta requiere de 2 a 5 citas válidas, y el ejemplo completa 62 de 62. En la fase 5, la compuerta **G-SOTA-CITATIONS** exige lo mismo a cada experimento."},
-  {"who": "Agente", "shot": "model", "mark": "s5", "cap": "El **juez-revisor** evalúa la propuesta como lo haría un árbitro. Conviene pedirlo de nuevo cada vez que cambie la versión."},
-  {"who": "Smith", "shot": "ctype", "mark": "why", "cap": "Su informe también clasifica la contribución y justifica la elección. En este caso es **inspirada en un uso**, con 84 % de afinidad."}
+ {"id": "matematica", "group": "Propose", "title": "Mathematics and judge", "sub": "Equations, citations and tutor", "steps": [
+  {"who": "Smith", "shot": "math", "mark": "side", "cap": "The equations are numbered, each with its citations and its link to the one before. The central idea stays in view on the right."},
+  {"who": "You", "shot": "model", "mark": "tutor", "click": true, "cap": "To go over a derivation, open the **math tutor**.", "cmd": "/math-tutor"},
+  {"who": "Agent", "shot": "tutor", "cap": "The tutor asks one question at a time and can read a photo of your handwritten work."},
+  {"who": "Smith", "shot": "model", "mark": "s4", "cap": "Each idea in the proposal needs 2 to 5 valid citations, and the example has 62 of 62. In phase 5, the **G-SOTA-CITATIONS** gate asks the same of every experiment."},
+  {"who": "Agent", "shot": "model", "mark": "s5", "cap": "The **judge-reviewer** assesses the proposal as a referee would. Ask for it again whenever the version changes."},
+  {"who": "Smith", "shot": "ctype", "mark": "why", "cap": "Its report also classifies the contribution and explains why. This one is **use-inspired**, with an affinity of 84%."}
  ]},
- {"id": "poc", "group": "Experimentar", "title": "Prueba de concepto", "sub": "Primero en pequeño", "phases": [5], "gates": ["G-SOTA-CITATIONS"], "steps": [
-  {"who": "Smith", "shot": "e-exp", "mark": "steps", "cap": "**Fase 5.** Primero va una prueba de concepto y después su verificación. El experimento completo se habilita al final."},
-  {"who": "Agente", "shot": "proto", "mark": "e1", "cap": "Todo parte de un **protocolo**: qué afirmación prueba cada experimento, con qué métrica y contra qué método de comparación.", "cmd": "/experimental-deliberation"},
-  {"who": "Tú", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Pide los datos. Siempre se genera un conjunto de juguete con respuesta conocida, al que se suma el conjunto oficial cuando existe.", "cmd": "/datasets", "term": [[0, ">", "/datasets synth un conjunto de juguete y busca un dataset oficial"], [0, "a", "● dataset-scout: busca en repositorios y revisa la licencia"], [0, "a", "● dataset-curator: mide la calidad y prepara los datos"], [0, "d", "Publicar un dataset pide tu consentimiento explícito."], [1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
-  {"who": "Tú", "shot": "exp", "mark": "go", "click": true, "cap": "El agente convierte la propuesta en código de Python y la ejecuta a pequeña escala.", "cmd": "/proposal-implementation"},
-  {"who": "Smith", "shot": "diag", "cap": "El **diagrama** resume lo que se va a ejecutar. Smith exige que lo valides antes de enviar trabajo a un servicio remoto."},
-  {"who": "Smith", "shot": "poc", "mark": "sum", "cap": "El resumen reporta aciertos y fallos: sobre datos simulados se sostienen H1, H2a, H3a y H5, mientras que H4a queda sin respaldo."},
-  {"who": "Agente", "shot": "xtutor", "cap": "El **tutor de experimentos** consulta el protocolo y los resultados para explicar, por ejemplo, por qué se eligió una prueba estadística.", "cmd": "/experiments-tutor"},
-  {"who": "Tú", "shot": "infra", "cap": "Si tu computador no alcanza, conecta **Kaggle** o **Colab** desde aquí. Smith prepara el envío y tú autorizas el lanzamiento.", "cmd": "/remote-execution"}
+ {"id": "poc", "group": "Experiment", "title": "Proof of concept", "sub": "Small scale first", "phases": [5], "gates": ["G-SOTA-CITATIONS"], "steps": [
+  {"who": "Smith", "shot": "e-exp", "mark": "steps", "cap": "**Phase 5.** First comes a proof of concept, then its verification. The full experiment unlocks at the end."},
+  {"who": "Agent", "shot": "proto", "mark": "e1", "cap": "It all starts from a **protocol**: which claim each experiment tests, with which metric and against which method.", "cmd": "/experimental-deliberation"},
+  {"who": "You", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Ask for the data. Smith always generates a toy set with a known answer, and adds the official dataset when there is one.", "cmd": "/datasets", "term": [[0, ">", "/datasets synth a toy set and look for an official dataset"], [0, "a", "● dataset-scout: searches repositories and checks the license"], [0, "a", "● dataset-curator: measures quality and prepares the data"], [0, "d", "Publishing a dataset asks for your explicit consent."], [1, "$", "smith ui", "~/Documents/energy-efficiency"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
+  {"who": "You", "shot": "exp", "mark": "go", "click": true, "cap": "The agent turns the proposal into Python code and runs it at a small scale.", "cmd": "/proposal-implementation"},
+  {"who": "Smith", "shot": "diag", "cap": "The **diagram** sums up what is about to run. Smith requires you to validate it before sending work to a remote service."},
+  {"who": "Smith", "shot": "poc", "mark": "sum", "cap": "The summary reports hits and misses: on simulated data H1, H2a, H3a and H5 hold, while H4a is left without support."},
+  {"who": "Agent", "shot": "xtutor", "cap": "The **experiments tutor** reads the protocol and the results to explain, for example, why a statistical test was chosen.", "cmd": "/experiments-tutor"},
+  {"who": "You", "shot": "infra", "cap": "If your computer is not enough, connect **Kaggle** or **Colab** here. Smith prepares the job and you authorize the launch.", "cmd": "/remote-execution"}
  ]},
- {"id": "g-poc", "group": "Experimentar", "title": "Gate: verificar la PoC", "sub": "Primera decisión de fondo", "phases": [5], "gates": ["G-EXP-POC"], "steps": [
-  {"who": "Smith", "shot": "exp", "mark": "ver", "click": true, "cap": "Con la prueba terminada, abre la verificación."},
-  {"who": "Gate", "shot": "nov-poc", "mark": "card", "cap": "**G-EXP-POC.** Lee los resultados con una pregunta en mente: ¿justifican gastar más cómputo?"},
-  {"who": "Tú", "shot": "nov-poc", "mark": "notes", "cap": "Escribe las razones de la decisión. Quedan guardadas con la fecha y sirven para responder a un revisor meses después."},
-  {"who": "Tú", "shot": "nov-poc", "mark": "ok", "click": true, "cap": "**Aprobar** habilita el experimento completo. También se puede hacer desde la terminal:", "cmd": "smith novelty approve --gate poc --notes \"Razones de la decisión\""},
-  {"who": "Tú", "shot": "nov-poc", "mark": "iter", "cap": "**Iterar** devuelve el trabajo al agente junto con tus notas. Corregir en esta etapa cuesta mucho menos que hacerlo con el experimento completo."}
+ {"id": "g-poc", "group": "Experiment", "title": "Gate: verify the PoC", "sub": "The first real decision", "phases": [5], "gates": ["G-EXP-POC"], "steps": [
+  {"who": "Smith", "shot": "exp", "mark": "ver", "click": true, "cap": "When the proof of concept is finished, open the verification."},
+  {"who": "Gate", "shot": "nov-poc", "mark": "card", "cap": "**G-EXP-POC.** Read the results with one question in mind: do they justify spending more compute?"},
+  {"who": "You", "shot": "nov-poc", "mark": "notes", "cap": "Write down the reasons for the decision. They are kept with the date, and they help you answer a reviewer months later."},
+  {"who": "You", "shot": "nov-poc", "mark": "ok", "click": true, "cap": "**Approve** unlocks the full experiment. You can also do it from the terminal:", "cmd": "smith novelty approve --gate poc --notes \"Reasons for the decision\""},
+  {"who": "You", "shot": "nov-poc", "mark": "iter", "cap": "**Iterate** sends the work back to the agent with your notes. Fixing things at this stage costs much less than doing it with the full experiment."}
  ]},
- {"id": "completo", "group": "Experimentar", "title": "Experimentos completos", "sub": "Con datos reales", "phases": [5], "steps": [
-  {"who": "Tú", "shot": "exp", "mark": "full", "click": true, "cap": "Lanza el experimento completo. Antes de cualquier ensayo remoto, un agente revisor examina el código y las pruebas estadísticas.", "cmd": "/experimental-implementation"},
-  {"who": "Smith", "shot": "full", "cap": "Los resultados se reportan enteros, incluso los desfavorables. En el campus, la física sola queda por debajo de LightGBM; el pronóstico corregido con la carga observada sí es competitivo."},
-  {"who": "Smith", "shot": "nov-hyp", "cap": "La **contrastación** ubica las 17 hipótesis evaluadas junto a su métrica, su prueba estadística y su veredicto."}
+ {"id": "completo", "group": "Experiment", "title": "Full experiments", "sub": "With real data", "phases": [5], "steps": [
+  {"who": "You", "shot": "exp", "mark": "full", "click": true, "cap": "Launch the full experiment. Before any remote trial, a reviewing agent examines the code and the statistical tests.", "cmd": "/experimental-implementation"},
+  {"who": "Smith", "shot": "full", "cap": "Results are reported in full, unfavourable ones included. On campus, the physics alone falls behind LightGBM; the forecast corrected by the observed load is competitive."},
+  {"who": "Smith", "shot": "nov-hyp", "cap": "**Hypotheses vs. Empirical Evidence** sets the 17 hypotheses evaluated next to their metric, their statistical test and their verdict."}
  ]},
- {"id": "g-novedad", "group": "Experimentar", "title": "Gate: novedad", "sub": "¿Hay paper?", "phases": [5], "gates": ["G-NOVELTY"], "steps": [
-  {"who": "Smith", "shot": "nov-graph", "mark": "g", "cap": "Este grafo conecta el tema con las hipótesis, los experimentos y los hallazgos. Sigue una línea para saber de dónde sale cada conclusión."},
-  {"who": "Smith", "shot": "novelty3d", "clip": true, "cap": "El **grafo 3D de novedad** ubica los aportes del paper junto a los trabajos que los rodean."},
-  {"who": "Agente", "shot": "nov-type", "mark": "card", "cap": "Con resultados disponibles, el juez evalúa otra vez el tipo de contribución, que puede cambiar respecto a la propuesta."},
-  {"who": "Smith", "shot": "nov-def", "cap": "El **blindaje ante revisores** anticipa objeciones frecuentes, como la separación de los datos o la significancia estadística."},
-  {"who": "Gate", "shot": "nov-gate", "mark": "why", "cap": "**G-NOVELTY.** Aquí se decide si hay paper. El ejemplo se aprobó con una afirmación acotada: en las casas con bomba de calor otros métodos fueron mejores, y así quedó registrado."},
-  {"who": "Tú", "shot": "nov-gate", "mark": "ok", "click": true, "cap": "Al aprobar se habilita la redacción.", "cmd": "smith novelty approve --notes \"Evidencia que sostiene la novedad\""},
-  {"who": "Tú", "shot": "nov-gate", "mark": "i1", "cap": "Si todavía falta evidencia, el trabajo vuelve a la fase que lo necesite: experimentos, propuesta o plausibilidad."}
+ {"id": "g-novedad", "group": "Experiment", "title": "Gate: novelty", "sub": "Is there a paper?", "phases": [5], "gates": ["G-NOVELTY"], "steps": [
+  {"who": "Smith", "shot": "nov-graph", "mark": "g", "cap": "This graph links the topic to the hypotheses, the experiments and the findings. Follow a line to see where each conclusion comes from."},
+  {"who": "Smith", "shot": "novelty3d", "clip": true, "cap": "The **3D novelty graph** places the paper's contributions next to the work around them."},
+  {"who": "Agent", "shot": "nov-type", "mark": "card", "cap": "With results in hand, the judge assesses the contribution type again. It may differ from the proposal's."},
+  {"who": "Smith", "shot": "nov-def", "cap": "The **reviewer defense audit** anticipates frequent objections, such as how the data were split or whether a result is significant."},
+  {"who": "Gate", "shot": "nov-gate", "mark": "why", "cap": "**G-NOVELTY.** This is where you decide whether there is a paper. The example was approved with a bounded claim: in the houses with heat pumps other methods did better, and that is on record."},
+  {"who": "You", "shot": "nov-gate", "mark": "ok", "click": true, "cap": "Approving unlocks the writing.", "cmd": "smith novelty approve --notes \"Evidence that supports the novelty\""},
+  {"who": "You", "shot": "nov-gate", "mark": "i1", "cap": "If evidence is still missing, the work goes back to the phase that needs it: experiments, proposal or plausibility."}
  ]},
- {"id": "estructura", "group": "Escribir", "title": "Estructura y declaraciones", "sub": "El esqueleto del manuscrito", "phases": [6, 7], "gates": ["G-SCAFFOLD", "G-DECLARATIONS"], "steps": [
-  {"who": "Tú", "shot": "d6", "mark": "run", "click": true, "cap": "**Fase 6.** El primer paso abre el esqueleto del manuscrito, con secciones divididas en bloques vacíos y las reglas de cada una.", "cmd": "/paper-writing skeleton"},
-  {"who": "Smith", "shot": "sections", "mark": "row", "cap": "**Secciones del Paper** lleva la cuenta de palabras y citas por sección. El orden empieza por los métodos y los resultados; la introducción se escribe después."},
-  {"who": "Tú", "shot": "sections", "mark": "btn", "click": true, "cap": "«Inspeccionar» muestra qué debe responder cada bloque y qué no puede afirmar."},
-  {"who": "Tú", "shot": "d7", "mark": "input", "cap": "**Fase 7.** Declara los datos que el agente no puede deducir: autoría y financiación, consideraciones éticas, disponibilidad del código e idioma."},
-  {"who": "Tú", "shot": "d7", "mark": "run", "click": true, "cap": "Cada declaración se registra con su origen. Las que falten aparecen como pendientes.", "cmd": "/paper-writing mark idioma del manuscrito: inglés"}
+ {"id": "estructura", "group": "Write", "title": "Structure and declarations", "sub": "The manuscript's skeleton", "phases": [6, 7], "gates": ["G-SCAFFOLD", "G-DECLARATIONS"], "steps": [
+  {"who": "You", "shot": "d6", "mark": "run", "click": true, "cap": "**Phase 6.** The first step opens the manuscript's skeleton: sections divided into empty blocks, with the rules for each one.", "cmd": "/paper-writing skeleton"},
+  {"who": "Smith", "shot": "sections", "mark": "row", "cap": "**Paper Sections** counts the words and citations of each section. The order starts with methods and results; the introduction comes later."},
+  {"who": "You", "shot": "sections", "mark": "btn", "click": true, "cap": "“Inspect Rules & Artifact” shows what each block must answer and what it may not claim."},
+  {"who": "You", "shot": "d7", "mark": "input", "cap": "**Phase 7.** Declare what the agent cannot work out: authorship and funding, ethical considerations, code availability and language."},
+  {"who": "You", "shot": "d7", "mark": "run", "click": true, "cap": "Each declaration is recorded with its source. The missing ones appear as pending.", "cmd": "/paper-writing mark manuscript language: English"}
  ]},
- {"id": "redaccion", "group": "Escribir", "title": "Redacción y figuras", "sub": "Bloque por bloque", "phases": [8, 9], "gates": ["G-WRITING", "G-FIGURES"], "steps": [
-  {"who": "Tú", "shot": "d8", "mark": "input", "cap": "**Fase 8.** Pide un bloque a la vez, por ejemplo `intro.motivation`. El resto del archivo queda intacto."},
-  {"who": "Agente", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Cada afirmación necesita una fuente que la sostenga; si no la hay, el bloque no se escribe.", "cmd": "/paper-writing escribe el bloque intro.motivation", "term": [[0, ">", "/paper-writing escribe el bloque intro.motivation"], [0, "a", "● busca la fuente de cada afirmación"], [0, "a", "● redacta solo ese bloque de paper/main.tex"], [0, "d", "Sin fuente que la sostenga, la afirmación no entra."], [1, "$", "smith ui", "~/Documents/eficiencia-energetica"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
-  {"who": "Tú", "shot": "pdf", "mark": "comment", "click": true, "cap": "Lee el manuscrito en **Previsualización PDF**. Al seleccionar un fragmento y comentarlo, el agente recibe la instrucción con su ubicación exacta."},
-  {"who": "Tú", "shot": "pdf", "mark": "human", "cap": "En el mismo panel se puede tachar un fragmento o pedir una redacción más natural. Arriba hay una revisión de estilo y redundancia para el texto completo."},
-  {"who": "Tú", "shot": "d9", "mark": "run", "click": true, "cap": "**Fase 9.** Un revisor examina cada figura sin leer el texto que la explica, tal como la encontrará el lector.", "cmd": "/figure-review"},
-  {"who": "Smith", "shot": "pdf-fig", "mark": "page", "cap": "Esta es la figura del método dentro del manuscrito. Es vectorial y conserva la nitidez a cualquier tamaño."}
+ {"id": "redaccion", "group": "Write", "title": "Writing and figures", "sub": "Block by block", "phases": [8, 9], "gates": ["G-WRITING", "G-FIGURES"], "steps": [
+  {"who": "You", "shot": "d8", "mark": "input", "cap": "**Phase 8.** Ask for one block at a time, for example `intro.motivation`. The rest of the file stays untouched."},
+  {"who": "Agent", "clear": true, "herdr": true, "panes": 2, "agent": "working", "cap": "Every claim needs a source to support it; without one, the block is not written.", "cmd": "/paper-writing write the intro.motivation block", "term": [[0, ">", "/paper-writing write the intro.motivation block"], [0, "a", "● finds the source of each claim"], [0, "a", "● writes only that block of paper/main.tex"], [0, "d", "Without a source to support it, a claim stays out."], [1, "$", "smith ui", "~/Documents/energy-efficiency"], [1, "o", "Uvicorn running on http://127.0.0.1:8080"]]},
+  {"who": "You", "shot": "pdf", "mark": "comment", "click": true, "cap": "Read the manuscript in **PDF Preview**. Select a passage and comment on it, and the agent receives the instruction with its exact location."},
+  {"who": "You", "shot": "pdf", "mark": "human", "cap": "In the same panel you can strike a passage out or ask for more natural wording. At the top there is a style and redundancy check for the whole text."},
+  {"who": "You", "shot": "d9", "mark": "run", "click": true, "cap": "**Phase 9.** A reviewer examines each figure without reading the text that explains it, just as a reader will first see it.", "cmd": "/figure-review"},
+  {"who": "Smith", "shot": "pdf-fig", "mark": "page", "cap": "This is the method's figure inside the manuscript. It is vector art and stays sharp at any size."}
  ]},
- {"id": "paper", "group": "Cerrar", "title": "El paper", "sub": "Compilar, juzgar, elegir revista", "phases": [10], "gates": ["G-PDF"], "steps": [
-  {"who": "Smith", "shot": "pdf", "cap": "**Fase 10.** El manuscrito se compila y el visor se actualiza solo. En esta guía, los nombres de los autores aparecen difuminados."},
-  {"who": "Tú", "shot": "judge", "mark": "go", "click": true, "cap": "El **juez final** revisa el PDF como árbitro de revista, en tantas rondas como hagan falta."},
-  {"who": "Agente", "shot": "judge", "mark": "score", "cap": "La primera ronda del ejemplo dio 3 de 6; las dos siguientes, 4 de 6. En cada una se comprueba, punto por punto, si se resolvió lo que pidió la anterior."},
-  {"who": "Smith", "shot": "judge", "mark": "plan", "cap": "El juez también coteja el artículo con el plan aprobado, para detectar omisiones o cambios sin acuerdo. **G-PDF** pasa cuando ese cotejo se cierra."},
-  {"who": "Tú", "shot": "journals", "cap": "**Revistas sugeridas** filtra por cuartil y costo, y ordena según el ajuste al tema. Tras elegir una, Smith adapta el manuscrito a su plantilla; el envío lo haces tú.", "cmd": "/journal-finder"},
-  {"who": "Tú", "shot": "es", "cap": "La versión original está en inglés. En este selector se cambia a la versión en español."}
+ {"id": "paper", "group": "Finish", "title": "The paper", "sub": "Compile, judge, choose a journal", "phases": [10], "gates": ["G-PDF"], "steps": [
+  {"who": "Smith", "shot": "pdf", "cap": "**Phase 10.** The manuscript compiles and the viewer refreshes on its own. In this guide the authors' names are blurred."},
+  {"who": "You", "shot": "judge", "mark": "go", "click": true, "cap": "The **final judge** reviews the PDF as a journal referee, for as many rounds as it takes."},
+  {"who": "Agent", "shot": "judge", "mark": "score", "cap": "The example's first round scored 3 out of 6; the next two, 4 out of 6. Each round checks, point by point, whether the previous one's requests were met."},
+  {"who": "Smith", "shot": "judge", "mark": "plan", "cap": "The judge also compares the article with the approved plan, to catch omissions or changes nobody agreed to. **G-PDF** passes when that comparison is settled."},
+  {"who": "You", "shot": "journals", "cap": "**Suggested journals** filters by quartile and cost, and sorts by how well each one fits the topic. Once you choose, Smith adapts the manuscript to its template; you submit it.", "cmd": "/journal-finder"},
+  {"who": "You", "shot": "es", "cap": "The original version is in English. This selector switches to the Spanish one."}
  ]},
- {"id": "auditoria", "group": "Cerrar", "title": "Auditoría final", "sub": "Todas las compuertas", "phases": [11], "gates": ["G-AUDIT"], "steps": [
-  {"who": "Tú", "shot": "d11", "mark": "run", "click": true, "cap": "**Fase 11.** La auditoría revisa la estructura y la consistencia del proyecto completo.", "cmd": "smith audit . --verbose"},
-  {"who": "Gate", "shot": "gates", "mark": "g1", "cap": "Las compuertas **G1 a G4** examinan el manuscrito: contratos de sección, coherencia con lo declarado, citas vacías y compilación de las figuras."},
-  {"who": "Smith", "shot": "phases", "mark": "f4", "cap": "Una fase puede volver a «en curso» aunque ya exista el PDF. En el ejemplo siguen abiertas la 4, porque la versión r22 debe cerrar sus pasos de citas y juez, y la 10, a la espera del cotejo con el plan."},
-  {"who": "Smith", "shot": "revisions", "cap": "Cuando llegue la respuesta de la revista, cárgala en **Revisiones**. Smith analiza los comentarios y prepara un plan de mejora por ronda.", "cmd": "/revision-cycle"}
+ {"id": "auditoria", "group": "Finish", "title": "Final audit", "sub": "Every gate", "phases": [11], "gates": ["G-AUDIT"], "steps": [
+  {"who": "You", "shot": "d11", "mark": "run", "click": true, "cap": "**Phase 11.** The audit checks the structure and consistency of the whole project.", "cmd": "smith audit . --verbose"},
+  {"who": "Gate", "shot": "gates", "mark": "g1", "cap": "Gates **G1 to G4** examine the manuscript: section contracts, agreement with what was declared, empty citations and whether the figures compile."},
+  {"who": "Smith", "shot": "phases", "mark": "f4", "cap": "A phase can go back to “in progress” even when the PDF exists. In the example two are still open: phase 4, because version r22 has to close its citation and judge steps, and phase 10, which awaits the comparison with the plan."},
+  {"who": "Smith", "shot": "revisions", "cap": "When the journal answers, upload its reply in **Revisions**. Smith analyzes the comments and prepares an improvement plan for each round.", "cmd": "/revision-cycle"}
  ]},
- {"id": "historia", "group": "Cerrar", "title": "Historia con IA", "sub": "Cada decisión, en orden", "steps": [
-  {"who": "Smith", "shot": "history", "mark": "map", "cap": "**Historia con IA** reconstruye cómo se hizo el paper: las fases, sus compuertas y cada decisión tomada con los agentes."},
-  {"who": "Smith", "shot": "history", "mark": "legend", "cap": "El color resume el camino. En verde, la fase pasó de forma directa; en naranja, hubo errores o iteraciones; en rojo, falta completarla."},
-  {"who": "Smith", "shot": "history", "mark": "strip", "cap": "Esta línea cuenta las decisiones: 2 exitosas, 55 iteraciones y 1 por definir. Repetir es parte del trabajo, no una señal de que algo salió mal."},
-  {"who": "Tú", "shot": "history", "mark": "p5", "click": true, "cap": "Un clic en una fase abre su historial. En este caso, el de la 5, que reúne los experimentos."},
-  {"who": "Smith", "shot": "hist-phase", "mark": "graph", "cap": "El **grafo de decisiones** ordena las rondas. Un cuadrado es una decisión guardada; un círculo, una ronda de conversación. La fase 5 necesitó 23."},
-  {"who": "Smith", "shot": "hist-time", "mark": "list", "cap": "Las **interacciones** van de la más reciente a la más antigua, con fecha y archivo. Al desmarcar la casilla aparecen también las secundarias."},
-  {"who": "Tú", "shot": "history", "mark": "pending", "click": true, "cap": "El botón rojo lleva directo a lo que falta por decidir. En el ejemplo es la ronda 22 de la fase 4."},
-  {"who": "Smith", "shot": "hist-round", "mark": "round", "cap": "Cada ronda muestra la decisión y su resultado. Esta sigue por definir, pues la fase 4 todavía no cierra."},
-  {"who": "Smith", "shot": "hist-round", "mark": "files", "cap": "Debajo están los **artefactos** de la fase, con cada versión de la propuesta. Un clic abre el archivo en una ventana, sin salir del tablero."},
-  {"who": "Resumen", "shot": "history", "mark": "map", "cap": "Consulta este panel al retomar el proyecto después de una pausa o cuando un revisor pregunte por qué se cambió algo. Las conversaciones archivadas quedan en `.papersmith/ai-history`."}
+ {"id": "historia", "group": "Finish", "title": "AI History", "sub": "Every decision, in order", "steps": [
+  {"who": "Smith", "shot": "history", "mark": "map", "cap": "**AI History** retraces how the paper was made: the phases, their gates and every decision taken with the agents."},
+  {"who": "Smith", "shot": "history", "mark": "legend", "cap": "Color sums up the path. Green: the phase passed directly. Orange: there were errors or iterations. Red: it still has to be completed."},
+  {"who": "Smith", "shot": "history", "mark": "strip", "cap": "This line counts the decisions: 2 successful, 55 iterations and 1 to be decided. Repeating is part of the work, not a sign that something went wrong."},
+  {"who": "You", "shot": "history", "mark": "p5", "click": true, "cap": "A click on a phase opens its history. This is phase 5, which holds the experiments."},
+  {"who": "Smith", "shot": "hist-phase", "mark": "graph", "cap": "The **decision graph** puts the rounds in order. A square is a saved decision; a circle, a round of conversation. Phase 5 took 23."},
+  {"who": "Smith", "shot": "hist-time", "mark": "list", "cap": "The **interactions** run from newest to oldest, with their date and file. Uncheck the box and the secondary ones appear too."},
+  {"who": "You", "shot": "history", "mark": "pending", "click": true, "cap": "The red button goes straight to what is still undecided. In the example, that is round 22 of phase 4."},
+  {"who": "Smith", "shot": "hist-round", "mark": "round", "cap": "Each round shows the decision and its result. This one is still open, because phase 4 has not closed yet."},
+  {"who": "Smith", "shot": "hist-round", "mark": "files", "cap": "Below are the phase's **artifacts**, with every version of the proposal. A click opens the file in a window, without leaving the board."},
+  {"who": "Overview", "shot": "history", "mark": "map", "cap": "Open this panel when you return to the project after a break, or when a reviewer asks why something changed. Archived conversations are kept in `.papersmith/ai-history`."}
  ]},
- {"id": "apoyo", "group": "Cerrar", "title": "Paneles de apoyo", "sub": "Para no perderte", "steps": [
-  {"who": "Smith", "shot": "flow", "cap": "**Flujo Archify** es el mapa general de comandos y agentes. Consúltalo cuando no sepas qué sigue."},
-  {"who": "Smith", "shot": "office", "mark": "fit", "cap": "La **Oficina de Agentes** muestra quién está trabajando y en qué."},
-  {"who": "Smith", "shot": "telemetry", "cap": "**Telemetría y Costos** reúne el veredicto y la fecha de las fases, además del consumo de los agentes cuando queda registrado."},
-  {"who": "Smith", "shot": "doctor2", "mark": "again", "click": true, "cap": "Ante cualquier fallo, empieza por **Smith Doctor**. Hace la misma revisión que el comando `smith doctor`.", "cmd": "smith doctor"},
-  {"who": "Tú", "shot": "doctor", "cap": "En Doctor también se guardan las claves de **Asta** y **OpenAlex**. Son opcionales, mejoran la búsqueda de artículos y quedan fuera de la carpeta del proyecto."},
-  {"who": "Resumen", "shot": "board", "mark": "stepper", "cap": "Hasta aquí el recorrido. En la terminal de práctica, más abajo, puedes ensayar los primeros comandos antes de empezar tu paper."}
+ {"id": "apoyo", "group": "Finish", "title": "Support panels", "sub": "So you never get lost", "steps": [
+  {"who": "Smith", "shot": "flow", "cap": "**Archify Flow** is the general map of commands and agents. Turn to it when you are not sure what comes next."},
+  {"who": "Smith", "shot": "office", "mark": "fit", "cap": "The **Agents Office** shows who is working and on what."},
+  {"who": "Smith", "shot": "telemetry", "cap": "**Telemetry and Costs** shows the verdict and date of each phase, plus what the agents used when that was recorded."},
+  {"who": "Smith", "shot": "doctor2", "mark": "again", "click": true, "cap": "If anything fails, start with **Smith Doctor**. It runs the same check as the `smith doctor` command.", "cmd": "smith doctor"},
+  {"who": "You", "shot": "doctor", "cap": "Doctor also keeps the **Asta** and **OpenAlex** keys. They are optional, improve the search for articles and stay outside the project folder."},
+  {"who": "Overview", "shot": "board", "mark": "stepper", "cap": "That is the end of the tour. In the practice terminal, further down, you can rehearse the first commands before starting your paper."}
  ]}
 ],
 "gates": [
- {"id": "G-HARNESS", "phase": 1, "by": "Smith", "ask": "¿La carpeta y los agentes están listos?", "pass": "`smith init` crea el proyecto."},
- {"id": "G-SOTA", "phase": 2, "by": "Tú", "ask": "¿La idea es plausible frente a lo publicado?", "pass": "Existe el atlas de artículos. El tablero la marca en ese momento; aceptar el informe te corresponde a ti."},
- {"id": "G-INGEST", "phase": 3, "by": "Smith", "ask": "¿Las referencias se pueden leer y citar?", "pass": "Los PDF aceptados quedan convertidos en texto."},
- {"id": "G-PROP", "phase": 4, "by": "Tú", "ask": "¿Problema, hipótesis y matemática son coherentes?", "pass": "Hay una versión publicada con tu aprobación y pasan sus cinco pasos, incluidos citas y juez."},
- {"id": "G-SOTA-CITATIONS", "phase": 5, "by": "Smith", "ask": "¿Cada experimento tiene respaldo?", "pass": "Todos llevan de 2 a 5 citas válidas."},
- {"id": "G-EXP-POC", "phase": 5, "by": "Tú", "ask": "¿La prueba de concepto justifica el experimento completo?", "pass": "La apruebas en Novedad o con `smith novelty approve --gate poc`."},
- {"id": "G-NOVELTY", "phase": 5, "by": "Tú", "ask": "¿Los resultados sostienen la novedad?", "pass": "La apruebas en Novedad o con `smith novelty approve`."},
- {"id": "G-SCAFFOLD", "phase": 6, "by": "Smith", "ask": "¿El manuscrito tiene su estructura?", "pass": "Existen `paper/main.tex` y los contratos de sección. Antes exige G-NOVELTY."},
- {"id": "G-DECLARATIONS", "phase": 7, "by": "Tú", "ask": "¿Está declarado lo que solo tú sabes?", "pass": "Las declaraciones quedan registradas en `paper/main.tex`. Revisa que no falte ninguna, porque el tablero no las cuenta."},
- {"id": "G-WRITING", "phase": 8, "by": "Smith", "ask": "¿El texto está completo?", "pass": "Todos los bloques del manuscrito están escritos."},
- {"id": "G-FIGURES", "phase": 9, "by": "Smith", "ask": "¿El paper tiene sus figuras?", "pass": "Hay al menos una figura compilada en `paper/Figures`. La revisión de cada una la pides tú."},
- {"id": "G-PDF", "phase": 10, "by": "Smith", "ask": "¿El PDF compila y cumple el plan?", "pass": "Existe `paper/main.pdf` y quedó cotejado con el plan aprobado."},
- {"id": "G-AUDIT", "phase": 11, "by": "Smith", "ask": "¿Todo el proyecto es consistente?", "pass": "La última auditoría se ejecutó y pasó."}
+ {"id": "G-HARNESS", "phase": 1, "by": "Smith", "ask": "Are the folder and the agents ready?", "pass": "`smith init` creates the project."},
+ {"id": "G-SOTA", "phase": 2, "by": "You", "ask": "Is the idea plausible given what is published?", "pass": "The atlas of articles exists. The board marks it at that point; accepting the report is up to you."},
+ {"id": "G-INGEST", "phase": 3, "by": "Smith", "ask": "Can the references be read and cited?", "pass": "The accepted PDFs have been turned into text."},
+ {"id": "G-PROP", "phase": 4, "by": "You", "ask": "Do problem, hypotheses and mathematics fit together?", "pass": "There is a version published with your approval and its five steps pass, citations and judge included."},
+ {"id": "G-SOTA-CITATIONS", "phase": 5, "by": "Smith", "ask": "Is every experiment supported?", "pass": "Each one carries 2 to 5 valid citations."},
+ {"id": "G-EXP-POC", "phase": 5, "by": "You", "ask": "Does the proof of concept justify the full experiment?", "pass": "You approve it in Novelty or with `smith novelty approve --gate poc`."},
+ {"id": "G-NOVELTY", "phase": 5, "by": "You", "ask": "Do the results support the novelty?", "pass": "You approve it in Novelty or with `smith novelty approve`."},
+ {"id": "G-SCAFFOLD", "phase": 6, "by": "Smith", "ask": "Does the manuscript have its structure?", "pass": "`paper/main.tex` and the section contracts exist. It requires G-NOVELTY first."},
+ {"id": "G-DECLARATIONS", "phase": 7, "by": "You", "ask": "Have you declared what only you know?", "pass": "The declarations are recorded in `paper/main.tex`. Check that none is missing, because the board does not count them."},
+ {"id": "G-WRITING", "phase": 8, "by": "Smith", "ask": "Is the text complete?", "pass": "Every block of the manuscript is written."},
+ {"id": "G-FIGURES", "phase": 9, "by": "Smith", "ask": "Does the paper have its figures?", "pass": "There is at least one compiled figure in `paper/Figures`. You ask for the review of each one."},
+ {"id": "G-PDF", "phase": 10, "by": "Smith", "ask": "Does the PDF compile and follow the plan?", "pass": "`paper/main.pdf` exists and has been compared with the approved plan."},
+ {"id": "G-AUDIT", "phase": 11, "by": "Smith", "ask": "Is the whole project consistent?", "pass": "The latest audit ran and passed."}
 ],
 "tabs": [
- {"tab": "flow", "name": "Flujo Archify", "shot": "flow", "what": "El mapa general de comandos y agentes.", "when": "Cuando no sepas qué sigue."},
- {"tab": "pipeline", "name": "Pipeline y Avance", "shot": "board", "what": "Las 11 fases con sus compuertas y los botones para ejecutarlas.", "when": "Al comenzar cada sesión de trabajo."},
- {"tab": "idea", "name": "Idea", "shot": "idea", "what": "Seis pasos para convertir un tema en un borrador aprobado.", "when": "Antes de la fase 2, si la idea todavía es vaga."},
- {"tab": "papertype", "name": "Tipo de paper", "shot": "type", "what": "Compara tu idea con los tipos de artículo y registra el acordado.", "when": "Después de la plausibilidad."},
- {"tab": "modelo", "name": "Mapa Conceptual & Modelo", "shot": "model", "what": "El problema, las hipótesis y la matemática de la propuesta, con un tutor para repasarlas.", "when": "Durante la fase 4."},
- {"tab": "experiments", "name": "Experimentos", "shot": "exp", "what": "Protocolo, prueba de concepto y experimentos, con las opciones para ejecutarlos fuera de tu computador.", "when": "Durante la fase 5."},
- {"tab": "novelty", "name": "Novedad & Hallazgos", "shot": "nov-gate", "what": "Las hipótesis frente a la evidencia, y las dos decisiones que abren camino: G-EXP-POC y G-NOVELTY.", "when": "Al cerrar la prueba de concepto y, después, los experimentos."},
- {"tab": "office", "name": "Oficina de Agentes", "shot": "office", "what": "Los agentes que están trabajando en este momento.", "when": "Mientras se ejecuta una fase."},
- {"tab": "sections", "name": "Secciones del Paper", "shot": "sections", "what": "El avance de cada sección, junto con las reglas que debe cumplir.", "when": "En las fases 6, 7 y 8."},
- {"tab": "atlas", "name": "Atlas de Grafos", "shot": "atlas", "what": "El estado del arte en 3D y la matriz de artículos.", "when": "En la fase 2 y cada vez que busques una cita."},
- {"tab": "preview", "name": "Previsualización PDF", "shot": "pdf", "what": "El manuscrito con tus comentarios, el juez final y la búsqueda de revista.", "when": "Desde la fase 8 en adelante."},
- {"tab": "revisions", "name": "Revisiones", "shot": "revisions", "what": "Los comentarios de la revista, organizados por ronda, y el plan de mejora.", "when": "Después de enviar el paper."},
- {"tab": "artifacts", "name": "Artefactos", "shot": "artifacts", "what": "Los documentos que produce el proyecto, desde la propuesta hasta los informes.", "when": "Cuando quieras leer el original."},
- {"tab": "historia", "name": "Historia con IA", "shot": "history", "what": "El mapa de fases y compuertas por color. Al abrir una fase muestra su grafo de decisiones, sus archivos y las interacciones con los agentes.", "when": "Al retomar el proyecto o para justificar una decisión."},
- {"tab": "telemetria", "name": "Telemetría y Costos", "shot": "telemetry", "what": "El veredicto de cada fase y el consumo de los agentes.", "when": "Para vigilar el gasto."},
- {"tab": "doctor", "name": "Smith Doctor", "shot": "doctor2", "what": "El estado de la instalación y las claves de búsqueda.", "when": "Cuando algo no funcione."}
+ {"tab": "flow", "name": "Archify Flow", "shot": "flow", "what": "The general map of commands and agents.", "when": "When you are not sure what comes next."},
+ {"tab": "pipeline", "name": "Pipeline and Progress", "shot": "board", "what": "The 11 phases with their gates and the buttons to run them.", "when": "At the start of each work session."},
+ {"tab": "idea", "name": "Idea", "shot": "idea", "what": "Six steps to turn a topic into an approved draft.", "when": "Before phase 2, if the idea is still vague."},
+ {"tab": "papertype", "name": "Paper Type", "shot": "type", "what": "Compares your idea with the types of article and records the one you agree on.", "when": "After plausibility."},
+ {"tab": "modelo", "name": "Concept Map & Model", "shot": "model", "what": "The proposal's problem, hypotheses and mathematics, with a tutor to go over them.", "when": "During phase 4."},
+ {"tab": "experiments", "name": "Experiments", "shot": "exp", "what": "Protocol, proof of concept and experiments, with the options for running them outside your computer.", "when": "During phase 5."},
+ {"tab": "novelty", "name": "Novelty & Findings", "shot": "nov-gate", "what": "The hypotheses against the evidence, and the two decisions that open the way: G-EXP-POC and G-NOVELTY.", "when": "When you close the proof of concept and, later, the experiments."},
+ {"tab": "office", "name": "Agents Office", "shot": "office", "what": "The agents working right now.", "when": "While a phase is running."},
+ {"tab": "sections", "name": "Paper Sections", "shot": "sections", "what": "The progress of each section and the rules it must meet.", "when": "In phases 6, 7 and 8."},
+ {"tab": "atlas", "name": "Graph Atlas", "shot": "atlas", "what": "The state of the art in 3D and the matrix of articles.", "when": "In phase 2 and whenever you look for a citation."},
+ {"tab": "preview", "name": "PDF Preview", "shot": "pdf", "what": "The manuscript with your comments, the final judge and the journal search.", "when": "From phase 8 onwards."},
+ {"tab": "revisions", "name": "Revisions", "shot": "revisions", "what": "The journal's comments, organized by round, and the improvement plan.", "when": "After you submit the paper."},
+ {"tab": "artifacts", "name": "Artifacts", "shot": "artifacts", "what": "The documents the project produces, from the proposal to the reports.", "when": "When you want to read the original."},
+ {"tab": "historia", "name": "AI History", "shot": "history", "what": "The map of phases and gates by color. Opening a phase shows its decision graph, its files and the interactions with the agents.", "when": "When you return to the project or need to justify a decision."},
+ {"tab": "telemetria", "name": "Telemetry and Costs", "shot": "telemetry", "what": "The verdict of each phase and what the agents used.", "when": "To keep an eye on spending."},
+ {"tab": "doctor", "name": "Smith Doctor", "shot": "doctor2", "what": "The state of the installation and the search keys.", "when": "When something does not work."}
 ]
 }
 </script>
 <script src="shots.js"></script>
+<script src="es.js"></script>
 <script>
-const { chapters, gates, tabs } = JSON.parse(document.getElementById('guia-data').textContent);
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-// Captions use `code` and **bold** only; everything else is escaped.
 // A browser may break a line after any hyphen; an option such as --sgr has to stay in one piece.
 const whole = (t) => t.replace(/\S*-\S*/g, '<span class="w">$&</span>');
 // Captions use `code` and **bold** only; everything else is escaped.
 const escaped = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const rich = (s) => escaped(s).replace(/`([^`]+)`/g, (_, t) => `<code>${whole(t)}</code>`).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
+// ---------- Language ----------
+// English is the page itself; es.js holds the Spanish words by id. The choice
+// is made with the dashboard's selector and kept under the dashboard's key.
+const EN = JSON.parse($('guia-data').textContent), LANGS = ['en', 'es'];
+let lang = 'en', chapters, gates, tabs;
+try { const kept = localStorage.getItem('papersmith-lang'); if (LANGS.includes(kept)) lang = kept; } catch { /* storage is off */ }
+const t = (key, vars = {}) => ((lang === 'es' && GUIDE_ES.ui[key]) || EN.ui[key]).replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all);
+const inEnglish = new Map();
+// Swaps the words written in the markup; the English ones come back from memory.
+function words(node, key, read, write) {
+  if (!inEnglish.has(key)) inEnglish.set(key, read(node));
+  write(node, lang === 'es' ? GUIDE_ES.page[key] : inEnglish.get(key));
+}
+function loadLanguage() {
+  document.documentElement.lang = lang; document.title = t('title');
+  document.querySelector('meta[name=description]').content = t('description');
+  document.querySelectorAll('[data-i18n]').forEach((n) => words(n, n.dataset.i18n, (x) => x.innerHTML, (x, v) => { x.innerHTML = v; }));
+  document.querySelectorAll('[data-i18n-attr]').forEach((n) => {
+    const [attr, key] = n.dataset.i18nAttr.split(':');
+    words(n, key, (x) => x.getAttribute(attr), (x, v) => x.setAttribute(attr, v));
+  });
+  [...$('speed').options].forEach((o) => { o.textContent = `${lang === 'es' ? o.value.replace('.', ',') : o.value}×`; });
+  const es = lang === 'es' ? GUIDE_ES : null;
+  chapters = EN.chapters.map((c) => { const o = es?.chapters[c.id]; return { ...c, ...o, steps: c.steps.map((s, i) => ({ ...s, ...o?.steps[i] })) }; });
+  gates = EN.gates.map((g) => ({ ...g, ...es?.gates[g.id] }));
+  tabs = EN.tabs.map((x) => ({ ...x, ...es?.tabs[x.tab] }));
+}
+loadLanguage();
+// A capture of the board exists once per language; the rest are shared.
+const own = (shot) => lang === 'en' && shot in SHOTS_EN;
+const picture = (shot) => `shots/${own(shot) ? 'en/' : ''}${shot}`;
+const boxOf = (step) => (step.mark ? (own(step.shot) ? SHOTS_EN : SHOTS)[step.shot][step.mark] : null);
+
 async function copy(text, button) {
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch {
-    const t = el('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); button.focus();
+    const area = el('textarea'); area.value = text; document.body.append(area); area.select(); ok = document.execCommand('copy'); area.remove(); button.focus();
   }
-  button.textContent = ok ? 'Copiado' : 'No se pudo';
-  setTimeout(() => { button.textContent = 'Copiar'; }, 1600);
+  button.textContent = t(ok ? 'copied' : 'copyFailed');
+  setTimeout(() => { button.textContent = t('copy'); }, 1600);
 }
 function command(text) {
-  const box = el('div', 'copy'), b = el('button', '', 'Copiar');
-  b.type = 'button'; b.setAttribute('aria-label', `Copiar ${text}`); b.onclick = () => copy(text, b);
+  const box = el('div', 'copy'), b = el('button', '', t('copy'));
+  b.type = 'button'; b.setAttribute('aria-label', t('copyLabel', { text })); b.onclick = () => copy(text, b);
   const code = el('code'); code.innerHTML = whole(escaped(text)); box.append(code, b);
   return box;
 }
 
 // ---------- Theme and enlarged captures ----------
-function paintTheme() { $('theme').textContent = document.documentElement.dataset.theme === 'light' ? 'Tema oscuro' : 'Tema claro'; }
+function paintTheme() { $('theme').textContent = document.documentElement.dataset.theme === 'light' ? t('dark') : t('light'); }
 $('theme').onclick = () => {
   const root = document.documentElement;
   if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light';
@@ -634,7 +737,7 @@ paintTheme();
 function enlarge(shot, name, at) {
   setPlaying(false);
   const img = $('bigimg'), pan = img.parentElement;
-  img.src = `shots/${shot}.webp`; img.alt = name; $('bigname').textContent = name;
+  img.src = `${picture(shot)}.webp`; img.alt = name; $('bigname').textContent = name;
   $('big').showModal();
   img.decode().catch(() => {}).then(() => {
     const k = img.clientWidth / 1200, [x, y, w, h] = at ?? [0, 0, 0, 0];
@@ -653,17 +756,21 @@ const total = chapters.reduce((n, c) => n + c.steps.length, 0);
 // screen, plus what the scene itself has to type, print or move.
 const span = (s) => 4000 + s.cap.replace(/[*`]/g, '').length * 55 + (s.term?.length ?? 0) * 350 + (s.type ? 1500 : 0) + (s.clip ? 3000 : 0);
 let sum = 0;
-chapters.forEach((c) => { c.at = sum; c.steps.forEach((s) => { s.at = sum; s.span = span(s); sum += s.span; }); c.span = sum - c.at; });
 const clock = (ms) => { const s = Math.round(ms / speed / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const visited = new Set();
 
-let group = '', list;
-chapters.forEach((c, i) => {
-  if (c.group !== group) { group = c.group; list = el('ol'); $('chapters').append(el('h3', '', group), list); }
-  const li = el('li'), b = el('button'), t = el('span', '', c.title);
-  b.type = 'button'; t.append(el('small', '', c.sub)); c.len = el('span', 'len'); b.append(el('span', 'n', i + 1), t, c.len);
-  b.onclick = () => go(i, 0); li.append(b); list.append(li); c.button = b;
-});
+function buildChapters() {
+  let group = '', list;
+  sum = 0; $('chapters').replaceChildren();
+  chapters.forEach((c, i) => {
+    c.at = sum; c.steps.forEach((s) => { s.at = sum; s.span = span(s); sum += s.span; }); c.span = sum - c.at;
+    if (c.group !== group) { group = c.group; list = el('ol'); $('chapters').append(el('h3', '', group), list); }
+    const li = el('li'), b = el('button'), name = el('span', '', c.title);
+    b.type = 'button'; name.append(el('small', '', c.sub)); c.len = el('span', 'len'); b.append(el('span', 'n', i + 1), name, c.len);
+    b.onclick = () => go(i, 0); li.append(b); list.append(li); c.button = b;
+  });
+}
+buildChapters();
 
 // On a small screen the camera closes in on the marked element, so it stays legible.
 function camera(animate) {
@@ -695,7 +802,7 @@ function line([, kind, text, cwd]) {
   if (kind === '>') return el('div', 'l ask', text);
   if (kind !== '$') return el('div', `l ${kind}`, text);
   const l = el('div', 'l cmd');
-  l.append(el('span', 'ps', 'tú'), ':', el('span', 'cwd', cwd), '$ ', el('span', 'x', text));
+  l.append(el('span', 'ps', t('me')), ':', el('span', 'cwd', cwd), '$ ', el('span', 'x', text));
   return l;
 }
 
@@ -706,11 +813,11 @@ function terminal(c, n) {
   const w = el('div', `tw${step.herdr ? ' herdr' : ''}`), right = el('div', 'right');
   if (step.herdr) {
     const side = el('div', 'side'), spaces = el('div'), agents = el('div');
-    const project = [...c.steps.slice(from, n + 1)].some((s) => s.term?.some((l) => l[3]?.includes('eficiencia')));
-    spaces.append(el('h4', '', 'spaces'), el('p', '', project ? '· eficiencia-energetica' : '· ~'));
+    const project = [...c.steps.slice(from, n + 1)].some((s) => s.term?.some((l) => l[3]?.includes(t('project'))));
+    spaces.append(el('h4', '', 'spaces'), el('p', '', project ? `· ${t('project')}` : '· ~'));
     agents.append(el('h4', '', 'agents'));
     const state = c.id !== 'terminal' && (step.agent || c.steps.slice(from, n).reverse().find((s) => s.agent)?.agent);
-    if (state) { const p = el('p'); p.append(el('span', `dot ${state}`), 'claude'); agents.append(p, el('p', '', { idle: 'libre', working: 'trabajando', blocked: 'espera tu respuesta' }[state])); }
+    if (state) { const p = el('p'); p.append(el('span', `dot ${state}`), 'claude'); agents.append(p, el('p', '', t(state))); }
     side.append(spaces, agents); w.append(side);
     const bar = el('div', 'tabsbar'); bar.append(el('b', '', '1'), '+'); right.append(bar);
   } else right.style.gridTemplateRows = '1fr';
@@ -742,22 +849,22 @@ function show(focus) {
   box = null;
   if (step.term) swap.push(terminal(c, si));
   else {
-    const src = `shots/${step.shot}`;
+    const src = picture(step.shot);
     if (step.clip && !reduce) {
       const v = el('video'); Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, poster: `${src}.webp`, src: `${src}.webm` });
       v.setAttribute('aria-label', step.cap.replace(/[*`]/g, '')); swap.push(v);
     } else {
-      const img = el('img'); img.src = `${src}.webp`; img.alt = `${step.drawn ? 'Pantalla de GitHub, recreada' : step.shot.startsWith('gh-') ? 'Pantalla de GitHub' : 'Tablero de Smith'}: ${c.title}`; swap.push(img);
+      const img = el('img'); img.src = `${src}.webp`; img.alt = `${t(step.drawn ? 'drawnScreen' : step.shot.startsWith('gh-') ? 'githubScreen' : 'boardScreen')}: ${c.title}`; swap.push(img);
     }
-    box = step.mark ? SHOTS[step.shot][step.mark] : null;
+    box = boxOf(step);
     if (box) {
       const [x, y, w, h] = box, hot = el('button', `hot${step.click ? ' tap' : ''}${w * h > 180000 ? ' big' : ''}`);
-      hot.type = 'button'; hot.setAttribute('aria-label', step.click ? 'Hacer clic aquí y seguir' : 'Seguir');
+      hot.type = 'button'; hot.setAttribute('aria-label', t(step.click ? 'clickHere' : 'goOn'));
       Object.assign(hot.style, { left: `${x - 5}px`, top: `${y - 5}px`, width: `${w + 10}px`, height: `${h + 10}px` });
       hot.onclick = next; swap.push(hot);
       if (step.type) {
-        const t = el('div', 'typed'); Object.assign(t.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${w - 2}px`, height: `${h - 4}px` });
-        swap.push(t); typeInto(t, step.type === true ? IDEA : step.type);
+        const typed = el('div', 'typed'); Object.assign(typed.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${w - 2}px`, height: `${h - 4}px` });
+        swap.push(typed); typeInto(typed, step.type === true ? IDEA : step.type);
       }
       if (step.click) {
         const cur = el('div', 'cursor'); cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 2l15 11-6.6 1.1L16 21l-3 1.4-3.5-7L4 20z" fill="#fff" stroke="#0b1220" stroke-width="1.5"/></svg>';
@@ -770,13 +877,13 @@ function show(focus) {
   stage.replaceChildren(...swap);
   camera(true);
   stage.querySelectorAll('.pane').forEach((x) => { x.scrollTop = x.scrollHeight; });
-  $('kind').textContent = step.term || step.drawn ? 'Recreación' : 'Captura real';
-  $('zoom').hidden = !!step.term; $('zoom').onclick = () => enlarge(step.shot, c.title, step.mark && SHOTS[step.shot][step.mark]);
+  $('kind').textContent = t(step.term || step.drawn ? 'drawn' : 'real');
+  $('zoom').hidden = !!step.term; $('zoom').onclick = () => enlarge(step.shot, c.title, boxOf(step));
 
-  const who = el('span', `who${step.who === 'Tú' ? ' you' : ''}`, step.who === 'Gate' ? 'Compuerta' : step.who), p = el('p');
+  const who = el('span', `who${step.who === 'You' ? ' you' : ''}`, t(step.who)), p = el('p');
   p.innerHTML = rich(step.cap);
   $('caption').replaceChildren(who, p);
-  if (step.keys) { const k = el('p'); step.keys.forEach((x, i) => { if (i) k.append(' luego '); k.append(el('kbd', '', x)); }); $('caption').append(k); }
+  if (step.keys) { const k = el('p'); step.keys.forEach((x, i) => { if (i) k.append(t('then')); k.append(el('kbd', '', x)); }); $('caption').append(k); }
   if (step.cmd) $('caption').append(command(step.cmd));
 
   visited.add(ci);
@@ -786,11 +893,11 @@ function show(focus) {
   if (b.left < r.left || b.right > r.right) nav.scrollLeft += b.left - r.left - 12;
   const done = chapters.slice(0, ci).reduce((n, x) => n + x.steps.length, 0) + si + 1;
   paintTime();
-  $('count').textContent = `Capítulo ${ci + 1} de ${chapters.length}, paso ${si + 1} de ${c.steps.length}`;
-  $('prev').disabled = done === 1; $('next').textContent = done === total ? 'Volver al inicio' : 'Siguiente';
+  $('count').textContent = t('count', { c: ci + 1, cs: chapters.length, s: si + 1, ss: c.steps.length });
+  $('prev').disabled = done === 1; $('next').textContent = t(done === total ? 'again' : 'next');
   try { history.replaceState(null, '', `#${c.id}-${si + 1}`); } catch { /* a sandboxed frame keeps its address */ }
   const after = c.steps[si + 1] ?? chapters[ci + 1]?.steps[0];
-  if (after?.shot) new Image().src = `shots/${after.shot}.webp`;
+  if (after?.shot) new Image().src = `${picture(after.shot)}.webp`;
   if (focus) $('recorrido').scrollIntoView({ block: 'start' });
 }
 function go(c, s, focus) { ci = c; si = s; show(focus); }
@@ -804,8 +911,8 @@ function prev() { if (si) go(ci, si - 1); else if (ci) go(ci - 1, chapters[ci - 
 function paintTime() {
   const s = chapters[ci].steps[si];
   $('bar').style.transform = `scaleX(${(s.at + spent) / sum})`;
-  $('tstep').textContent = `Paso ${clock(spent)} de ${clock(s.span)}`;
-  $('tall').textContent = `Guía ${clock(s.at + spent)} de ${clock(sum)}`;
+  $('tstep').textContent = t('stepTime', { a: clock(spent), b: clock(s.span) });
+  $('tall').textContent = t('allTime', { a: clock(s.at + spent), b: clock(sum) });
 }
 function paintLengths() { chapters.forEach((c) => { c.len.textContent = clock(c.span); }); paintTime(); }
 // Pausing keeps the second it was on; a hidden page does not run ahead.
@@ -821,11 +928,11 @@ setInterval(() => {
 function setPlaying(on) {
   if (on && spent >= chapters[ci].steps[si].span) go(0, 0);
   playing = on; last = performance.now();
-  $('play').textContent = on ? 'Pausar' : 'Reproducir'; $('play').setAttribute('aria-pressed', on); paintTime();
+  $('play').textContent = t(on ? 'pause' : 'play'); $('play').setAttribute('aria-pressed', on); paintTime();
 }
 $('speed').onchange = () => { speed = +$('speed').value; paintLengths(); try { localStorage.setItem('guia-speed', speed); } catch { /* storage is off */ } };
 try { const kept = localStorage.getItem('guia-speed'); if ([...$('speed').options].some((o) => o.value === kept)) { $('speed').value = kept; speed = +kept; } } catch { /* storage is off */ }
-paintLengths();
+paintLengths(); setPlaying(false);
 $('next').onclick = next; $('prev').onclick = prev; $('play').onclick = () => setPlaying(!playing);
 document.addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea, select, [role=tablist], .scroll, dialog') || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -839,17 +946,17 @@ function fromHash() {
 addEventListener('hashchange', fromHash);
 
 // ---------- Practice terminal ----------
-const HOME = '~', DOCS = '~/Documents', PROJ = `${DOCS}/mi-paper`;
+const HOME = '~', DOCS = '~/Documents', project = () => `${DOCS}/${t('folder')}`;
 const KIT = 'CLAUDE.md  env  experiments  guidance  paper  proposals  sections  skills  sota-pool';
 const GOALS = [
-  ['Instala Smith con pipx', 'pipx install papersmith-ai', (s) => s.smith],
-  ['Comprueba la versión', 'smith --version', (s) => s.version],
-  ['Entra a Documentos', 'cd ~/Documents', (s) => s.cwd.startsWith(DOCS)],
-  ['Crea la carpeta mi-paper', 'mkdir mi-paper', (s) => s.dirs.has(PROJ)],
-  ['Entra a la carpeta nueva', 'cd mi-paper', (s) => s.cwd === PROJ],
-  ['Prepara el proyecto', 'smith init', (s) => s.init.has(PROJ)],
-  ['Mira lo que se creó', 'ls', (s) => s.listed],
-  ['Abre el tablero', 'smith ui', (s) => s.ui],
+  ['goalInstall', () => 'pipx install papersmith-ai', (s) => s.smith],
+  ['goalVersion', () => 'smith --version', (s) => s.version],
+  ['goalDocs', () => 'cd ~/Documents', (s) => s.cwd.startsWith(DOCS)],
+  ['goalMkdir', () => `mkdir ${t('folder')}`, (s) => s.dirs.has(project())],
+  ['goalCd', () => `cd ${t('folder')}`, (s) => s.cwd === project()],
+  ['goalInit', () => 'smith init', (s) => s.init.has(project())],
+  ['goalLs', () => 'ls', (s) => s.listed],
+  ['goalUi', () => 'smith ui', (s) => s.ui],
 ];
 let sim, reached;
 function resolve(path) {
@@ -862,78 +969,89 @@ function run(raw) {
   if (!cmd) return [];
   if (cmd === 'pwd') return [sim.cwd];
   if (cmd === 'clear') { $('simlog').replaceChildren(); return []; }
-  if (cmd === 'help' || cmd === 'ayuda') return ['Aquí funcionan: pipx, smith, cd, mkdir, ls, pwd y clear.'];
-  if (cmd === 'cd') { const to = args[0] ? resolve(args[0]) : HOME; if (!sim.dirs.has(to)) return [`cd: no existe la carpeta: ${args[0]}`, 'Revisa el nombre con ls, o créala con mkdir.']; sim.cwd = to; return []; }
-  if (cmd === 'mkdir') { if (!args[0]) return ['mkdir: falta el nombre de la carpeta']; const to = resolve(args[0]); if (sim.dirs.has(to)) return [`mkdir: la carpeta ya existe: ${args[0]}`]; if (!sim.dirs.has(to.slice(0, to.lastIndexOf('/')))) return [`mkdir: no existe la carpeta que la contiene: ${args[0]}`]; sim.dirs.add(to); return []; }
-  if (cmd === 'ls') { if (sim.init.has(sim.cwd)) { if (sim.cwd === PROJ) sim.listed = true; return [KIT]; } return [[...sim.dirs].filter((d) => d.startsWith(`${sim.cwd}/`) && !d.slice(sim.cwd.length + 1).includes('/')).map((d) => d.slice(sim.cwd.length + 1)).join('  ') || '(carpeta vacía)']; }
+  if (cmd === 'help' || cmd === 'ayuda') return [t('simHelp')];
+  if (cmd === 'cd') { const to = args[0] ? resolve(args[0]) : HOME; if (!sim.dirs.has(to)) return [t('cdMissing', { name: args[0] }), t('cdHint')]; sim.cwd = to; return []; }
+  if (cmd === 'mkdir') { if (!args[0]) return [t('mkdirName')]; const to = resolve(args[0]); if (sim.dirs.has(to)) return [t('mkdirExists', { name: args[0] })]; if (!sim.dirs.has(to.slice(0, to.lastIndexOf('/')))) return [t('mkdirParent', { name: args[0] })]; sim.dirs.add(to); return []; }
+  if (cmd === 'ls') { if (sim.init.has(sim.cwd)) { if (sim.cwd === project()) sim.listed = true; return [KIT]; } return [[...sim.dirs].filter((d) => d.startsWith(`${sim.cwd}/`) && !d.slice(sim.cwd.length + 1).includes('/')).map((d) => d.slice(sim.cwd.length + 1)).join('  ') || t('empty')]; }
   if (cmd === 'pipx') {
-    if (rest === 'install papersmith') return ['Cuidado: papersmith es otro proyecto. El de esta guía es papersmith-ai.'];
-    if (rest !== 'install papersmith-ai') return ['Prueba con: pipx install papersmith-ai'];
+    if (rest === 'install papersmith') return [t('wrongPackage')];
+    if (rest !== 'install papersmith-ai') return [t('tryPipx')];
     sim.smith = true; return ['installed package papersmith-ai', '  These apps are now globally available', '    - smith'];
   }
   if (cmd === 'smith') {
-    if (!sim.smith) return ['smith: orden no encontrada', 'Primero instálalo: pipx install papersmith-ai'];
+    if (!sim.smith) return [t('notFound', { cmd }), t('installFirst')];
     if (rest === '--version') { sim.version = true; return ['smith 0.93.0']; }
-    if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return ['En esta práctica, crea antes una carpeta para el paper y entra en ella.']; sim.dirs.add(at); sim.init.add(at); return [`Initialized papersmith workspace: ${at}`, 'Framework version: 0.93.0']; }
-    if (args[0] === 'ui') { if (!sim.init.has(sim.cwd)) return ['Esta carpeta no es un proyecto de Smith. Ejecuta antes smith init.']; sim.ui = true; return ['Uvicorn running on http://127.0.0.1:8080', 'En tu computador, aquí se abriría el tablero en el navegador.']; }
-    return ['En esta práctica funcionan: smith --version, smith init y smith ui.'];
+    if (args[0] === 'init') { const at = args[1] && !args[1].startsWith('-') ? resolve(args[1]) : sim.cwd; if ([HOME, DOCS].includes(at)) return [t('folderFirst')]; sim.dirs.add(at); sim.init.add(at); return [`Initialized papersmith workspace: ${at}`, 'Framework version: 0.93.0']; }
+    if (args[0] === 'ui') { if (!sim.init.has(sim.cwd)) return [t('notProject')]; sim.ui = true; return ['Uvicorn running on http://127.0.0.1:8080', t('browser')]; }
+    return [t('smithHelp')];
   }
-  return [`${cmd}: orden no encontrada`, 'Escribe help para ver lo que funciona en esta práctica.'];
+  return [t('notFound', { cmd }), t('typeHelp')];
 }
 function paint() {
-  $('simps').textContent = `tú:${sim.cwd}$`;
+  $('simps').textContent = `${t('me')}:${sim.cwd}$`;
   while (reached < GOALS.length && GOALS[reached][2](sim)) reached += 1;
-  $('goals').replaceChildren(...GOALS.map(([t, c], i) => { const li = el('li', i < reached ? 'ok' : i === reached ? 'now' : ''), s = el('span', '', t); if (i === reached) { s.append(el('br'), el('code', '', c)); } li.append(s); return li; }));
+  $('goals').replaceChildren(...GOALS.map(([key, c], i) => { const li = el('li', i < reached ? 'ok' : i === reached ? 'now' : ''), s = el('span', '', t(key)); if (i === reached) { s.append(el('br'), el('code', '', c())); } li.append(s); return li; }));
   $('simhint').disabled = reached === GOALS.length;
 }
 function submit(raw) {
-  const l = el('div', 'l cmd', `tú:${sim.cwd}$ ${raw}`), before = reached;
+  const l = el('div', 'l cmd', `${t('me')}:${sim.cwd}$ ${raw}`), before = reached;
   $('simlog').append(l);
-  run(raw).forEach((t) => $('simlog').append(el('div', 'l', t)));
+  run(raw).forEach((said) => $('simlog').append(el('div', 'l', said)));
   paint();
-  if (reached === GOALS.length && before < reached) $('simlog').append(el('div', 'l g', 'Práctica completa. Repite estos pasos en tu terminal para crear el proyecto.'));
+  if (reached === GOALS.length && before < reached) $('simlog').append(el('div', 'l g', t('simDone')));
   $('sim').scrollTop = $('sim').scrollHeight;
 }
 function reset() { sim = { cwd: HOME, dirs: new Set([HOME, DOCS]), init: new Set() }; reached = 0; $('simlog').replaceChildren(); paint(); }
 $('simform').onsubmit = (e) => { e.preventDefault(); const v = $('simin').value; $('simin').value = ''; submit(v); };
 $('sim').onclick = () => { if (!String(getSelection())) $('simin').focus({ preventScroll: true }); };
-$('simhint').onclick = () => { if (reached < GOALS.length) submit(GOALS[reached][1]); };
+$('simhint').onclick = () => { if (reached < GOALS.length) submit(GOALS[reached][1]()); };
 $('simreset').onclick = reset;
 reset();
 
 // ---------- Gates, panels and commands ----------
-gates.forEach((g) => {
-  const tr = el('tr'), at = chapters.findIndex((c) => c.gates?.includes(g.id)), b = el('button', '', `Fase ${g.phase}`), by = el('td'), ask = el('td'), pass = el('td'), f = el('td');
-  b.type = 'button'; b.setAttribute('aria-label', `Ver la fase ${g.phase} en el recorrido`); b.onclick = () => go(at, 0, true); f.append(b);
-  by.append(el('span', `by${g.by === 'Tú' ? ' you' : ''}`, g.by)); ask.innerHTML = rich(g.ask); pass.innerHTML = rich(g.pass);
-  tr.append(el('td', '', g.id), f, by, ask, pass); $('gaterows').append(tr);
-});
+const buildGates = () => $('gaterows').replaceChildren(...gates.map((g) => {
+  const tr = el('tr'), at = chapters.findIndex((c) => c.gates?.includes(g.id)), b = el('button', '', t('phase', { n: g.phase })), by = el('td'), ask = el('td'), pass = el('td'), f = el('td');
+  b.type = 'button'; b.setAttribute('aria-label', t('seePhase', { n: g.phase })); b.onclick = () => go(at, 0, true); f.append(b);
+  by.append(el('span', `by${g.by === 'You' ? ' you' : ''}`, t(g.by))); ask.innerHTML = rich(g.ask); pass.innerHTML = rich(g.pass);
+  tr.append(el('td', '', g.id), f, by, ask, pass); return tr;
+}));
 
+let openedTab = 0;
 function openTab(i, focus) {
+  openedTab = i;
   [...$('tablist').children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
-  const t = tabs[i], img = el('img'), when = el('p'), b = $('tablist').children[i];
-  img.src = `shots/${t.shot}.webp`; img.alt = `Panel ${t.name} de smith ui`; img.width = 1200; img.height = 720; img.loading = 'lazy';
-  when.append(el('strong', '', 'Úsalo: '), t.when[0].toLowerCase() + t.when.slice(1));
-  const head = el('div', 'head'), z = el('button', 'zoom', 'Ampliar'); z.type = 'button'; z.onclick = () => enlarge(t.shot, t.name); head.append(el('h3', '', t.name), z);
-  $('panel').replaceChildren(head, el('p', '', t.what), when, img);
+  const tab = tabs[i], img = el('img'), when = el('p'), b = $('tablist').children[i];
+  img.src = `${picture(tab.shot)}.webp`; img.alt = t('panel', { name: tab.name }); img.width = 1200; img.height = 720; img.loading = 'lazy';
+  when.append(el('strong', '', t('use')), tab.when[0].toLowerCase() + tab.when.slice(1));
+  const head = el('div', 'head'), z = el('button', 'zoom', t('enlarge')); z.type = 'button'; z.onclick = () => enlarge(tab.shot, tab.name); head.append(el('h3', '', tab.name), z);
+  $('panel').replaceChildren(head, el('p', '', tab.what), when, img);
   $('panel').setAttribute('aria-labelledby', b.id);
   if (focus) b.focus();
 }
-tabs.forEach((t, i) => {
-  const b = el('button', '', t.name); b.type = 'button'; b.id = `tab-${t.tab}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'panel'); b.onclick = () => openTab(i); $('tablist').append(b);
-});
+const buildTabs = () => $('tablist').replaceChildren(...tabs.map((tab, i) => {
+  const b = el('button', '', tab.name); b.type = 'button'; b.id = `tab-${tab.tab}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'panel'); b.onclick = () => openTab(i); return b;
+}));
 $('tablist').onkeydown = (e) => {
   const i = [...$('tablist').children].indexOf(document.activeElement), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   if (d) { e.preventDefault(); openTab((i + d + tabs.length) % tabs.length, true); }
 };
-openTab(0);
+function buildSheet() {
+  const seen = new Set();
+  $('sheet').replaceChildren(...chapters.map((c) => [c, c.steps.filter((s) => s.cmd && !seen.has(s.cmd) && seen.add(s.cmd))]).filter(([, fresh]) => fresh.length).map(([c, fresh]) => {
+    const d = el('div'); d.append(el('h3', '', c.title), ...fresh.map((s) => command(s.cmd))); return d;
+  }));
+}
+function buildLists() { buildGates(); buildTabs(); openTab(openedTab); buildSheet(); }
+buildLists();
 
-const seen = new Set();
-chapters.forEach((c) => {
-  const fresh = c.steps.filter((s) => s.cmd && !seen.has(s.cmd) && seen.add(s.cmd));
-  if (!fresh.length) return;
-  const d = el('div'); d.append(el('h3', '', c.title), ...fresh.map((s) => command(s.cmd))); $('sheet').append(d);
-});
+// The step, the panel and the playback stay where they were; the practice starts
+// over, because its folder has another name.
+$('langSelect').value = lang;
+$('langSelect').onchange = () => {
+  lang = $('langSelect').value;
+  try { localStorage.setItem('papersmith-lang', lang); } catch { /* the choice lasts for this visit */ }
+  loadLanguage(); paintTheme(); buildChapters(); show(); paintLengths(); setPlaying(playing); reset(); buildLists();
+};
 
 if (!fromHash()) {
   const target = location.hash;
