@@ -41,6 +41,7 @@ dependencies = []
 [project.urls]
 Homepage = "https://github.com/LIAUNAL/papersmith-ai"
 Repository = "https://github.com/LIAUNAL/papersmith-ai"
+Documentation = "https://liaunal.github.io/papersmith-ai/"
 Changelog = "https://github.com/LIAUNAL/papersmith-ai/blob/main/CHANGELOG.md"
 Issues = "https://github.com/LIAUNAL/papersmith-ai/issues"
 

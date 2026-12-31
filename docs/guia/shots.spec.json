@@ -56,5 +56,13 @@
  {"id":"pdf-fig","ws":"full","tab":"preview","run":"goToPdfPage(12)","at":"#pdfTabToolbar","marks":{"page":"#pdfPagesStack"},"wait":7000},
  {"id":"novelty3d","ws":"full","tab":"atlas","run":"switchGraph('novelty')","frame":"#pane-atlas iframe"},
  {"id":"tutor","ws":"full","tab":"modelo","at":"#pane-modelo >> text=/^Tutor socrático$/","marks":{"send":"#tutorSend","quiz":"text=/^Evalúame$/ >> visible=true"}},
- {"id":"doctor2","ws":"full","tab":"doctor","wait":4000,"at":"#pane-doctor >> text=/salud del proyecto/","marks":{"again":"#pane-doctor >> text=/Volver a revisar/"}}
+ {"id":"doctor2","ws":"full","tab":"doctor","wait":4000,"at":"#pane-doctor >> text=/salud del proyecto/","marks":{"again":"#pane-doctor >> text=/Volver a revisar/"}},
+ {"id":"gh-menu","ws":"github"},
+ {"id":"gh-settings","ws":"github"},
+ {"id":"gh-list","ws":"github"},
+ {"id":"gh-tokens","ws":"github"},
+ {"id":"gh-confirm","ws":"github"},
+ {"id":"gh-form","ws":"github"},
+ {"id":"gh-scopes","ws":"github"},
+ {"id":"gh-token","ws":"github"}
 ]

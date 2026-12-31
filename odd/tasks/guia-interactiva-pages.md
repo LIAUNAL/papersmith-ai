@@ -17,6 +17,8 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - S11. "llevala despues de ajustar a github pages de este repo y pasame el link"
 - S12. "los textos captura real y ampliar se traslapab con las capturas, ponlas por fuera. y revisa la velocidsd de la reproducción, es posible incluir contador del tiempo para tener una mejor guia"
 - S13. "incluye tambien el panel y explicaciinn de historia IA"
+- S14. "alli incluimos panel y explicación para conectar github, usa mismo panel y explicacion y agregalo a la github pages explocativs de smith. verifica wue funcione y actualiza."
+- S15. "luego actualiza readme y docuementacion del proyecto y github para incluir el link y relacin con la pagina explicativa de github pages"
 
 ## Tasks
 
@@ -27,6 +29,8 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - [x] T5 (S11) Publish to GitHub Pages and check the live page. Route: inline. Live at https://liaunal.github.io/papersmith-ai/ from `gh-pages` e44381ec.
 
 - [x] T6 (S12, S13) Labels outside the capture, playback clock and speed, chapter on Historia con IA. Route: inline.
+- [x] T7 (S14) Chapter "Conectar GitHub" after "Instalar Smith", ported from Morfeo's guide with its screens and tests. Route: inline. Risk: none.
+- [x] T8 (S15) Links to the guide from README, docs index, `docs/github-token.md`, package metadata and the repository page. Route: inline. Risk: none.
 
 ## Log
 
@@ -49,3 +53,7 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - L5 (2026-12-30), user, verbatim: S12 and then S13.
 - Playback: a step lasts 4 s plus 55 ms per character (about 180 words a minute), plus what its scene types or moves; it was 3.2 s plus 42 ms. Measured in the browser: 10.8 s for a step planned at 10.6 s, and 4.8 s for one planned at 4.6 s at double speed. Pausing keeps the second; the speed is remembered.
 - Historia con IA: chapter 20, ten steps over four captures of the isolated copy. That copy holds decisions and revisions and no conversation, so no private prompt is shown.
+- L6 (2026-12-30), user, verbatim: S14 and then S15.
+- Port: 17 steps, five real captures with the account covered and three recreated screens, labelled "Recreación". Only the product name, the note of the token and the reasons to connect GitHub changed. No token was created.
+- `docs/github-token.md` adds the browser login and fine-grained tokens. Pages and Administration (write) for `--publish-pages` come from GitHub's REST reference for creating a Pages site.
+- Evidence: the 141 steps at six sizes from 320x640 to 2560x1300 show no overflow, console error or external request.

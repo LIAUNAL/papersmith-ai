@@ -44,7 +44,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.18; marg
 p { margin: 0; }
 a { color: var(--accent); }
 code, kbd { font-family: var(--mono); font-size: 0.88em; }
-code { background: var(--sunk); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+code { background: var(--sunk); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; } code .w { display: inline-block; max-width: 100%; }
 kbd { background: var(--paper); border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hot.tap { animation: tap 1.5s ease-in-out infinite; }
 .hot.big { box-shadow: 0 0 0 2000px rgb(4 9 20 / .25); }
 @keyframes tap { 50% { border-color: #fff; } }
-.typed { position: absolute; background: #111827; color: #f9fafb; border-radius: 8px; padding: 8px 10px; font: 400 13px/1.5 var(--body); pointer-events: none; overflow: hidden; }
+.typed { position: absolute; background: #111827; color: #f9fafb; border-radius: 8px; padding: 6px 10px; font: 400 12.5px/1.3 var(--body); pointer-events: none; overflow: hidden; }
 .cursor { position: absolute; width: 26px; height: 26px; left: 600px; top: 380px; pointer-events: none; transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); filter: drop-shadow(0 2px 3px #000a); z-index: 3; }
 .screen { display: grid; min-width: 0; }
 .strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 6px 4px 14px; background: var(--paper); border: 1px solid var(--rule-2); border-bottom: 0; border-radius: 12px 12px 0 0; }
@@ -210,7 +210,7 @@ dialog img { display: block; width: max(100%, 1100px); height: auto; }
 .sheet h3 { font-size: 16px; }
 .sheet .copy { justify-self: stretch; } .sheet .copy code { flex: 1; min-width: 0; }
 footer { border-top: 1px solid var(--rule-2); padding-top: 24px; color: var(--muted); display: flex; align-items: center; gap: 20px 32px; font-size: 15px; }
-footer div { display: grid; gap: 8px; max-width: 80ch; }
+footer div { display: grid; gap: 8px; max-width: 80ch; } footer a { padding: 4px 0; }
 footer img { flex: none; width: 128px; height: auto; background: #fff; border-radius: 8px; }
 
 @media (min-width: 1800px) {
@@ -269,6 +269,9 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   .player .screen { grid-row: 1 / -1; align-self: start; }
   .player .caption { min-height: 0; padding: 12px 14px; } .player .caption p { font-size: 15px; }
   .controls { gap: 8px; } .controls .btn { min-height: 40px; padding: 0 12px; font-size: 14px; } .speed { font-size: 0; gap: 0; } .speed select { min-height: 40px; } .time { margin: 0; justify-items: start; }
+}
+@media (max-width: 360px) {
+  .jump { margin: 0 -10px; } .jump a { padding: 9px 5px; font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -359,8 +362,8 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   <footer>
     <img src="logo-labia.png" alt="Laboratorio de Inteligencia Artificial, Universidad Nacional de Colombia" width="560" height="560">
     <div>
-    <p>Los tableros son capturas de Smith 0.93.0 sobre una copia del proyecto. Las escenas de terminal son recreaciones: el texto de tu agente será distinto.</p>
-    <p>¿Buscas el detalle de cada comando? Está en la <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/cli.md">referencia de la línea de comandos</a> y en el <a href="https://github.com/LIAUNAL/papersmith-ai">repositorio</a>.</p>
+    <p>Los tableros son capturas de Smith 0.93.0 sobre una copia del proyecto. Las escenas de terminal y algunas pantallas de GitHub son recreaciones, y así están rotuladas: el texto de tu agente será distinto y GitHub puede cambiar sus páginas.</p>
+    <p>¿Buscas el detalle de cada comando? Está en la <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/cli.md">referencia de la línea de comandos</a> y en el <a href="https://github.com/LIAUNAL/papersmith-ai">repositorio</a>. Los tokens limitados a un solo repositorio se explican en <a href="https://github.com/LIAUNAL/papersmith-ai/blob/main/docs/github-token.md">Connecting GitHub</a> (en inglés). ¿Vas a formular una propuesta de investigación? Mira la <a href="https://liaunal.github.io/propuestasmorfeo-ia/">guía de Morfeo</a>.</p>
     </div>
   </footer>
 </div>
@@ -389,6 +392,25 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Tú", "herdr": true, "cap": "Instala el paquete **papersmith-ai** y revisa bien el nombre: `papersmith`, sin el final, es otro proyecto.", "cmd": "pipx install papersmith-ai", "term": [[0, "$", "pipx install papersmith-ai", "~"], [0, "g", "installed package papersmith-ai"], [0, "o", "  These apps are now globally available"], [0, "o", "    - smith"]]},
   {"who": "Smith", "herdr": true, "cap": "Una vez instalado, el comando es `smith`. Si responde con su versión, la instalación quedó bien.", "cmd": "smith --version", "term": [[0, "$", "smith --version", "~"], [0, "g", "smith 0.93.0"]]},
   {"who": "Tú", "herdr": true, "cap": "Cuando salga una versión nueva, actualiza primero el programa con `pipx upgrade` y después cada proyecto con `smith upgrade`.", "cmd": "pipx upgrade papersmith-ai", "term": [[0, "$", "pipx upgrade papersmith-ai", "~"], [0, "$", "smith upgrade ~/Documents/mi-paper", "~"]]}
+ ]},
+ {"id": "github", "group": "Preparar", "title": "Conectar GitHub", "sub": "Token, permisos y terminal", "steps": [
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Smith funciona sin GitHub. Conéctalo si quieres llevar el proyecto a un repositorio, publicar una copia del tablero o proponer cambios. Instala **git** y **gh**, la herramienta oficial de GitHub; en macOS se usa `brew install git gh`.", "cmd": "sudo apt install git gh", "term": [[0, "$", "sudo apt install git gh", "~"]]},
+  {"who": "Tú", "shot": "gh-menu", "mark": "settings", "click": true, "cap": "La terminal y los agentes se conectan con un **token**, una clave que reemplaza a tu contraseña. Entra a `github.com` con tu cuenta, abre el menú de tu foto y elige **Settings**."},
+  {"who": "Tú", "shot": "gh-settings", "mark": "dev", "click": true, "cap": "Baja hasta el final del menú izquierdo y entra a **Developer settings**."},
+  {"who": "Tú", "shot": "gh-list", "mark": "side", "click": true, "cap": "Abre **Personal access tokens** y elige **Tokens (classic)**. También puedes ir directo a `github.com/settings/tokens`."},
+  {"who": "Tú", "shot": "gh-tokens", "mark": "classic", "click": true, "cap": "Pulsa **Generate new token** y luego **Generate new token (classic)**. Este es el token clásico, cuyos permisos se marcan con casillas."},
+  {"who": "Tú", "shot": "gh-confirm", "mark": "confirm", "click": true, "cap": "GitHub confirma que eres tú antes de mostrar el formulario. Usa tu passkey, tu aplicación de autenticación o tu contraseña, y hazlo tú: nunca le des esos datos al agente."},
+  {"who": "Tú", "shot": "gh-form", "drawn": true, "mark": "note", "type": "smith", "cap": "En **Note** escribe para qué lo usarás. Ese nombre te servirá después para reconocerlo y borrarlo."},
+  {"who": "Tú", "shot": "gh-form", "drawn": true, "mark": "exp", "cap": "En **Expiration** ponle una fecha de vencimiento; 90 días es un plazo razonable. Cuando venza, generas otro y repites la conexión."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "repo", "cap": "Ahora, los permisos para trabajar con agentes. Marca `repo`: con él, el agente puede clonar, subir cambios y abrir pull requests. Alcanza **todos** los repositorios de tu cuenta, también los privados."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "workflow", "cap": "Marca `workflow`. Sin este permiso, GitHub rechaza los cambios del agente en las automatizaciones del repositorio, que viven en `.github/workflows`."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "org", "cap": "Marca `read:org`, que `gh` exige para iniciar sesión y solo lee a qué organizaciones perteneces. Si quieres compartir fragmentos de código, agrega `gist`; es opcional."},
+  {"who": "Tú", "shot": "gh-scopes", "drawn": true, "mark": "go", "click": true, "cap": "Deja lo demás sin marcar, sobre todo `delete_repo` y `admin:org`: el agente podrá hacer en GitHub todo lo que el token permita, y Smith no los necesita. Pulsa **Generate token**."},
+  {"who": "Tú", "shot": "gh-token", "drawn": true, "mark": "copy", "click": true, "cap": "Copia el token, que empieza por `ghp_`. GitHub lo muestra **una sola vez**. No lo pegues en un archivo, en un chat ni en la conversación con el agente."},
+  {"who": "Tú", "clear": true, "herdr": true, "cap": "Vuelve a la terminal y ejecuta `gh auth login`. Muévete con las flechas, confirma con Enter y, cuando pregunte cómo autenticarte, elige **Paste an authentication token**.", "cmd": "gh auth login", "term": [[0, "$", "gh auth login", "~"], [0, "o", "? Where do you use GitHub? GitHub.com"], [0, "o", "? How would you like to authenticate GitHub CLI? Paste an authentication token"], [0, "o", "? What is your preferred protocol for Git operations on this host? HTTPS"], [0, "o", "? Authenticate Git with your GitHub credentials? Yes"]]},
+  {"who": "Tú", "herdr": true, "cap": "Pega el token y pulsa Enter; en pantalla solo se ven asteriscos. Desde ahora `git`, `gh` y los agentes que abras en esta terminal usan esa sesión, sin que les pases el token. La cuenta de ejemplo es `amalvarezme`.", "term": [[0, "o", "? Paste your authentication token: ****************************************"], [0, "g", "✓ Logged in as amalvarezme"]]},
+  {"who": "Tú", "herdr": true, "cap": "Comprueba la conexión. Deben aparecer tu usuario y los permisos que marcaste; el token sale oculto.", "cmd": "gh auth status", "term": [[0, "$", "gh auth status", "~"], [0, "o", "github.com"], [0, "g", "  ✓ Logged in to github.com account amalvarezme"], [0, "o", "  - Active account: true"], [0, "o", "  - Git operations protocol: https"], [0, "o", "  - Token: ghp_************************************"], [0, "o", "  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'"]]},
+  {"who": "Resumen", "shot": "gh-token", "drawn": true, "mark": "delete", "cap": "Si el token se filtra, vuelve a esta página, pulsa **Delete** y genera otro. Si una organización responde con el error 403, es posible que no admita tokens clásicos: pregúntale a quien la administra."}
  ]},
  {"id": "proyecto", "group": "Preparar", "title": "Crear el proyecto", "sub": "cd, mkdir y smith init", "steps": [
   {"who": "Tú", "clear": true, "herdr": true, "cap": "`cd` cambia de carpeta. Entra a Documentos, el lugar sugerido; en un sistema en español puede llamarse `~/Documentos`.", "cmd": "cd ~/Documents", "term": [[0, "$", "cd ~/Documents", "~"]]},
@@ -578,7 +600,11 @@ const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 // Captions use `code` and **bold** only; everything else is escaped.
-const rich = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+// A browser may break a line after any hyphen; an option such as --sgr has to stay in one piece.
+const whole = (t) => t.replace(/\S*-\S*/g, '<span class="w">$&</span>');
+// Captions use `code` and **bold** only; everything else is escaped.
+const escaped = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const rich = (s) => escaped(s).replace(/`([^`]+)`/g, (_, t) => `<code>${whole(t)}</code>`).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 async function copy(text, button) {
   let ok = true;
@@ -591,7 +617,7 @@ async function copy(text, button) {
 function command(text) {
   const box = el('div', 'copy'), b = el('button', '', 'Copiar');
   b.type = 'button'; b.setAttribute('aria-label', `Copiar ${text}`); b.onclick = () => copy(text, b);
-  box.append(el('code', '', text), b);
+  const code = el('code'); code.innerHTML = whole(escaped(text)); box.append(code, b);
   return box;
 }
 
@@ -721,7 +747,7 @@ function show(focus) {
       const v = el('video'); Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, poster: `${src}.webp`, src: `${src}.webm` });
       v.setAttribute('aria-label', step.cap.replace(/[*`]/g, '')); swap.push(v);
     } else {
-      const img = el('img'); img.src = `${src}.webp`; img.alt = `Tablero de Smith: ${c.title}`; swap.push(img);
+      const img = el('img'); img.src = `${src}.webp`; img.alt = `${step.drawn ? 'Pantalla de GitHub, recreada' : step.shot.startsWith('gh-') ? 'Pantalla de GitHub' : 'Tablero de Smith'}: ${c.title}`; swap.push(img);
     }
     box = step.mark ? SHOTS[step.shot][step.mark] : null;
     if (box) {
@@ -731,7 +757,7 @@ function show(focus) {
       hot.onclick = next; swap.push(hot);
       if (step.type) {
         const t = el('div', 'typed'); Object.assign(t.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${w - 2}px`, height: `${h - 4}px` });
-        swap.push(t); typeInto(t, IDEA);
+        swap.push(t); typeInto(t, step.type === true ? IDEA : step.type);
       }
       if (step.click) {
         const cur = el('div', 'cursor'); cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 2l15 11-6.6 1.1L16 21l-3 1.4-3.5-7L4 20z" fill="#fff" stroke="#0b1220" stroke-width="1.5"/></svg>';
@@ -744,7 +770,7 @@ function show(focus) {
   stage.replaceChildren(...swap);
   camera(true);
   stage.querySelectorAll('.pane').forEach((x) => { x.scrollTop = x.scrollHeight; });
-  $('kind').textContent = step.term ? 'Recreación' : 'Captura real';
+  $('kind').textContent = step.term || step.drawn ? 'Recreación' : 'Captura real';
   $('zoom').hidden = !!step.term; $('zoom').onclick = () => enlarge(step.shot, c.title, step.mark && SHOTS[step.shot][step.mark]);
 
   const who = el('span', `who${step.who === 'Tú' ? ' you' : ''}`, step.who === 'Gate' ? 'Compuerta' : step.who), p = el('p');

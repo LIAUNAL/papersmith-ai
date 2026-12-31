@@ -17,6 +17,13 @@
   <a href="https://lia.manizales.unal.edu.co/">lia.manizales.unal.edu.co</a>
 </p>
 
+> **First time here?** Open the [interactive guide](https://liaunal.github.io/papersmith-ai/)
+> (in Spanish): it follows a real paper from an empty terminal to the compiled
+> PDF, on a computer or a phone. Its source is [`docs/guia/`](docs/guia/index.html).
+> For research proposals instead of papers, the sister project
+> [Morfeo](https://github.com/LIAUNAL/propuestasmorfeo-ia) has
+> [its own guide](https://liaunal.github.io/propuestasmorfeo-ia/).
+
 This README is the **way in**: what papersmith is, how to install it, the order of
 the work, the workspace from the inside, development and troubleshooting. The
 reference pages live under [docs/](docs/README.md): every skill in
@@ -428,6 +435,9 @@ tour is in [docs/skills.md](docs/skills.md#19-journal-finder--a-journal-chosen-o
 
 New to the terminal? The [interactive guide](https://liaunal.github.io/papersmith-ai/)
 (in Spanish) goes from the installation to a compiled paper, one screen at a time.
+Its chapter [Conectar GitHub](https://liaunal.github.io/papersmith-ai/#github-1)
+shows how to create a token and use it from the terminal; it is optional, and
+[docs/github-token.md](docs/github-token.md) has the same steps in English.
 
 None of this requires keys or external services: the forge runs locally.
 
