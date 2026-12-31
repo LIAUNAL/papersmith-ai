@@ -314,7 +314,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 
   <section id="gates">
     <header>
-      <h2>Qué abre cada compuerta</h2>
+      <h2>¿Qué abre cada compuerta?</h2>
       <p>Mientras una compuerta siga cerrada, la fase siguiente no empieza. Las marcadas con «Tú» requieren tu decisión, que ningún agente puede tomar.</p>
     </header>
     <div class="scroll"><table><thead><tr><th>Compuerta</th><th>Fase</th><th>Decide</th><th>Pregunta</th><th>Pasa cuando</th></tr></thead><tbody id="gaterows"></tbody></table></div>
@@ -352,7 +352,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
 <script type="application/json" id="guia-data">
 {
 "chapters": [
- {"id": "que-es", "group": "Preparar", "title": "Qué vas a construir", "sub": "De la terminal vacía al PDF", "steps": [
+ {"id": "que-es", "group": "Preparar", "title": "¿Qué vas a construir?", "sub": "De la terminal vacía al PDF", "steps": [
   {"who": "Resumen", "shot": "board", "cap": "Aquí termina el recorrido: el tablero de Smith con un paper real de IA aplicada, que pronostica el consumo de energía de un edificio universitario. Los capítulos que siguen muestran cómo se llega."},
   {"who": "Resumen", "shot": "board", "mark": "stepper", "cap": "El trabajo se divide en **11 fases**. Cada una se enciende cuando deja un archivo verificable en la carpeta del proyecto."},
   {"who": "Resumen", "shot": "board", "mark": "gates", "cap": "Entre una fase y otra hay **compuertas**, o gates. Smith revisa las formales y te deja a ti las decisiones científicas."},
@@ -452,7 +452,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Smith", "shot": "exp", "mark": "ver", "click": true, "cap": "Con la prueba terminada, abre la verificación."},
   {"who": "Gate", "shot": "nov-poc", "mark": "card", "cap": "**G-EXP-POC.** Lee los resultados con una pregunta en mente: ¿justifican gastar más cómputo?"},
   {"who": "Tú", "shot": "nov-poc", "mark": "notes", "cap": "Escribe las razones de la decisión. Quedan guardadas con la fecha y sirven para responder a un revisor meses después."},
-  {"who": "Tú", "shot": "nov-poc", "mark": "ok", "click": true, "cap": "**Aprobar** habilita el experimento completo. También se puede hacer desde la terminal:", "cmd": "smith novelty approve --gate poc --notes \"Por qué se sostiene\""},
+  {"who": "Tú", "shot": "nov-poc", "mark": "ok", "click": true, "cap": "**Aprobar** habilita el experimento completo. También se puede hacer desde la terminal:", "cmd": "smith novelty approve --gate poc --notes \"Razones de la decisión\""},
   {"who": "Tú", "shot": "nov-poc", "mark": "iter", "cap": "**Iterar** devuelve el trabajo al agente junto con tus notas. Corregir en esta etapa cuesta mucho menos que hacerlo con el experimento completo."}
  ]},
  {"id": "completo", "group": "Experimentar", "title": "Experimentos completos", "sub": "Con datos reales", "phases": [5], "steps": [
@@ -466,7 +466,7 @@ footer img { flex: none; width: 128px; height: auto; background: #fff; border-ra
   {"who": "Agente", "shot": "nov-type", "mark": "card", "cap": "Con resultados disponibles, el juez evalúa otra vez el tipo de contribución, que puede cambiar respecto a la propuesta."},
   {"who": "Smith", "shot": "nov-def", "cap": "El **blindaje ante revisores** anticipa objeciones frecuentes, como la separación de los datos o la significancia estadística."},
   {"who": "Gate", "shot": "nov-gate", "mark": "why", "cap": "**G-NOVELTY.** Aquí se decide si hay paper. El ejemplo se aprobó con una afirmación acotada: en las casas con bomba de calor otros métodos fueron mejores, y así quedó registrado."},
-  {"who": "Tú", "shot": "nov-gate", "mark": "ok", "click": true, "cap": "Al aprobar se habilita la redacción.", "cmd": "smith novelty approve --notes \"Qué demuestran los resultados\""},
+  {"who": "Tú", "shot": "nov-gate", "mark": "ok", "click": true, "cap": "Al aprobar se habilita la redacción.", "cmd": "smith novelty approve --notes \"Evidencia que sostiene la novedad\""},
   {"who": "Tú", "shot": "nov-gate", "mark": "i1", "cap": "Si todavía falta evidencia, el trabajo vuelve a la fase que lo necesite: experimentos, propuesta o plausibilidad."}
  ]},
  {"id": "estructura", "group": "Escribir", "title": "Estructura y declaraciones", "sub": "El esqueleto del manuscrito", "phases": [6, 7], "gates": ["G-SCAFFOLD", "G-DECLARATIONS"], "steps": [

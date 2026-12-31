@@ -1,6 +1,6 @@
 # Guía interactiva de Smith en GitHub Pages
 
-Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that takes a new user from an empty terminal to a compiled paper. Branch `docs/guia-interactiva`. Delivery: `ask-on-risk`; publishing to GitHub Pages was authorized on 2026-12-30 (L2); merging into main belongs to the operator. Checks: `tests/test_guia_page.py`, `tests/test_language_guard.py`, a Playwright walk of every step.
+Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that takes a new user from an empty terminal to a compiled paper. Branch `docs/guia-interactiva`. Delivery: `ask-on-risk`; publishing to GitHub Pages was authorized on 2026-12-30 (L2); merging into main was authorized the same day (L3). Checks: `tests/test_guia_page.py`, `tests/test_language_guard.py`, a Playwright walk of every step.
 
 ## Specs
 
@@ -38,3 +38,6 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - Node and Caztor suites: not run locally; no file of theirs changed.
 - Verification: an independent read-only check found no personal data in the captures and no workflow defect. It found four inaccurate statements (G-SOTA, G-SOTA-CITATIONS, G-DECLARATIONS and the phases still open in the example); each was confirmed in `server.py` and corrected.
 - Decision: publish from a `gh-pages` branch that holds only `docs/guia`, because the Actions workflow deploys from main and merging was not requested. After a merge, switch the Pages source to "GitHub Actions" and delete that branch.
+- L3 (2026-12-30), user, verbatim: "si" (to merging the branch into main), then "revisa los signos de ? por ej: que vas a construir, revisa mismo tipo de error y ajusta".
+- Two headings were direct questions without marks and now carry them; two sample notes read as questions and were reworded. Indirect questions keep the accent and take no marks. A test covers it (RED on both headings, then GREEN).
+- Evidence: on the merged main checkout, which has the full environment, `npm test` passed 945 of 945 and the Python tests that failed in the worktree passed. The site is now deployed by `pages.yml` from main; `gh-pages` is retired after the first deploy.

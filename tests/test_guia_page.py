@@ -41,6 +41,14 @@ class GuidePage(unittest.TestCase):
         cls.boxes = boxes()
         cls.steps = [(c["id"], n, s) for c in cls.data["chapters"] for n, s in enumerate(c["steps"], 1)]
 
+    def test_direct_questions_carry_both_question_marks(self) -> None:
+        titles = [text for c in self.data["chapters"] for text in (c["title"], c["sub"])]
+        titles += [t["name"] for t in self.data["tabs"]] + [g["ask"] for g in self.data["gates"]]
+        titles += re.findall(r"<h[1-3]>([^<]+)</h[1-3]>", self.html)
+        opens = re.compile(r"(?:qué|quién(?:es)?|cómo|cuál(?:es)?|cuándo|cuánt[oa]s?|dónde|por qué)\b", re.I)
+        bare = [t for t in titles if opens.match(t) or t.count("¿") != t.count("?")]
+        self.assertEqual(bare, [])
+
     def test_every_step_shows_a_screen_and_says_something(self) -> None:
         for chapter, n, step in self.steps:
             with self.subTest(chapter=chapter, step=n):
