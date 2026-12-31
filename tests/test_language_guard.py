@@ -74,6 +74,8 @@ ALLOWLIST = (
     Allow("CHANGELOG.md", "release history quotes past labels"),
     Allow("docs/diagrams/locales/es.json", "the diagrams' Spanish locale catalogue"),
     Allow("docs/guia/github-screens.mjs", "the Recreación label printed on the drawn screens", ("Recreación",)),
+    Allow("docs/guia/es.js", "the interactive guide's Spanish catalogue"),
+    Allow("docs/guia/shots.en.json", "the dashboard's Spanish labels paired with the English ones"),
     Allow("docs/guia/shots.spec.json", "selectors matching the dashboard's Spanish labels"),
     Allow("docs/skills.md", "accent-folding and name-normalization examples",
           ("Normalización", "adaptación", "Sección 3. Formulación", "Ñandú", "`é`")),

@@ -2,19 +2,27 @@
 //
 //   PLAYWRIGHT=<dir with node_modules/playwright> \
 //   FULL=<login URL of a finished workspace> EMPTY=<login URL of a fresh one> \
-//   node docs/guia/capture.mjs [shot-id ...]
+//   [GUIDE_LANG=es] node docs/guia/capture.mjs [shot-id ...]
+//
+// The guide shows the dashboard in the language of its text. English, the
+// default, is saved in shots/en/ and SHOTS_EN; Spanish in shots/ and SHOTS.
+// shots.spec.json names what each shot looks for with the Spanish labels, and
+// shots.en.json holds the English label of each one.
 //
 // Serve COPIES of the workspaces: the dashboard writes derived files when it
 // starts. Each shot is saved as shots/<id>.webp, and shots.js records the box
 // of every marked element, so the page can point at it. Home paths, workspace
 // paths and e-mail addresses are rewritten in the page before the capture.
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readBoxes, writeBoxes } from './boxes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(join(process.env.PLAYWRIGHT, 'x.js'))('playwright');
+const LANG = process.env.GUIDE_LANG === 'es' ? 'es' : 'en';
+const OUT = LANG === 'es' ? join(HERE, 'shots') : join(HERE, 'shots', 'en');
 const W = 1200, H = 720, SCALE = 1.6, LANES = 5;
 
 const tab = (id) => `navigateTab('${id}')`;
@@ -23,21 +31,25 @@ const drawer = (i) => `navigateTab('pipeline'); openDrawer(${i})`;
 // ws: which workspace; go: script that reaches the screen; at: element scrolled
 // under the top bar (into: scrolled to the centre of its drawer); expand: text of
 // the folds to open; marks: name -> selector, or [selector, enclosing selector].
-const SHOTS = JSON.parse(readFileSync(join(HERE, 'shots.spec.json'), 'utf8'))
+const labels = LANG === 'es' ? [] : Object.entries(JSON.parse(readFileSync(join(HERE, 'shots.en.json'), 'utf8'))).sort(([a], [b]) => b.length - a.length);
+const spec = labels.reduce((text, [es, en]) => text.replaceAll(es, en), readFileSync(join(HERE, 'shots.spec.json'), 'utf8'));
+const SHOTS = JSON.parse(spec)
   .map((s) => ({ ...s, go: s.drawer !== undefined ? drawer(s.drawer) : tab(s.tab) }));
 
 const wanted = process.argv.slice(2);
 // The GitHub screens and their boxes belong to github-screens.mjs.
 const todo = SHOTS.filter((s) => s.ws !== 'github' && (!wanted.length || wanted.includes(s.id)));
+mkdirSync(OUT, { recursive: true });
 const boxesFile = join(HERE, 'shots.js');
-const boxes = existsSync(boxesFile) ? JSON.parse(readFileSync(boxesFile, 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')) : {};
+const all = readBoxes(boxesFile), boxes = LANG === 'es' ? all.SHOTS : all.SHOTS_EN;
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const encoder = await (await browser.newContext()).newPage();
 
-function scrub(user) {
-  const rules = [[new RegExp(`\\b${user}\\b`, 'g'), 'usuario'], [/\/(?:tmp|home|Users)\/[^\s"'<>)]*?\/(?=eficiencia-energetica)/g, '~/Documents/'],
-    [/\/(?:home|Users)\/[^/\s"'<>)]+/g, '~'], [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, 'autor@universidad.edu']];
+function scrub([user, lang]) {
+  const rules = [[new RegExp(`\\b${user}\\b`, 'g'), lang === 'es' ? 'usuario' : 'user'], [/\/(?:tmp|home|Users)\/[^\s"'<>)]*?\/(?=eficiencia-energetica)/g, '~/Documents/'],
+    [/\/(?:home|Users)\/[^/\s"'<>)]+/g, '~'], [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, lang === 'es' ? 'autor@universidad.edu' : 'author@university.edu']];
+  if (lang === 'en') rules.push([/eficiencia-energetica/g, 'energy-efficiency'], [/Eficiencia energetica/g, 'Energy efficiency']);
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const v = rules.reduce((t, [a, b]) => t.replace(a, b), n.nodeValue);
@@ -73,15 +85,15 @@ async function frameOf(page, s) {
 //     "[0:v]setpts=PTS/2,fps=25,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1" \
 //     -an -c:v libvpx-vp9 -crf 36 -b:v 0 out.webm
 async function clip(s, url) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: join(HERE, 'shots'), size: { width: W, height: H } } });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: OUT, size: { width: W, height: H } } });
   const page = await ctx.newPage();
   await page.context().addCookies(await cookies());
   await page.goto(url);
   await page.waitForTimeout(6000);
-  writeFileSync(join(HERE, 'shots', `${s.id}.webp`), await webp(await page.screenshot(), null, 1));
+  writeFileSync(join(OUT, `${s.id}.webp`), await webp(await page.screenshot(), null, 1));
   await page.waitForTimeout(5000);
   await page.close();
-  await page.video().saveAs(join(HERE, 'shots', `${s.id}.webm`));
+  await page.video().saveAs(join(OUT, `${s.id}.webm`));
   await page.video().delete();
   await ctx.close();
   boxes[s.id] = {};
@@ -100,7 +112,7 @@ async function lane(items) {
     let page = pages[s.ws];
     if (!page) {
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE });
-      await ctx.addInitScript(() => { try { localStorage.setItem('papersmith-lang', 'es'); } catch { /* sandboxed frame */ } });
+      await ctx.addInitScript((lang) => { try { localStorage.setItem('papersmith-lang', lang); } catch { /* sandboxed frame */ } }, LANG);
       page = pages[s.ws] = await ctx.newPage();
       await page.goto(process.env[s.ws === 'empty' ? 'EMPTY' : 'FULL']);
       await page.waitForTimeout(3500);
@@ -123,7 +135,7 @@ async function lane(items) {
       }
     }, s.expand ?? []);
     if (s.expand) await page.waitForTimeout(900);
-    if (s.run) { await page.evaluate(s.run); await page.waitForTimeout(700); }
+    if (s.run) { await page.evaluate(s.run); await page.waitForTimeout(s.after ?? 700); }
     for (const [sel, text] of Object.entries(s.fill ?? {})) await page.locator(sel).first().fill(text, { timeout: 2500 }).catch(() => console.log(`MISSING ${s.id} fill`));
     await page.addStyleTag({ content: `${(s.hide ?? []).concat('#boardRefreshBanner, .board-refresh-banner').join(',')} { display: none !important; }` });
     if (s.at) {
@@ -137,8 +149,8 @@ async function lane(items) {
       await page.locator(s.into).first().evaluate((el) => el.scrollIntoView({ block: 'center' }), null, { timeout: 2500 }).catch(() => console.log(`MISSING ${s.id} into`));
       await page.waitForTimeout(300);
     }
-    await page.evaluate(scrub, process.env.USER || 'user');
-    writeFileSync(join(HERE, 'shots', `${s.id}.webp`), await webp(await page.screenshot(), s.blur, SCALE));
+    await page.evaluate(scrub, [process.env.USER || 'user', LANG]);
+    writeFileSync(join(OUT, `${s.id}.webp`), await webp(await page.screenshot(), s.blur, SCALE));
     const found = {};
     for (const [name, sel] of Object.entries(s.marks ?? {})) {
       const [css, outer] = [sel].flat();
@@ -156,6 +168,5 @@ async function lane(items) {
 
 await Promise.all(Array.from({ length: LANES }, (_, k) => lane(todo.filter((_, i) => i % LANES === k))));
 await browser.close();
-const lines = Object.entries(boxes).map(([id, marks]) => ` ${JSON.stringify(id)}: ${JSON.stringify(marks)}`);
-writeFileSync(boxesFile, ['window.SHOTS = {', lines.join(',\n'), '};', ''].join('\n'));
-console.log(`${todo.length} shots`);
+writeBoxes(boxesFile, all);
+console.log(`${todo.length} shots (${LANG})`);
