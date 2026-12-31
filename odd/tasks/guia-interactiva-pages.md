@@ -41,3 +41,4 @@ Objective: one interactive Spanish page, modelled on `flujo-aracne.html`, that t
 - L3 (2026-12-30), user, verbatim: "si" (to merging the branch into main), then "revisa los signos de ? por ej: que vas a construir, revisa mismo tipo de error y ajusta".
 - Two headings were direct questions without marks and now carry them; two sample notes read as questions and were reworded. Indirect questions keep the accent and take no marks. A test covers it (RED on both headings, then GREEN).
 - Evidence: on the merged main checkout, which has the full environment, `npm test` passed 945 of 945 and the Python tests that failed in the worktree passed. The site is now deployed by `pages.yml` from main; `gh-pages` is retired after the first deploy.
+- L4 (2026-12-30), user, on the first caption ("Aquí termina el recorrido…"), verbatim: "ewte texto en el resumen es confuso, por que aqui termina?". The caption now introduces the guide and says that the screen shows an advanced board.
