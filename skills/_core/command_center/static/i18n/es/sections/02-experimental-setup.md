@@ -575,3 +575,4 @@ ablación — el resto los presenta en los resultados, lo que este contrato proh
 - [block: es-dataset] Una figura general de los datos cuyas vistas difieren, en nombre
   o en número, de las de la tabla de conjuntos de datos, sin una palabra que diga que
   muestra ejemplos.
+- La palabra *hipótesis* para el propio plan de este trabajo, o una regla, un criterio o un umbral del plan reportado como cumplido o no cumplido, en lugar del resultado medido.

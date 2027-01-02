@@ -156,6 +156,15 @@ the round's `plan`, one object per item:
   item's `covers` one by one. `kept` allows none and `partly` needs one.
 - `note`: why, for every gap and for `internal`.
 
+The hypotheses are the plan's instruments: the paper answers them with its
+measured results and never names them. Call a hypothesis `kept` when the paper
+reports the comparison that answers it, with its number and interval, whichever
+way it came out. Never ask the paper to print a hypothesis, its code, a verdict
+or a sentence saying that a criterion was not met; ask for the missing number,
+for the scope in the limitations, or for the planned work in the future work. An
+unfavourable result the paper leaves out, or a claim stronger than its interval,
+is a finding. A line that reports prespecified hypotheses keeps its own rule.
+
 Judge what was promised, not whether the paper is better without it: that is
 the operator's decision. Never call an item `kept` because its name appears.
 A gap that weakens the paper also goes into `revisions`. The recorder refuses a

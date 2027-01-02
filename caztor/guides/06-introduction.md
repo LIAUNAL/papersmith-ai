@@ -353,6 +353,7 @@ tables and figures do not count.
 - Block 6 missing, or naming sections that do not exist, or repeating one.
 - A completed 4b whose achieved effects were not checked back against block 2 and,
   through it, block 3.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
 
 ## Shared conventions
 

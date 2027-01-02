@@ -102,11 +102,21 @@
 **Contiene** al menos una cita por ítem · ninguna figura, ninguna tabla, ninguna ecuación y ninguna
 medición nueva
 
-Esta subsección enuncia lo que los resultados reportados **no** establecen. Su fuente de
-verdad es la inversa de todas las demás partes de la sección de resultados: aquellas se escriben
-a partir de lo que los artefactos muestran, esta a partir de lo que no logran mostrar. Cada ítem se
+Esta subsección enuncia el alcance de los resultados reportados: qué se evaluó, con
+qué decisiones de diseño, y la mejora que cada decisión deja abierta. Cada ítem se
 argumenta en lugar de reportarse, y recurre a algo externo a este trabajo para el estándar que no
 alcanza.
+
+**Alcance y mejora, nunca un plan fallido.** Las hipótesis, las reglas y los umbrales del plan
+se quedan en el espacio de trabajo. Un ítem nunca dice que una hipótesis no se respaldó ni que un
+criterio no se cumplió; nombra la decisión de diseño, el alcance que le da al resultado y el paso
+siguiente. *La configuración se eligió con los resultados de 2019 a 2025 conocidos, de modo que
+estos periodos comparan los métodos con una misma regla; una evaluación en orígenes posteriores es
+el paso siguiente* es un ítem. *La regla de confirmación no se cumplió* no lo es.
+
+**Es una regla de redacción, nunca de contenido.** Cada valor medido se queda donde los
+resultados lo reportan, incluido todo número desfavorable; lo que se decidió después de ver los
+resultados se declara aquí como alcance; y ninguna afirmación es más fuerte que su intervalo.
 
 ## La apertura es una concesión
 
@@ -289,3 +299,4 @@ La sección matemática llega a este bloque ya transpuesta, como las propias con
 - Un ítem sobre una prueba intermedia, un piloto o una ronda de iteración que no llegó a ser un experimento definitivo del artículo.
 - Un diseño final elegido con los resultados de la evaluación ya conocidos, sin una oración aquí
   que lo diga.
+- La palabra *hipótesis* para el propio plan de este trabajo, o una regla, un criterio o un umbral del plan reportado como cumplido o no cumplido, en lugar del resultado medido.

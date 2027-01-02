@@ -190,6 +190,7 @@ tables and figures do not count.
 - A conceded loss paired with an asserted gain instead of a measured one.
 - A deficiency or restriction developed here instead of in the limitations section.
 - A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
+- An unfavourable result left out of the text and the tables, or told without its number and interval.
 - A source cited more than once in the block, tables and figures apart. A later
   mention that names a work already cited is not an uncited claim.
 - A citation credited to a result.
@@ -204,6 +205,7 @@ tables and figures do not count.
   separate two methods, one sentence says so. What limits the comparison goes once, in the
   limitations.
 - An `itemize` or `enumerate` list where a paragraph carries the same content.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
 
 ## Shared conventions
 

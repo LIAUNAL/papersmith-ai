@@ -78,6 +78,13 @@ Checks, in report order (`COHERENCE_CHECKS`):
   The patterns restate `paper_identifiers.PATTERNS` and `DROPS`
   (`tests/test_paper_workflow_identifiers.py` holds them equal), because this
   module imports only `re`.
+- `plan-language`: the hypotheses and the decision rules stay in the
+  workspace. Flagged: a sentence of any section that prints the word
+  hypothesis and cites no source, and a sentence of the abstract, the results,
+  the limitations or the conclusions that reports a rule, a criterion or a
+  result as not met or not established. `unmeasured`,
+  `LINE_REPORTS_HYPOTHESES`, on the lines whose guidelines ask for them. The
+  patterns restate `paper_verdicts`.
 - `method-name`: the proposal keeps one identity from its definition onward.
   The name is the full name and acronym the introduction (or abstract) gives
   in its first presentation sentence (`This work introduces <full name>
@@ -131,6 +138,7 @@ COHERENCE_CHECKS: tuple[str, ...] = (
     "naming-consistency",
     "iteration-history",
     "workflow-identifiers",
+    "plan-language",
     "method-name",
     "future-work-uncited",
 )
@@ -143,6 +151,7 @@ COHERENCE_UNMEASURED_REASONS: tuple[str, ...] = (
     "NO_SYMBOL_DEFINED",
     "NO_DECLARED_NAMES",
     "NO_PROPOSAL_NAME",
+    "LINE_REPORTS_HYPOTHESES",
     "CHECK_FAILED",
 )
 SEVERITY = "warning"
@@ -685,6 +694,61 @@ def check_workflow_identifiers(segs) -> dict:
     return _result("workflow-identifiers", _verdict(findings), findings, rule=rule)
 
 
+#: Restated from `paper_verdicts` (this module imports only `re`).
+PLAN_WORD_PATTERN = r"(?i)\bhypothes(?:[ie]s|i[sz](?:e[sd]?|ing))\b"
+PLAN_UNMET_PATTERN = (
+    r"(?i)\b(?:(?:rule|criterion|condition|threshold|target|expectation|requirement)s?\b[^,;:]{0,60}?"
+    r"\b(?:(?:is|are|was|were) (?:not|never) (?:met|satisfied|fulfilled|reached|passed)|(?:is|are|was|were) unmet|"
+    r"(?:did|does|do) not hold)"
+    r"|(?:(?:did|does|do|could) not|failed to) (?:meet|satisfy|fulfil|fulfill|reach|pass) (?:the|its|their|this|that)\b"
+    r"(?! (?:inclusion|exclusion|eligibility))[^,;:]{0,40}?\b(?:rule|criterion|criteria|condition|threshold|target|"
+    r"expectation|requirement)s?"
+    r"|(?:is|are|was|were) not (?:yet )?established)\b"
+)
+PLAN_END_PATTERN = (r"(?<!\bal)(?<!\bFig)(?<!\bEq)(?<!\bvs)(?<!e\.g)(?<!i\.e)[.!?]+(?=\s+[A-Z\\$(]|\s*\Z)")
+PLAN_UNMET_SECTIONS: tuple[str, ...] = ("abstract", "results-and-discussion", "limitations", "conclusions")
+
+WORD_PATTERN = r"(?i)\bhypothes(?:[ie]s|i[sz](?:e[sd]?|ing))\b"
+UNMET_PATTERN = (
+    r"(?i)\b(?:(?:rule|criterion|condition|threshold|target|expectation|requirement)s?\b[^,;:]{0,60}?"
+    r"\b(?:(?:is|are|was|were) (?:not|never) (?:met|satisfied|fulfilled|reached|passed)|(?:is|are|was|were) unmet|"
+    r"(?:did|does|do) not hold)"
+    r"|(?:(?:did|does|do|could) not|failed to) (?:meet|satisfy|fulfil|fulfill|reach|pass) (?:the|its|their|this|that)\b"
+    r"(?! (?:inclusion|exclusion|eligibility))[^,;:]{0,40}?\b(?:rule|criterion|criteria|condition|threshold|target|"
+    r"expectation|requirement)s?"
+    r"|(?:is|are|was|were) not (?:yet )?established)\b"
+)
+_PLAN_WORD = re.compile(PLAN_WORD_PATTERN)
+_PLAN_UNMET = re.compile(PLAN_UNMET_PATTERN)
+_PLAN_END = re.compile(PLAN_END_PATTERN)
+
+
+def check_plan_language(segs, applies: bool = True) -> dict:
+    rule = ("a sentence that prints the word hypothesis for this work's own plan (any section), or that "
+            "reports a rule, criterion or result as not met (abstract, results, limitations, conclusions); "
+            "the paper gives the measured result with its interval, states its scope once in the "
+            "limitations and the improvement in the future work, and keeps every number")
+    if not applies:
+        return _result("plan-language", "unmeasured", [], reason="LINE_REPORTS_HYPOTHESES", rule=rule)
+    findings = []
+    for section, text in segs:
+        cleaned = text
+        for pattern in _WORKFLOW_DROP_RES:
+            cleaned = pattern.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), cleaned)
+        start = 0
+        for end in [m.end() for m in _PLAN_END.finditer(cleaned)] + [len(cleaned)]:
+            hit = _PLAN_WORD.search(cleaned, start, end)
+            if hit and "\\cite" in text[start:end]:
+                hit = None
+            if hit is None and section in PLAN_UNMET_SECTIONS:
+                hit = _PLAN_UNMET.search(cleaned, start, end)
+            if hit:
+                findings.append({"section": section, "token": hit.group(0),
+                                 "sentence": _excerpt(_plain(cleaned[start:end]))})
+            start = end
+    return _result("plan-language", _verdict(findings), findings, rule=rule)
+
+
 _NAME_STOPWORDS = frozenset({"of", "and", "the", "for", "in", "a", "an", "with", "on", "to"})
 _ACRONYM_RE = re.compile(r"\(([A-Za-z][A-Za-z0-9-]{1,9})\)")
 _NAME_SECTIONS = ("materials-and-methods", "experimental-setup", "results-and-discussion",
@@ -942,10 +1006,11 @@ def check_naming_consistency(segs, record: dict) -> dict:
 _DERIVE = object()
 
 
-def run(main_tex: bytes, record: dict | None = None, name=_DERIVE) -> list[dict]:
+def run(main_tex: bytes, record: dict | None = None, name=_DERIVE, plan_language: bool = True) -> list[dict]:
     """One entry per `COHERENCE_CHECKS` member, in that order. `name` is the
     proposal's `(full name, acronym)` when the caller resolved it (a recorded
-    declaration); by default it is derived from the introduction."""
+    declaration); by default it is derived from the introduction.
+    `plan_language` is False on a line that reports prespecified hypotheses."""
     segs = segments(main_tex)
     if name is _DERIVE:
         name = derive_name(segs)
@@ -957,6 +1022,7 @@ def run(main_tex: bytes, record: dict | None = None, name=_DERIVE) -> list[dict]
         check_naming_consistency(segs, record or {}),
         check_iteration_history(segs),
         check_workflow_identifiers(segs),
+        check_plan_language(segs, plan_language),
         check_method_name(segs, name, record or {}),
         check_future_work_uncited(segs),
     ]
@@ -964,12 +1030,13 @@ def run(main_tex: bytes, record: dict | None = None, name=_DERIVE) -> list[dict]
     return entries
 
 
-def run_guarded(main_tex: bytes, record: dict | None = None, name=_DERIVE) -> list[dict]:
+def run_guarded(main_tex: bytes, record: dict | None = None, name=_DERIVE,
+                plan_language: bool = True) -> list[dict]:
     """`run`, but advisory all the way down: a failure on unusual manuscript
     bytes reports every check `unmeasured` (`CHECK_FAILED`) instead of
     aborting the `verify` report these warnings ride on."""
     try:
-        return run(main_tex, record, name)
+        return run(main_tex, record, name, plan_language)
     except Exception as exc:  # noqa: BLE001 -- an advisory check must never fail verify
         rule = f"the coherence checks could not run ({type(exc).__name__})"
         return [_result(check, "unmeasured", [], reason="CHECK_FAILED", rule=rule) for check in COHERENCE_CHECKS]

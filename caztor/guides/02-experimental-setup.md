@@ -196,6 +196,7 @@ box appearing in both means one of them is wrong.
 - Any element of execution in the closing diagram other than the repetition unit.
 - The full parameter table in the body when only some values were reasoned about, or
   an appendix table contradicting the body.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
 
 ## Shared conventions
 

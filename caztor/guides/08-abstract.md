@@ -182,6 +182,7 @@ It introduces nothing: no new property, no new number, no new claim.
 - A quoted figure that does not match the results section exactly.
 - A property claimed with no instrument named in slot 5.
 - A forward reference of any kind.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
 
 ## Shared conventions
 

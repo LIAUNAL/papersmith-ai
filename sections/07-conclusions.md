@@ -277,3 +277,4 @@ an internal-chain row.
 - [block: concl-block-1] The proposal or one of its components restated with a
   concession about its result (*but*, *although*, *though*, *yet*, *however*): its
   limit belongs to the limitations section.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.

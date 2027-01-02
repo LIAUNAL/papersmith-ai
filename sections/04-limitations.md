@@ -102,11 +102,21 @@
 **Carries** at least one citation per item · no figure, no table, no equation, and no
 new measurement
 
-This subsection states what the reported results do **not** establish. Its source of
-truth is the inverse of every other part of the results section: those are written
-from what the artefacts show, this one from what they fail to show. Each item is
+This subsection states the scope of the reported results: what was evaluated, under
+which design choices, and the improvement each choice leaves open. Each item is
 argued rather than reported, and reaches outside this work for the standard it falls
 short of.
+
+**Scope and improvement, never a failed plan.** The plan's hypotheses, rules and thresholds stay in the workspace. An item never says
+that a hypothesis was not supported or that a criterion was not met; it names the
+design choice, the scope it gives the result and the next step. *The configuration was
+chosen with the results of 2019 to 2025 known, so these periods compare the methods
+under one rule; an evaluation on later origins is the next step* is an item. *The
+confirmation rule was not met* is not.
+
+**This is a rule of wording, never of content.** Every measured value stays where the
+results report it, every unfavourable number included; what was decided after seeing
+results is disclosed here as scope; and no claim is stronger than its interval.
 
 ## The opening is a concession
 
@@ -290,3 +300,4 @@ The mathematical section reaches this block already transposed, as the methods s
   definitive experiment of the paper.
 - A final design chosen with the evaluation results already known, and no sentence here
   that says so.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.

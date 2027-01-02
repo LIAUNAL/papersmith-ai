@@ -693,3 +693,4 @@ figuras no cuentan. `verify` informa el resto (`repeated-citation`).
   fuente: un solo ensayo, cultivo, población o año escrito como hecho general, o una
   fuente de más de cinco años citada sola para el estado actual de un campo, como un
   conteo, una tasa o lo que ningún método hace todavía.
+- La palabra *hipótesis* para el propio plan de este trabajo, o una regla, un criterio o un umbral del plan reportado como cumplido o no cumplido, en lugar del resultado medido.

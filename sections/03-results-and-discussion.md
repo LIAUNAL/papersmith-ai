@@ -495,6 +495,7 @@ contribution each one validates.
 - A conceded loss paired with an asserted gain instead of a measured one.
 - A deficiency or restriction developed here instead of in the limitations section.
 - A hypothesis verdict — supported, partially supported, not supported, inconclusive — stated instead of the measured result it rests on.
+- An unfavourable result left out of the text and the tables, or told without its number and interval.
 - A source cited more than once in the block, tables and figures apart. A later
   mention that names a work already cited is not an uncited claim.
 - A citation credited to a result.
@@ -538,3 +539,4 @@ contribution each one validates.
   nothing measured.
 - A gain credited to learning parts jointly, or within one model, with no result that
   compares the joint model with its parts.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
