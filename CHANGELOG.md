@@ -11,6 +11,28 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.94.0
+
+### Changed
+
+- **The paper reports what was obtained, not the plan's verdicts.** The
+  hypotheses, their codes and the decision rules stay in the workspace. No
+  section prints the word *hypothesis* for the paper's own plan (`write` refuses
+  `DRAFT_HYPOTHESIS_WORDING`), and the abstract, the results, the limitations
+  and the conclusions never say that a rule or a criterion was not met, or that
+  a result is not established (`DRAFT_UNMET_PLAN`). The text gives the measured
+  result with its interval; the limitations state the scope, and the future work
+  the improvement. `verify` reports the whole manuscript under `plan-language`.
+- **The rule is about wording, never content.** Every unfavourable number stays
+  in the text or a table, no claim is stronger than its interval, and a choice
+  made with the results known is disclosed in the limitations. The contracts,
+  the `redactor` and the final judge carry it, and the judge no longer asks a
+  paper to print a hypothesis or a verdict.
+- A hypothesis of the literature is free in a sentence that cites it. The lines
+  whose reporting guidelines ask for prespecified hypotheses
+  (`experiment-intervention`, `observational-measurement`, `lab-simulation`,
+  `qualitative-participatory`) and the restructure line are exempt.
+
 ## 0.93.2
 
 ### Security

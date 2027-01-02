@@ -445,6 +445,8 @@ REFUSAL_CLASSIFICATION: dict[str, str] = {
     "DRAFT_BOLD_LEAD_IN": WORK_STATE,
     "DRAFT_WORKFLOW_IDENTIFIER": WORK_STATE,
     "DRAFT_HYPOTHESIS_VERDICT": WORK_STATE,
+    "DRAFT_HYPOTHESIS_WORDING": WORK_STATE,
+    "DRAFT_UNMET_PLAN": WORK_STATE,
     "DRAFT_METHOD_NAME_INCONSISTENT": WORK_STATE,
     # --- the eight-token tripwire (paper_leak.py; WU2) ---------------------
     "STYLE_OVERLAP": WORK_STATE,
@@ -3430,7 +3432,8 @@ def cmd_verify(args: argparse.Namespace) -> dict:
     report = paper_verify.attach_coherence(
         report, paper_coherence.run_guarded(
             evidence.main_tex_bytes, evidence.record,
-            paper_method_name.proposal_name(evidence.main_tex_bytes.decode("utf-8", errors="replace"))))
+            paper_method_name.proposal_name(evidence.main_tex_bytes.decode("utf-8", errors="replace")),
+            plan_language=not paper_verdicts.exempt(paper_dir)))
     # The manuscript against its data, cited sources, declared names and symbols.
     inputs = paper_consistency.gather(paper_dir)
     report = paper_verify.attach_consistency(report, paper_consistency.run(evidence.main_tex_bytes, inputs))
@@ -3999,6 +4002,7 @@ def cmd_humanize(args: argparse.Namespace) -> dict:
         paper_write.check_lead_ins(args.block, draft_body)
         paper_write.check_workflow_identifiers(args.block, draft_body)
         paper_write.check_hypothesis_verdicts(args.block, draft_body)
+        paper_write.check_plan_language(paper_dir, args.block, draft_body)
         paper_write.check_method_name(paper_dir, args.block, draft_body)
         contract = Path(args.contract) if args.contract else None
         body = paper_write.own_paragraph_body(args.block, draft_body)

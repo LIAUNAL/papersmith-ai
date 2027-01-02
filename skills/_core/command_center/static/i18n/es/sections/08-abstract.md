@@ -405,3 +405,4 @@ resultado comparativo; y una implicación de cierre (*These results support …*
   (*pero*, *aunque*, *sin embargo*): un límite ocupa a lo sumo una oración del
   resumen, junto al resultado que acota en el espacio 6. Una frase de alcance, como
   *en datos sintéticos*, no es una concesión.
+- La palabra *hipótesis* para el propio plan de este trabajo, o una regla, un criterio o un umbral del plan reportado como cumplido o no cumplido, en lugar del resultado medido.

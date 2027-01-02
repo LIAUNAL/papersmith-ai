@@ -498,6 +498,7 @@ contribución que valida cada uno.
 - Una pérdida concedida emparejada con una ganancia afirmada en lugar de una medida.
 - Una deficiencia o restricción desarrollada aquí en lugar de en la sección de limitaciones.
 - Un veredicto sobre una hipótesis (respaldada, parcialmente respaldada, no respaldada, no concluyente) enunciado en lugar del resultado medido en que se apoya.
+- Un resultado desfavorable omitido del texto y de las tablas, o contado sin su número y su intervalo.
 - Una fuente citada más de una vez en el bloque, salvo en tablas y figuras. Una
   mención posterior que nombra un trabajo ya citado no es una afirmación sin cita.
 - Una cita acreditada a un resultado.
@@ -538,3 +539,4 @@ contribución que valida cada uno.
   que no agrega nada medido.
 - Una ganancia atribuida a aprender las partes de forma conjunta, o dentro de un solo
   modelo, sin un resultado que compare el modelo conjunto con sus partes.
+- La palabra *hipótesis* para el propio plan de este trabajo, o una regla, un criterio o un umbral del plan reportado como cumplido o no cumplido, en lugar del resultado medido.

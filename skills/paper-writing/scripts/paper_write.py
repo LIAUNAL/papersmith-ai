@@ -254,8 +254,8 @@ def check_hypothesis_verdicts(block_id: str, latex: str) -> None:
     """Refuse `DRAFT_HYPOTHESIS_VERDICT` for a results-and-discussion or
     conclusions draft with a sentence that pairs a hypothesis with a verdict
     (supported, not supported, inconclusive...); shared by `write`,
-    `write --precheck` and `humanize --apply`. Other sections are exempt: the
-    experimental setup states the hypotheses it tests."""
+    `write --precheck` and `humanize --apply`. `check_plan_language` keeps the
+    word itself out of every section."""
     if not paper_verdicts.applies_to(block_id):
         return
     hits = paper_verdicts.scan(latex)
@@ -267,6 +267,38 @@ def check_hypothesis_verdicts(block_id: str, latex: str) -> None:
             "report the measured result, what is new in it and its contrast with the comparators, "
             "never whether a hypothesis held. State the measured result and its contrast with the "
             "comparators instead, and leave restrictions to the limitations section; then redraft",
+        )
+
+
+def check_plan_language(paper_dir: Path, block_id: str, latex: str) -> None:
+    """Refuse `DRAFT_HYPOTHESIS_WORDING` for a draft of any section that prints
+    the word hypothesis for its own plan, and `DRAFT_UNMET_PLAN` for an
+    abstract, results, limitations or conclusions draft that reports a rule or
+    a result as not met; shared by `write`, `write --precheck` and
+    `humanize --apply`. The lines that report prespecified hypotheses are
+    exempt (`paper_verdicts.EXEMPT_KINDS`)."""
+    if paper_verdicts.exempt(paper_dir):
+        return
+    hits = paper_verdicts.scan_wording(latex)
+    if hits:
+        found = ", ".join(f"line {hit['line']}: {hit['token']!r}" for hit in hits[:5])
+        raise Refused(
+            "DRAFT_HYPOTHESIS_WORDING",
+            f"{block_id} names a hypothesis ({found}); the hypotheses stay in the workspace. State the "
+            "question the comparison answers, or the measured result, and redraft. A hypothesis of the "
+            "literature is free in a sentence that cites it",
+        )
+    if block_id.split(".")[0] not in paper_verdicts.UNMET_SECTIONS:
+        return
+    hits = paper_verdicts.scan_unmet(latex)
+    if hits:
+        found = ", ".join(f"line {hit['line']}: {hit['token']!r}" for hit in hits[:5])
+        raise Refused(
+            "DRAFT_UNMET_PLAN",
+            f"{block_id} reports a plan as not met ({found}); give the measured result with its interval and "
+            "what it shows. What bounds it goes once in the limitations, as the scope of the study, and the "
+            "improvement it opens in the future work. Keep every number, the unfavourable ones included; "
+            "then redraft",
         )
 
 
@@ -383,6 +415,7 @@ def _stage_prose_checks(paper_dir: Path, contract: BlockContract, draft: dict) -
     check_lead_ins(contract.block_id, draft["latex"])
     check_workflow_identifiers(contract.block_id, draft["latex"])
     check_hypothesis_verdicts(contract.block_id, draft["latex"])
+    check_plan_language(paper_dir, contract.block_id, draft["latex"])
     check_method_name(paper_dir, contract.block_id, draft["latex"])
     check_body_headings(contract.block_id, draft["latex"])
     import paper_consistency  # noqa: PLC0415

@@ -148,6 +148,7 @@ COHERENCE_CHECKS: tuple[str, ...] = (
     "naming-consistency",
     "iteration-history",
     "workflow-identifiers",
+    "plan-language",
     "method-name",
     "future-work-uncited",
 )

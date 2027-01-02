@@ -1083,15 +1083,18 @@ class ProducesFactsSchemaTests(unittest.TestCase):
 #: paired test runs against and its significance level, and short subsections are grouped.
 #: 05 and 06 re-captured (related-work-one-body): the related work is one body of connected prose
 #: with no subsections, each family told apart by the first sentence of its paragraphs.
+#: 02, 03, 04, 06, 07 and 08 re-captured (results-not-verdicts): the word hypothesis and a plan
+#: reported as not met are disqualifiers, an unfavourable result is never left out, and 04 opens
+#: on the scope of the study.
 PRE_MIGRATION_BODY_DIGESTS: dict[str, str] = {
     "01-materials-and-methods.md": "9343f0cb97a32a89bbf124ea1194cf5c43267a50dfb54795fd973ebe18dadf83",
-    "02-experimental-setup.md": "3e81d7a7397b886cf3f6534e84514de368b40d87685ce5a689c6816756fa107e",
-    "03-results-and-discussion.md": "6e75fa8f7f239ecbc0a4496c03887d25ab6149df5b82945018787eea59b8649b",
-    "04-limitations.md": "bb6c6f19aa71bf27469d9760c961439eddb9dd69e020251dbb1746006112ea93",
+    "02-experimental-setup.md": "dc1f229afeaba7e0766d41df312c30dfe8ae86decebddd2394a29825e1977c27",
+    "03-results-and-discussion.md": "33694fdbbd7bf1511f4d728ac6f3d304aea6a83662e1248050e6bd81896147fd",
+    "04-limitations.md": "07fca3cb634bf4082aa83e97dd9f336ded17ec8b59d960cddbe5fdc834cbb568",
     "05-related-work.md": "cfd9befdf2113080d0e425fc1e5d760588178d7eee2854084d71da170e1c0c3b",
-    "06-introduction.md": "994ec0863af0c5899372703249480d544870ea06d127c4274619dcb5ec2872f5",
-    "07-conclusions.md": "629b1d1a9821088485fba27f4f4d2ce520ed04c7d220ea1f9605e11c8b332b7e",
-    "08-abstract.md": "415e42724f838b2c40abcde1e5c1ebd44763547fdfeb9e009ea9c090d4e0d179",
+    "06-introduction.md": "74ecab3aeb71aa2f538188ca988e023605e354246acbf68ee9406f039c697115",
+    "07-conclusions.md": "dd28389ec9054154f48bbe63b7dad6e8e33f0ec45353fc0a90a3648c68801576",
+    "08-abstract.md": "1c0f6182c3f28b4f851e9df08ee186e331b70bee474c57cee1080f517cea7c3d",
     "09-title-and-keywords.md": "9b9ff2dd6f96c78c7e0ef979aba5660dc3037fd9debaaba427660dfa4764cc3d",
     "10-back-matter.md": "f9f4f3574a01727e3ab1b24fda5d9817e2f7498b6e2aa6daa387139649e091fd",
 }

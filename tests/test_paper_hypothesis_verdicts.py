@@ -5,7 +5,8 @@ the measured results, what is new and its contrast with the comparators; a
 hypothesis declared supported, not supported or inconclusive belongs to none of
 them, and a restriction belongs to the limitations section. `write --precheck`,
 `write` and `humanize --apply` refuse such a draft (`DRAFT_HYPOTHESIS_VERDICT`)
-in those two sections only.
+in those two sections only; `test_paper_plan_language.py` holds the word itself
+out of every section.
 """
 
 from __future__ import annotations
@@ -81,12 +82,13 @@ class PrecheckTests(unittest.TestCase):
                     self.assertIn("limitations", caught.exception.detail)
                     self.assertIn("comparators", caught.exception.detail)
 
-    def test_other_sections_may_state_the_verdict_sentence(self) -> None:
+    def test_other_sections_are_refused_for_the_word_not_the_verdict(self) -> None:
         for block_id in ("experimental-setup.es-hypotheses", "limitations.lim-items",
                          "materials-and-methods.mm-proposal"):
             with self.subTest(block=block_id):
-                result = self._precheck(block_id, VERDICT)
-                self.assertEqual(result["status"], "precheck-passed")
+                with self.assertRaises(Refused) as caught:
+                    self._precheck(block_id, VERDICT)
+                self.assertEqual(caught.exception.code, "DRAFT_HYPOTHESIS_WORDING")
 
     def test_a_results_sentence_without_a_hypothesis_word_passes(self) -> None:
         result = self._precheck("results-and-discussion.rd-findings", "The intervals were conservative.")

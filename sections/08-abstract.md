@@ -404,3 +404,4 @@ comparative result; and a closing implication (*These results support …*).
   *although*, *though*, *yet*, *however*): a limit takes at most one sentence of the
   abstract, beside the result it bounds in slot 6. A scope phrase, such as *on
   synthetic data*, is not a concession.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.

@@ -569,3 +569,4 @@ ablation here — the rest surface them in the results, which this contract forb
   leakage.
 - [block: es-dataset] A data-overview figure whose views differ, in name or in number,
   from those of the dataset table, with no word that says it shows examples.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.

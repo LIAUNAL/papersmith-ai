@@ -280,3 +280,4 @@ una fila de cadena interna.
 - [block: concl-block-1] La propuesta o uno de sus componentes enunciado de nuevo con
   una concesión sobre su resultado (*pero*, *aunque*, *sin embargo*): su límite va en
   la sección de limitaciones.
+- La palabra *hipótesis* para el propio plan de este trabajo, o una regla, un criterio o un umbral del plan reportado como cumplido o no cumplido, en lugar del resultado medido.

@@ -121,6 +121,7 @@ section, because it compresses it.
 - Over 500 or under 375 words.
 - More than five paragraphs, or a paragraph after the future work.
 - A section that cannot be read without having read the paper.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
 
 ## Shared conventions
 

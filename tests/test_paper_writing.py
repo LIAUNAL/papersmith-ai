@@ -9059,8 +9059,13 @@ class RefusalRosterTests(unittest.TestCase):
         PLAN_COMPARISON_INVALID), a round while the operator still owes a
         decision on a gap (PLAN_DECISIONS_OWED) and an incomplete decision
         (PLAN_DECISION_INVALID).
+
+        259 -> 261 (results-not-verdicts): `write` and `humanize --apply`
+        refuse a draft that prints the word hypothesis for its own plan
+        (DRAFT_HYPOTHESIS_WORDING) or reports the plan as not met
+        (DRAFT_UNMET_PLAN).
         """
-        self.assertEqual(len(reachable_paper_refusal_codes()), 259)
+        self.assertEqual(len(reachable_paper_refusal_codes()), 261)
 
 
 class ObjectiveNorthTests(unittest.TestCase):

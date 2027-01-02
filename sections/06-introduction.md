@@ -693,3 +693,4 @@ tables and figures do not count. `verify` reports the rest (`repeated-citation`)
   trial, crop, population or year written as a general fact, or a source older than
   five years cited alone for the present state of a field, such as a count, a rate or
   what no method does yet.
+- The word *hypothesis* for this work's own plan, or a rule, criterion or threshold of the plan reported as met or not met, instead of the measured result.
